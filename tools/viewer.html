@@ -1,0 +1,269 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CSCI-513 Robot Viewer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden;
+    font:13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:#15171c; color:#e6e8ec; }
+  #app { display:flex; height:100%; }
+  #side { width:280px; flex:none; background:#1c1f26; border-right:1px solid #2c313b;
+    display:flex; flex-direction:column; }
+  #side h1 { margin:0; padding:14px 16px; font-size:13px; font-weight:600;
+    border-bottom:1px solid #2c313b; letter-spacing:.3px; }
+  .sec { padding:14px 16px; border-bottom:1px solid #2c313b; }
+  .sec h2 { margin:0 0 8px; font-size:10px; font-weight:600; letter-spacing:.9px;
+    text-transform:uppercase; color:#7b828f; }
+  select { width:100%; padding:7px 8px; background:#252932; color:#e6e8ec;
+    border:1px solid #363c48; border-radius:5px; font-size:13px; }
+  label.chk { display:flex; align-items:center; gap:8px; padding:3px 0; cursor:pointer; }
+  #joints { flex:1; overflow-y:auto; padding:14px 16px; }
+  .joint { margin-bottom:12px; }
+  .joint .row { display:flex; justify-content:space-between; margin-bottom:3px; }
+  .joint .nm { color:#c3c8d1; font-size:12px; }
+  .joint .val { color:#6ea8fe; font-variant-numeric:tabular-nums; font-size:11px; }
+  input[type=range] { width:100%; accent-color:#6ea8fe; }
+  button { width:100%; padding:7px; background:#252932; color:#e6e8ec;
+    border:1px solid #363c48; border-radius:5px; cursor:pointer; font-size:12px; }
+  button:hover { background:#2e333e; }
+  #view { flex:1; position:relative; }
+  #status { position:absolute; top:12px; left:12px; padding:6px 12px;
+    background:rgba(0,0,0,.65); border-radius:5px; font-size:12px; color:#c3c8d1; }
+  #hint { position:absolute; bottom:12px; left:12px; font-size:11px; color:#6b7280; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h1>CSCI-513 Robot Viewer</h1>
+    <div class="sec">
+      <h2>Robot</h2>
+      <select id="pick"></select>
+    </div>
+    <div class="sec">
+      <h2>Display</h2>
+      <label class="chk"><input type="checkbox" id="cGrid" checked> Grid</label>
+      <label class="chk"><input type="checkbox" id="cAxes" checked> Origin axes</label>
+      <label class="chk"><input type="checkbox" id="cWire"> Wireframe</label>
+    </div>
+    <div id="joints"><h2 style="margin:0 0 8px;font-size:10px;letter-spacing:.9px;
+      text-transform:uppercase;color:#7b828f">Joints</h2>
+      <div id="jlist"></div>
+      <button id="reset" style="margin-top:6px">Reset joints</button>
+    </div>
+  </div>
+  <div id="view"><div id="status">Loading…</div>
+    <div id="hint">drag rotate &nbsp;·&nbsp; scroll zoom &nbsp;·&nbsp; right-drag pan</div></div>
+</div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script>
+  const showErr = m => { const s = document.getElementById('status');
+    if (s) { s.textContent = m; s.style.color = '#ff8a8a'; } };
+  addEventListener('error', e => { showErr('Error: ' + (e.message || e.type));
+    if (new URLSearchParams(location.search).has('diag'))
+      fetch('/__diag?' + new URLSearchParams({ step:'ERROR',
+        msg: e.message || e.type, src: e.filename || '', line: e.lineno || '' })); }, true);
+  addEventListener('unhandledrejection', e => showErr('Error: ' + e.reason));
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader }     from 'three/addons/loaders/STLLoader.js';
+import URDFLoader        from 'https://cdn.jsdelivr.net/npm/urdf-loader@0.12.1/src/URDFLoader.js';
+
+// Diagnostics: surfaced through the server log so failures are inspectable.
+const DIAG = new URLSearchParams(location.search).has('diag');
+const diag = o => { if (!DIAG) return;
+  try { fetch('/__diag?' + new URLSearchParams(o)); } catch (e) {} };
+diag({ step: 'modules-ok', three: THREE.REVISION,
+       win: `${innerWidth}x${innerHeight}` });
+
+const ROBOTS = [
+  ["jetacker_a1.urdf",       "Shaili's Robot (JetAcker)"],
+  ["jetacker_steering.urdf", "Shaili's Robot — wheel joints"],
+  ['mentorpi_acker.urdf',    'Robot we are going to buy (MentorPi)'],
+];
+
+// Identical mesh URLs are requested once per visual AND per collision;
+// without the cache every one of them is refetched.
+THREE.Cache.enabled = true;
+
+const view = document.getElementById('view');
+const status = document.getElementById('status');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x15171c);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 200);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(devicePixelRatio);
+view.appendChild(renderer.domElement);
+
+diag({ step: 'renderer', gl: !!renderer.getContext(),
+       view: `${view.clientWidth}x${view.clientHeight}` });
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333844, 2.2));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(3, 5, 4);
+scene.add(key);
+
+const grid = new THREE.GridHelper(4, 40, 0x3a4150, 0x262b34);
+const axes = new THREE.AxesHelper(0.3);
+scene.add(grid, axes);
+
+let robot = null, wire = false, loadToken = 0;
+
+function fit() {
+  if (!robot) return;
+  robot.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(robot);
+  let size, c;
+  if (box.isEmpty() || box.getSize(new THREE.Vector3()).length() < 1e-6) {
+    size = 1; c = new THREE.Vector3(0, 0.1, 0);   // nothing measurable yet
+  } else {
+    size = box.getSize(new THREE.Vector3()).length();
+    c = box.getCenter(new THREE.Vector3());
+  }
+  controls.target.copy(c);
+  camera.position.copy(c).add(new THREE.Vector3(1, .65, 1).multiplyScalar(size * .9));
+  camera.near = size / 100; camera.far = size * 100;
+  camera.updateProjectionMatrix();
+  controls.update();
+}
+
+function sliders() {
+  const list = document.getElementById('jlist');
+  list.innerHTML = '';
+  for (const [name, j] of Object.entries(robot.joints)) {
+    if (j.jointType === 'fixed') continue;
+    const cont = j.jointType === 'continuous';
+    const lo = cont ? -Math.PI : (j.limit.lower ?? -Math.PI);
+    const hi = cont ?  Math.PI : (j.limit.upper ??  Math.PI);
+    if (lo === hi) continue;
+    const el = document.createElement('div');
+    el.className = 'joint';
+    el.innerHTML = `<div class="row"><span class="nm">${name}</span>
+      <span class="val">0.00</span></div>
+      <input type="range" min="${lo}" max="${hi}" step="0.001" value="0">`;
+    const out = el.querySelector('.val'), rng = el.querySelector('input');
+    rng.addEventListener('input', () => {
+      robot.setJointValue(name, +rng.value);
+      out.textContent = (+rng.value).toFixed(2);
+    });
+    list.appendChild(el);
+  }
+  if (!list.children.length) list.innerHTML =
+    '<span style="color:#6b7280;font-size:12px">No movable joints.</span>';
+}
+
+async function load(file) {
+  const token = ++loadToken;
+  if (robot) { scene.remove(robot); robot = null; }
+  status.style.color = '#c3c8d1';
+  status.textContent = 'Loading ' + file + '…';
+  const mgr = new THREE.LoadingManager();
+  mgr.onProgress = (u, done, total) => {
+    if (token === loadToken) status.textContent = `Loading… ${done}/${total}`;
+  };
+  mgr.onLoad = () => {
+    if (!robot || token !== loadToken) return;
+    status.textContent = `${file} — ${Object.keys(robot.links).length} links`;
+    fit();
+    let meshes = 0, verts = 0;
+    robot.traverse(o => { if (o.isMesh) { meshes++;
+      verts += o.geometry?.attributes?.position?.count || 0; } });
+    const b = new THREE.Box3().setFromObject(robot);
+    diag({ step: 'loaded', file, meshes, verts,
+           sliders: document.querySelectorAll('#jlist input').length,
+           box: b.isEmpty() ? 'EMPTY' : `${b.min.toArray().map(n=>n.toFixed(2))}|${b.max.toArray().map(n=>n.toFixed(2))}`,
+           cam: camera.position.toArray().map(n=>n.toFixed(2)).join(','),
+           view: `${view.clientWidth}x${view.clientHeight}` });
+  };
+  mgr.onError = url => {
+    if (token !== loadToken) return;          // stale load, user switched away
+    status.style.color = '#ff8a8a';
+    status.textContent = 'Failed to load ' + url;
+    diag({ step: 'LOAD-ERROR', url });
+  };
+  const loader = new URDFLoader(mgr);
+  loader.parseCollision = false;   // visual meshes only — halves the download
+  loader.loadMeshCb = (path, m, done) => {
+    new STLLoader(m).load(path, g => {
+      g.computeVertexNormals();
+      done(new THREE.Mesh(g, new THREE.MeshPhongMaterial({
+        color: 0x9aa3b0, shininess: 30, wireframe: wire })));
+    }, undefined, e => done(null, e));
+  };
+  loader.load(file, r => {
+    if (token !== loadToken) return;
+    robot = r;
+    robot.rotation.x = -Math.PI / 2;   // URDF is Z-up, three.js is Y-up
+    scene.add(robot);
+    sliders(); fit();
+  });
+}
+
+const pick = document.getElementById('pick');
+ROBOTS.forEach(([f, label]) => pick.add(new Option(label, f)));
+pick.addEventListener('change', () => load(pick.value));
+
+document.getElementById('cGrid').addEventListener('change', e => grid.visible = e.target.checked);
+document.getElementById('cAxes').addEventListener('change', e => axes.visible = e.target.checked);
+document.getElementById('cWire').addEventListener('change', e => {
+  wire = e.target.checked;
+  robot?.traverse(o => { if (o.isMesh) o.material.wireframe = wire; });
+});
+document.getElementById('reset').addEventListener('click', () => {
+  document.querySelectorAll('#jlist input').forEach(i => {
+    i.value = 0; i.dispatchEvent(new Event('input'));
+  });
+});
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+new ResizeObserver(resize).observe(view);
+resize();
+
+let frames = 0;
+(function tick() {
+  requestAnimationFrame(tick);
+  controls.update();
+  renderer.render(scene, camera);
+  frames++;
+})();
+
+// Confirm the render loop is actually painting geometry.
+setTimeout(() => diag({ step: 'frames', frames,
+  tris: renderer.info.render.triangles, calls: renderer.info.render.calls,
+  sceneKids: scene.children.length,
+  robotVisible: robot ? robot.visible : 'no-robot',
+  canvas: `${renderer.domElement.width}x${renderer.domElement.height}`,
+  canvasCss: `${renderer.domElement.clientWidth}x${renderer.domElement.clientHeight}`,
+  hidden: document.hidden }), 3000);
+
+// ?robot=<index> picks the starting robot (handy for testing).
+const want = +(new URLSearchParams(location.search).get('robot') || 0);
+const start = ROBOTS[Math.min(Math.max(want, 0), ROBOTS.length - 1)][0];
+pick.value = start;
+load(start);
+</script>
+</body>
+</html>
