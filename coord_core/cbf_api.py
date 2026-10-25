@@ -46,6 +46,12 @@ class PeerView:
     known: bool                  # False when tau > tau_max
     path_id: int = -1
     s: float = 0.0               # dead-reckoned arc length along path_id
+    s_meas: float = math.nan     # arc length the peer itself last measured and reported
+
+    @property
+    def s_reported(self) -> float:
+        """Use this, not the extrapolated `s`, to decide a peer has *left* somewhere."""
+        return self.s if math.isnan(self.s_meas) else self.s_meas
 
 
 @dataclass(frozen=True)

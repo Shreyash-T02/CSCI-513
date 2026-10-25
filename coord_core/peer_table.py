@@ -57,10 +57,17 @@ class PeerTable:
             margin = r_tau(tau, st.a_max, math.hypot(*st.v), dead_reckon) if use_margin else 0.0
             known = tau <= params.network.tau_max or not use_margin
             out.append(PeerView(car_id=cid, p=p, v=st.v, radius=st.radius, tau=tau,
-                                margin=margin, known=known, path_id=st.path_id, s=s))
+                                margin=margin, known=known, path_id=st.path_id, s=s,
+                                s_meas=st.s))
         return out
 
     def contenders(self, region: Region, t_now: float, params: Params) -> list[PeerView]:
-        """Peers whose path crosses `region` and that have not fully left it yet."""
+        """Peers whose path crosses `region` and that have not reported leaving it.
+
+        Leaving is judged on the peer's own reported position, never on dead reckoning:
+        extrapolating a peer out of the region could grant the lock while it is still
+        inside.
+        """
         return [pv for pv in self.views(t_now, params)
-                if region.crosses(pv.path_id) and not region.passed(pv.path_id, pv.s, pv.radius)]
+                if region.crosses(pv.path_id)
+                and not region.passed(pv.path_id, pv.s_reported, pv.radius)]
