@@ -19,6 +19,9 @@ if TYPE_CHECKING:
     from coord_core.config import Params
 
 V_EPS = 1e-3
+# The filter runs at discrete steps and holds u in between; the continuous-time barrier
+# condition can then be overshot by O(a dt²). This buffer (m) absorbs that at 20 Hz.
+SAMPLING_BUFFER = 0.02
 
 
 @dataclass(frozen=True)
@@ -82,7 +85,7 @@ def _peer_bound(ego: EgoState, peer: PeerView, params: Params) -> tuple[float, f
     acceleration enters, so the constraint dh/dt >= -α h is linear in a.
     """
     margin = peer.margin if peer.known else unknown_peer_margin(params)
-    gap_req = ego.radius + peer.radius + params.cbf.d_min + margin
+    gap_req = ego.radius + peer.radius + params.cbf.d_min + margin + SAMPLING_BUFFER
     dx, dy = peer.p[0] - ego.x, peer.p[1] - ego.y
     dist = math.hypot(dx, dy)
     if dist < 1e-9:
@@ -97,18 +100,40 @@ def _peer_bound(ego: EgoState, peer: PeerView, params: Params) -> tuple[float, f
     gain = toward * cos_t / a_brake          # dh/da
     rhs = params.cbf.alpha * h - closing     # need -gain * a >= -rhs  ->  a <= rhs / gain
     if gain <= V_EPS:
-        return (math.inf if rhs >= 0.0 else -math.inf), h
+        # Our acceleration barely affects this pair (we are stopped or not heading at
+        # the peer). Only forbid creeping toward a peer that is already too close.
+        return (0.0 if cos_t > 0.0 and h < 0.0 else math.inf), h
     return rhs / gain, h
 
 
 def _stop_bound(ego: EgoState, stop_line: StopLine, params: Params) -> tuple[float, float]:
-    """h_stop = s_stop - s - v² / (2 a_brake) >= 0."""
+    """Barrier h_stop = s_stop - s - v² / (2 a_brake) >= 0, enforced in discrete time.
+
+    Returns the largest acceleration that, held for one control step dt, still leaves
+    h_stop >= 0 afterwards (so full braking from there stops before the line). This is
+    exact for the double integrator, so the line holds at any step size.
+    """
     a_brake = params.vehicle.a_brake
-    h = stop_line.s_stop - ego.s - ego.v ** 2 / (2.0 * a_brake)
-    if ego.v <= V_EPS:
-        return (math.inf if h >= 0.0 else -math.inf), h
-    rhs = params.cbf.alpha * h - ego.v
-    return a_brake * rhs / ego.v, h
+    dt = params.dt
+    line = stop_line.s_stop - SAMPLING_BUFFER
+    s, v = ego.s, ego.v
+    h = line - s - v * v / (2.0 * a_brake)
+    if v <= V_EPS:
+        return (math.inf if h >= 0.0 else 0.0), h       # stopped: hold, do not creep
+    # h after one step at accel a (while v stays >= 0) is -(A a² + B a + C).
+    A = dt * dt / (2.0 * a_brake)
+    B = dt * dt / 2.0 + v * dt / a_brake
+    C = s + v * dt + v * v / (2.0 * a_brake) - line
+    disc = B * B - 4.0 * A * C
+    if disc >= 0.0:
+        a_max_safe = (-B + math.sqrt(disc)) / (2.0 * A)
+        if v + a_max_safe * dt >= 0.0:
+            return a_max_safe, h
+    # Stopping within this step: need s + v² / (2 |a|) <= line.
+    room = line - s
+    if room <= 0.0:
+        return -math.inf, h
+    return -v * v / (2.0 * room), h
 
 
 def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
@@ -137,8 +162,10 @@ def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
             active.append(name)
         a_ub = min(a_ub, bound)
 
-    if a_ub < -a_brake:
+    if a_ub < -a_brake - 1e-6:
         u, status = (-a_brake, u_nom[1]), CbfStatus.INFEASIBLE_FALLBACK
+    elif a_ub < -a_brake:
+        u, status = (-a_brake, u_nom[1]), CbfStatus.ACTIVE      # on the braking curve
     elif a_ub < u_nom[0]:
         u, status = (a_ub, u_nom[1]), CbfStatus.ACTIVE
     else:
