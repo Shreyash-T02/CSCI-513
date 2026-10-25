@@ -1,0 +1,24 @@
+# The one shared parameter file. Every environment (fastsim, Isaac, HIL) reads it.
+# Vehicle values are placeholders until hardware identification (INTERFACES.md §4).
+rates:
+  control_rate_hz: 20
+  state_rate_hz: 20
+vehicle:              # JetAcker; TBD from hardware ID
+  wheelbase: 0.21
+  radius: 0.20
+  v_max: 0.6
+  a_max: 1.0          # accel bound advertised to peers
+  a_brake: 1.5        # guaranteed braking decel
+  t_act: 0.10         # actuation + compute delay, for own-state prediction
+cbf:
+  d_min: 0.30
+  alpha: 1.0
+network:
+  tau_max: 0.50       # peer UNKNOWN beyond this age
+  clock_eps: 0.005    # ε, measured on HIL
+  dead_reckon: true
+lock:
+  approach_horizon: 2.0   # m before the stop line: start requesting
+  request_period: 0.20    # s between REQUEST resends
+  lease_slack: 1.0        # s added to eta_exit
+  fail_safe_on_unknown: true
