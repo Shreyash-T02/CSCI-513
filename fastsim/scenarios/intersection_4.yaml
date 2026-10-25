@@ -1,0 +1,16 @@
+# Four approaches, straight through, exactly symmetric arrivals (SCENARIO_SIM.md §A.3).
+# Right-hand traffic, lanes 0.4 m either side of the road center. One lock: the box.
+name: intersection_4
+duration: 60.0
+paths:
+  - {id: 0, points: [[-8.0, -0.4], [8.0, -0.4]]}     # eastbound
+  - {id: 1, points: [[0.4, -8.0], [0.4, 8.0]]}       # northbound
+  - {id: 2, points: [[8.0, 0.4], [-8.0, 0.4]]}       # westbound
+  - {id: 3, points: [[-0.4, 8.0], [-0.4, -8.0]]}     # southbound
+regions:
+  - {id: 0, box: [-1.0, -1.0, 1.0, 1.0], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 2.0, v0: 0.5, v_des: 0.5}
+  - {id: 1, path: 1, s0: 2.0, v0: 0.5, v_des: 0.5}
+  - {id: 2, path: 2, s0: 2.0, v0: 0.5, v_des: 0.5}
+  - {id: 3, path: 3, s0: 2.0, v0: 0.5, v_des: 0.5}

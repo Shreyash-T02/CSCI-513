@@ -1,0 +1,12 @@
+# Two lanes merging into one, with asymmetric ETAs. One lock: the merge zone. After the
+# merge the cars share a lane, so the CBF also has to keep the following gap.
+name: merge_2
+duration: 60.0
+paths:
+  - {id: 0, points: [[-8.0, 0.0], [8.0, 0.0]]}                                # main lane
+  - {id: 1, points: [[-8.0, -2.0], [-3.0, -2.0], [-1.0, 0.0], [8.0, 0.0]]}    # on-ramp
+regions:
+  - {id: 0, box: [-2.2, -1.4, 1.5, 0.4], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 1.5, v0: 0.5, v_des: 0.5}
+  - {id: 1, path: 1, s0: 1.0, v0: 0.5, v_des: 0.5}

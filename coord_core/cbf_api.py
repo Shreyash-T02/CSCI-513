@@ -132,7 +132,8 @@ def _stop_bound(ego: EgoState, stop_line: StopLine, params: Params) -> tuple[flo
     # Stopping within this step: need s + v² / (2 |a|) <= line.
     room = line - s
     if room <= 0.0:
-        return -math.inf, h
+        # Past the buffered line but still short of the real one: brake hard.
+        return (-a_brake if s < stop_line.s_stop else -math.inf), h
     return -v * v / (2.0 * room), h
 
 
