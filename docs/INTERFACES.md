@@ -1,0 +1,178 @@
+# Interfaces
+
+These are the contracts between the concurrency layer, the CBF and the hardware. Agree on
+them first so everyone can then build in parallel. Anything marked **TBD** needs an answer
+from a teammate.
+
+## 1. Conventions
+
+- **Units:** SI (m, s, m/s, m/s², rad).
+- **Frame:** all shared state is in the `world` frame (x east, y north, z up). On hardware,
+  the SLAM `map` frame is tied to `world` by one static transform (see
+  [SCENARIO_HIL.md](SCENARIO_HIL.md)).
+- **Time:**
+  - Stamps are float seconds in the active clock domain: sim time in fastsim and Isaac,
+    wall time (chrony-synced) on HIL.
+  - A message is never compared against a clock from another domain.
+- **Car ids:** integers `0..N-1`. On HIL, `0` is the JetAcker.
+
+## 2. Messages
+
+### 2.1 `CarState` (broadcast at `state_rate_hz`, best effort)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `car_id` | int | sender |
+| `seq` | int | increments every message; receivers drop out-of-order states |
+| `stamp` | float | time the state was **measured** (not when it was sent) |
+| `p` | float[2] | position of the abstract point `Π(x)` (rear-axle or footprint centre, TBD with the CBF teammate) |
+| `v` | float[2] | velocity vector |
+| `a_max` | float | sender's acceleration-magnitude bound, used by receivers in `r(τ)` |
+| `radius` | float | footprint bounding-circle radius |
+| `heading` | float | yaw. Informational only; the abstract model does not need it |
+| `path_id` | int | which lane path the car follows (scenario-defined) |
+| `s` | float | arc length along `path_id`. Used for ETA and the inside test |
+
+### 2.2 `LockMsg` (event-driven, app-level retries)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | enum | `REQUEST`, `ACK`, `RELEASE` |
+| `region` | int | region id |
+| `from_id` | int | sender |
+| `to_id` | int | `-1` for broadcast (`REQUEST` and `RELEASE`); the requester for `ACK` |
+| `epoch` | int | the requester's per-region epoch (an `ACK` echoes it) |
+| `eta_enter` | float | `REQUEST` only. Frozen for the epoch |
+| `eta_exit` | float | `REQUEST` only |
+| `stamp` | float | send time |
+
+In the fast sim, both messages are frozen Python dataclasses in `coord_core/messages.py`.
+In ROS 2, they are `coord_msgs/CarState.msg` and `coord_msgs/LockMsg.msg`, with the same
+fields.
+
+### 2.3 ROS 2 topics (per car `K`)
+
+| Topic | Type | QoS | Direction |
+|---|---|---|---|
+| `/carK/odom` | `nav_msgs/Odometry` | sensor data | env → car K (own state only) |
+| `/carK/cmd` | `ackermann_msgs/AckermannDriveStamped` (Isaac) / **TBD** (JetAcker) | reliable, depth 1 | car K → env |
+| `/carK/outbox/state` | `coord_msgs/CarState` | BEST_EFFORT, KEEP_LAST 1, lifespan = `tau_max` | car K → network |
+| `/carK/outbox/lock` | `coord_msgs/LockMsg` | BEST_EFFORT, KEEP_LAST 10 (retries are app-level) | car K → network |
+| `/carK/inbox/state` | `coord_msgs/CarState` | same as outbox | network → car K |
+| `/carK/inbox/lock` | `coord_msgs/LockMsg` | same as outbox | network → car K |
+| `/carK/diag` | `coord_msgs/AgentDiag` | reliable | lock state, CBF status, min h, τ per peer (for logging) |
+
+A car only publishes to its outbox and only subscribes to its inbox. The network layer
+(`netem_relay` or `hil_bridge`) is the only component that connects outboxes to inboxes.
+
+## 3. CBF contract (`coord_core/cbf_api.py`)
+
+```python
+@dataclass(frozen=True)
+class EgoState:          # Σ2 state of this car, already predicted forward by t_act
+    x: float; y: float; yaw: float; v: float; steer: float
+    path_id: int; s: float
+
+@dataclass(frozen=True)
+class PeerView:          # produced by PeerTable for each peer
+    car_id: int
+    p: tuple[float, float]       # dead-reckoned to t_now
+    v: tuple[float, float]
+    radius: float
+    tau: float                   # message age incl. ε
+    margin: float                # r(τ); add to d_min for this peer
+    known: bool                  # False when tau > tau_max
+
+@dataclass(frozen=True)
+class StopLine:          # active whenever this car does not hold the region lock
+    region: int
+    s_stop: float                # arc length of the stop line on ego's path
+
+class CbfStatus(Enum):
+    OK = 0                       # u_nom passed through unchanged
+    ACTIVE = 1                   # u_nom was modified
+    INFEASIBLE_FALLBACK = 2      # QP infeasible → max braking applied
+
+def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
+               stop_line: StopLine | None, params: Params) -> tuple[tuple[float, float], CbfStatus, dict]:
+    """u = (accel, steer_rate) or (accel, steer); see Q1 below.
+    The returned dict holds diagnostics: min_h, active constraint ids, solve_time_s."""
+```
+
+Rules the concurrency layer relies on:
+
+1. The required gap to peer `j` is `params.d_min + peer.margin`. It is never hard-coded.
+2. For a peer with `known == False`, the filter treats the peer as a worst case. The lock
+   layer will also keep `stop_line` on.
+3. `stop_line` adds the barrier `h_stop = s_stop − s − v²/(2·a_brake) ≥ 0`, or the CBF
+   teammate's equivalent. When it is `None`, the barrier is removed.
+4. The filter must be callable from plain Python (no ROS) and run in under 2 ms on the
+   desktop. Jetson time is TBD.
+5. When the QP is infeasible, the filter returns max braking and `INFEASIBLE_FALLBACK`.
+   It never raises.
+
+Until the CBF teammate's code lands, `cbf_api.py` ships a **stub**. The stub is a closed-form
+single-constraint CBF for each peer and for the stop line, on a double integrator along
+the path, and it takes the most restrictive constraint. It is only good enough to run the
+concurrency experiments.
+
+### Questions for the CBF teammate
+
+- **Q1:** Is the control `(accel, steer)` or `(accel, steer_rate)`? What is the Ackermann
+  model (kinematic bicycle with wheelbase L)?
+- **Q2:** What are `Π` and `V` for the JetAcker? Which point does `Π` track: rear axle or
+  centre?
+- **Q3:** Does `r(τ)` go into `d_min` per peer (our default), or into their `φ(V)` term? We
+  need to show the delay error fits their margin form.
+- **Q4:** Which `a_max` do they assume for peers? It must match what hardware measures.
+- **Q5:** What is the solve time on the laptop and on the Jetson? Python or MATLAB? (If
+  MATLAB, we port it.)
+- **Q6:** What is the braking distance from `v_max` to the stop line, and from how far
+  before the line does braking start?
+- **Q7:** What do they do with an UNKNOWN peer?
+
+## 4. Shared parameters (`config/params.yaml`)
+
+The values below are **placeholders** until hardware identification. Every environment
+reads this one file.
+
+```yaml
+rates:
+  control_rate_hz: 20
+  state_rate_hz: 20
+vehicle:              # JetAcker; TBD from hardware ID
+  wheelbase: 0.21
+  radius: 0.20
+  v_max: 0.6
+  a_max: 1.0          # accel bound advertised to peers
+  a_brake: 1.5        # guaranteed braking decel
+  t_act: 0.10         # actuation + compute delay, for own-state prediction
+cbf:
+  d_min: 0.30
+  alpha: 1.0
+network:
+  tau_max: 0.50       # peer UNKNOWN beyond this age
+  clock_eps: 0.005    # ε, measured on HIL
+  dead_reckon: true
+lock:
+  approach_horizon: 2.0   # m before the stop line: start requesting
+  request_period: 0.20    # s between REQUEST resends
+  lease_slack: 1.0        # s added to eta_exit
+  fail_safe_on_unknown: true
+```
+
+## 5. Hardware contract (JetAcker), **TBD when the data channels arrive**
+
+| Need | Expected source | Status |
+|---|---|---|
+| Pose in `map` | SLAM / localization topic | TBD (topic, type, rate, latency) |
+| Velocity | wheel odometry / IMU | TBD |
+| Command input | motor driver topic and type (`cmd_vel` Twist or Ackermann) | TBD |
+| E-stop | hardware button or topic | TBD |
+| Measured `v_max`, `a_max`, `a_brake`, `t_act`, steering limits | step tests | TBD |
+
+`ros2_ws/src/hil_bridge/hw_adapter.py` is the only code that maps these topics to
+`/car0/odom` and `/car0/cmd`.
+
+What we give the hardware owner: the message definitions above, and the measured latency
+distribution (p50/p95/p99/max) with the chosen `tau_max`.
