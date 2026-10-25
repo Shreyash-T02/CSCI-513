@@ -9,8 +9,7 @@ Honest decentralization: an Agent holds no reference to the world or to other ag
 Variants (SCENARIO_SIM.md §A.4):
     full           lock + CBF + latency margin r(τ) with fail-safe
     cbf_only       no lock (stop line never set), CBF with margin
-    cbf_no_margin  lock + CBF, but peers are taken at face value (no r(τ), no dead
-                   reckoning, never UNKNOWN)
+    cbf_no_margin  lock + CBF with dead reckoning, but no r(τ) and no UNKNOWN cutoff
     fifo_only      lock, no CBF; only the stop line is enforced
 """
 
@@ -91,9 +90,9 @@ class Agent:
             else:
                 lock_msgs.append(msg)
 
-        latency_aware = self.variant != "cbf_no_margin"
-        views = self.peers.views(t, p, use_margin=latency_aware,
-                                 dead_reckon=p.network.dead_reckon if latency_aware else False)
+        # cbf_no_margin still dead-reckons (the default) but drops r(τ) and the UNKNOWN
+        # cutoff, so it is the ablation of exactly the margin.
+        views = self.peers.views(t, p, use_margin=self.variant != "cbf_no_margin")
 
         outbox: list[tuple[Any, int]] = []
         stop_line: StopLine | None = None
@@ -111,7 +110,10 @@ class Agent:
                 car_id=self.car_id, seq=self.seq, stamp=t,
                 p=GONE if gone else (own.x, own.y),
                 v=(0.0, 0.0) if gone else (own.v * math.cos(own.yaw), own.v * math.sin(own.yaw)),
-                a_max=p.vehicle.a_max, radius=self.radius, heading=own.yaw,
+                # Receivers use this in r(τ) as an acceleration-*magnitude* bound, so it
+                # must cover braking too (INTERFACES.md §2.1, question Q4).
+                a_max=max(p.vehicle.a_max, p.vehicle.a_brake), radius=self.radius,
+                heading=own.yaw,
                 path_id=self.path_id, s=own.s + (1e6 if gone else 0.0)), BROADCAST))
 
         if own.finished:

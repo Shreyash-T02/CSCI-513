@@ -77,64 +77,73 @@ def unknown_peer_margin(params: Params) -> float:
     return params.vehicle.v_max * tau + r_tau(tau, params.vehicle.a_max)
 
 
+def _brake_to_line(v: float, room: float, a_brake: float, dt: float,
+                   slack: float = 0.0) -> float:
+    """Largest acceleration that, held for one step dt, still lets full braking stop
+    within `room` metres. Exact for the double integrator, so it holds at any step size.
+
+    `slack` is extra room beyond `room` that may be used only for emergency braking.
+    """
+    if v <= V_EPS:
+        return math.inf if room >= 0.0 else 0.0          # stopped: hold, do not creep
+    # Distance used after one step at accel a, then full braking: A a² + B a + C0.
+    A = dt * dt / (2.0 * a_brake)
+    B = dt * dt / 2.0 + v * dt / a_brake
+    C = v * dt + v * v / (2.0 * a_brake) - room
+    disc = B * B - 4.0 * A * C
+    if disc >= 0.0:
+        a_safe = (-B + math.sqrt(disc)) / (2.0 * A)
+        if v + a_safe * dt >= 0.0:
+            return a_safe
+    # Stopping within this step: need v² / (2 |a|) <= room.
+    if room <= 0.0:
+        return -a_brake if room + slack > 0.0 else -math.inf
+    return -v * v / (2.0 * room)
+
+
 def _peer_bound(ego: EgoState, peer: PeerView, params: Params) -> tuple[float, float]:
     """Upper bound on ego acceleration from one peer, and that pair's barrier value h.
 
-    h = |p_j - p| - D - (v cosθ)⁺² / (2 a_brake), where D is the required center gap
-    and θ the angle between ego heading and the line of sight. Only the ego's own
-    acceleration enters, so the constraint dh/dt >= -α h is linear in a.
+    The peer becomes a virtual stop line on the ego's heading: the along-track distance
+    to first contact at the required center gap D. If the peer is moving toward us, its
+    own braking distance is taken off (it runs the same filter). A peer drifting
+    sideways is swept over our stopping time, so a crossing car is seen before it
+    enters our lane. Diagnostic h = |p_j - p| - D - (v cosθ)⁺² / (2 a_brake).
     """
+    a_brake, dt = params.vehicle.a_brake, params.dt
     margin = peer.margin if peer.known else unknown_peer_margin(params)
     gap_req = ego.radius + peer.radius + params.cbf.d_min + margin + SAMPLING_BUFFER
     dx, dy = peer.p[0] - ego.x, peer.p[1] - ego.y
     dist = math.hypot(dx, dy)
-    if dist < 1e-9:
-        return -math.inf, -gap_req
-    nx, ny = dx / dist, dy / dist
     ex, ey = math.cos(ego.yaw), math.sin(ego.yaw)
-    cos_t = ex * nx + ey * ny
-    closing = ego.v * cos_t - (peer.v[0] * nx + peer.v[1] * ny)
-    a_brake = params.vehicle.a_brake
-    toward = max(ego.v * cos_t, 0.0)
+    along = dx * ex + dy * ey
+    lateral = -dx * ey + dy * ex
+    toward = max(ego.v * along / dist, 0.0) if dist > 1e-9 else ego.v
     h = dist - gap_req - toward ** 2 / (2.0 * a_brake)
-    gain = toward * cos_t / a_brake          # dh/da
-    rhs = params.cbf.alpha * h - closing     # need -gain * a >= -rhs  ->  a <= rhs / gain
-    if gain <= V_EPS:
-        # Our acceleration barely affects this pair (we are stopped or not heading at
-        # the peer). Only forbid creeping toward a peer that is already too close.
-        return (0.0 if cos_t > 0.0 and h < 0.0 else math.inf), h
-    return rhs / gain, h
+
+    if along <= 0.0:
+        return math.inf, h                  # behind us; driving forward only opens the gap
+    # Peer velocity in our frame: toward us along the heading, and sideways toward our lane.
+    v_along = -(peer.v[0] * ex + peer.v[1] * ey)
+    v_side = peer.v[0] * -ey + peer.v[1] * ex
+    closing_side = max(-v_side if lateral > 0 else v_side, 0.0)
+    t_stop = ego.v / a_brake + dt
+    lat_eff = max(abs(lateral) - closing_side * t_stop, 0.0)
+    if lat_eff >= gap_req:
+        return math.inf, h                  # it will not be in our corridor in time
+    contact = along - math.sqrt(gap_req ** 2 - lat_eff ** 2)
+    v_in = max(v_along, 0.0)
+    # The peer also needs one step plus its actuation delay before its brakes bite.
+    room = contact - v_in ** 2 / (2.0 * a_brake) - v_in * (dt + params.vehicle.t_act)
+    return _brake_to_line(ego.v, room, a_brake, dt, slack=SAMPLING_BUFFER), h
 
 
 def _stop_bound(ego: EgoState, stop_line: StopLine, params: Params) -> tuple[float, float]:
-    """Barrier h_stop = s_stop - s - v² / (2 a_brake) >= 0, enforced in discrete time.
-
-    Returns the largest acceleration that, held for one control step dt, still leaves
-    h_stop >= 0 afterwards (so full braking from there stops before the line). This is
-    exact for the double integrator, so the line holds at any step size.
-    """
+    """Barrier h_stop = s_stop - s - v² / (2 a_brake) >= 0, enforced in discrete time."""
     a_brake = params.vehicle.a_brake
-    dt = params.dt
-    line = stop_line.s_stop - SAMPLING_BUFFER
-    s, v = ego.s, ego.v
-    h = line - s - v * v / (2.0 * a_brake)
-    if v <= V_EPS:
-        return (math.inf if h >= 0.0 else 0.0), h       # stopped: hold, do not creep
-    # h after one step at accel a (while v stays >= 0) is -(A a² + B a + C).
-    A = dt * dt / (2.0 * a_brake)
-    B = dt * dt / 2.0 + v * dt / a_brake
-    C = s + v * dt + v * v / (2.0 * a_brake) - line
-    disc = B * B - 4.0 * A * C
-    if disc >= 0.0:
-        a_max_safe = (-B + math.sqrt(disc)) / (2.0 * A)
-        if v + a_max_safe * dt >= 0.0:
-            return a_max_safe, h
-    # Stopping within this step: need s + v² / (2 |a|) <= line.
-    room = line - s
-    if room <= 0.0:
-        # Past the buffered line but still short of the real one: brake hard.
-        return (-a_brake if s < stop_line.s_stop else -math.inf), h
-    return -v * v / (2.0 * room), h
+    room = stop_line.s_stop - SAMPLING_BUFFER - ego.s
+    h = room - ego.v ** 2 / (2.0 * a_brake)
+    return _brake_to_line(ego.v, room, a_brake, params.dt, slack=SAMPLING_BUFFER), h
 
 
 def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],

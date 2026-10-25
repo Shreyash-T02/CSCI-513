@@ -1,4 +1,7 @@
 # Four approaches with a queue of two cars each: scaling with N and bounded waiting.
+# Followers start 0.9 m (center to center) behind their leaders at the same speed, so
+# they are still moving when the leader brakes for the stop line. That is the dynamic
+# following where stale peer data matters.
 name: intersection_N
 duration: 120.0
 paths:
@@ -13,7 +16,7 @@ cars:
   - {id: 1, path: 1, s0: 3.5, v0: 0.5, v_des: 0.5}
   - {id: 2, path: 2, s0: 3.5, v0: 0.5, v_des: 0.5}
   - {id: 3, path: 3, s0: 3.5, v0: 0.5, v_des: 0.5}
-  - {id: 4, path: 0, s0: 1.5, v0: 0.5, v_des: 0.5}
-  - {id: 5, path: 1, s0: 1.5, v0: 0.5, v_des: 0.5}
-  - {id: 6, path: 2, s0: 1.5, v0: 0.5, v_des: 0.5}
-  - {id: 7, path: 3, s0: 1.5, v0: 0.5, v_des: 0.5}
+  - {id: 4, path: 0, s0: 2.6, v0: 0.5, v_des: 0.5}
+  - {id: 5, path: 1, s0: 2.6, v0: 0.5, v_des: 0.5}
+  - {id: 6, path: 2, s0: 2.6, v0: 0.5, v_des: 0.5}
+  - {id: 7, path: 3, s0: 2.6, v0: 0.5, v_des: 0.5}

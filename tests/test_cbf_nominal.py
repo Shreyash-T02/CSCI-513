@@ -61,11 +61,30 @@ def test_head_on_pair_keeps_safe_gap():
 
 def test_unknown_peer_uses_worst_case_margin():
     ego = ego_at(0.0, 0.5)
-    near = PeerView(1, (1.5, 0.0), (0.0, 0.0), 0.2, 0.1, 0.0, True)
+    near = PeerView(1, (1.0, 0.0), (0.0, 0.0), 0.2, 0.1, 0.0, True)
     a_known = cbf_filter(ego, [near], (1.0, 0.0), None, P)[0][0]
-    a_unknown = cbf_filter(ego, [PeerView(1, (1.5, 0.0), (0.0, 0.0), 0.2, 0.9, 0.0, False)],
+    a_unknown = cbf_filter(ego, [PeerView(1, (1.0, 0.0), (0.0, 0.0), 0.2, 0.9, 0.0, False)],
                            (1.0, 0.0), None, P)[0][0]
     assert a_unknown < a_known
+
+
+def test_oncoming_car_in_other_lane_does_not_brake_us():
+    ego = ego_at(0.0, 0.5)
+    lane_gap = 0.8      # opposite lanes 0.4 m either side of the center line
+    other = PeerView(1, (1.0, lane_gap), (-0.5, 0.0), 0.2, 0.05, 0.0, True)
+    u, status, _ = cbf_filter(ego, [other], (0.5, 0.0), None, P)
+    assert status is CbfStatus.OK
+
+
+def test_crossing_car_is_seen_before_it_enters_our_lane():
+    ego = ego_at(0.0, 0.5)
+    # 0.75 m to the side is just outside our corridor if it stays put, but it is
+    # driving into our lane within our stopping time.
+    crossing = PeerView(1, (0.5, -0.75), (0.0, 0.5), 0.2, 0.05, 0.0, True)
+    still = PeerView(1, (0.5, -0.75), (0.0, 0.0), 0.2, 0.05, 0.0, True)
+    a_cross = cbf_filter(ego, [crossing], (0.5, 0.0), None, P)[0][0]
+    a_still = cbf_filter(ego, [still], (0.5, 0.0), None, P)[0][0]
+    assert a_still == 0.5 and a_cross < 0.5
 
 
 def test_infeasible_returns_max_braking_and_never_raises():
