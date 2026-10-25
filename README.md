@@ -1,6 +1,63 @@
 # CSCI-513
 
-Project Repo
+Decentralized coordination of connected cars through shared regions (intersection,
+merge, single-lane corridor): a transferable CBF safety filter, a decentralized lease
+lock and latency-aware margins. Design docs are in [`docs/`](docs/); start with
+[ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Stage 1: `coord_core` + `fastsim`
+
+`coord_core/` is the ROS-free core every environment runs: the lease-lock protocol
+(`lock/`), the peer table with dead reckoning and r(τ), and the `cbf_filter` contract
+with a stub filter. `fastsim/` is the headless simulator: seeded delay/loss channel,
+path dynamics, scenarios, metrics and sweeps.
+
+Setup (Python ≥ 3.10):
+
+```bash
+python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -e ".[test]"
+```
+
+Tests:
+
+```bash
+pytest                                           # unit, property (300 seeds), acceptance
+COORD_PROPERTY_SEEDS=2000 pytest tests/test_protocol_property.py   # full property run
+pytest -m "not slow"                             # skip the 20-seed acceptance tests
+```
+
+One run, all four variants side by side, with a plot in `results/plots/`:
+
+```bash
+python -m fastsim.run --scenario intersection_4 --variant all \
+    --delay lognormal:0.1,0.3 --loss ge:0.006,0.3 --seed 3 --plot
+```
+
+Smoke sweep (480 runs, parallel) with `min_h` and `time_to_clear` plots, then replay any
+row bit for bit:
+
+```bash
+python -m fastsim.run_sweep --name smoke --plot   # -> results/smoke/
+python -m fastsim.replay results/smoke --row 372
+```
+
+Spec strings: delay `const:d`, `uniform:a,b`, `lognormal:p50,p95`, `trace:file`;
+loss `none`, `bernoulli:p`, `ge:p,r` (Gilbert-Elliott, stationary loss p/(p+r)),
+`trace:file`. Variants: `full`, `cbf_only`, `cbf_no_margin`, `fifo_only`.
+
+What the M2 evidence shows (`tests/test_acceptance.py`, 20 seeds per case):
+
+- `cbf_only` deadlocks at the symmetric 4-way intersection; `full` resolves it.
+- `full` has no collisions, deadlocks or mutual-exclusion violations with delay
+  p95 = 0.6 τ_max and 2 % bursty loss, and stays collision-free past τ_max by
+  stopping at the line (graceful degradation).
+- `cbf_no_margin` violates the barrier in queues under delay; `full` does not.
+  On intersection_4 the lock admits one car at a time, so this shows up only where
+  cars follow each other (intersection_N).
+
+The stub CBF is a placeholder for the CBF teammate's filter; swapping it in means
+replacing the body of `coord_core/cbf_api.py:cbf_filter`.
 
 ## Robot descriptions
 
