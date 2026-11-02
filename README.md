@@ -2,7 +2,9 @@
 
 Decentralized coordination of connected cars through shared regions (intersection,
 merge, single-lane corridor): a transferable CBF safety filter, a decentralized lease
-lock and latency-aware margins. Design docs are in [`docs/`](docs/); start with
+lock and latency-aware margins. New to the repo? Read
+[ARCHITECTURE_README.md](ARCHITECTURE_README.md) first: it explains what is built so
+far and how it fits together. The full design docs are in [`docs/`](docs/), starting with
 [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Stage 1: `coord_core` + `fastsim`
