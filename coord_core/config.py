@@ -23,8 +23,12 @@ class Rates:
     state_rate_hz: float
 
 
+DRIVES = ("mecanum", "ackermann")
+
+
 @dataclass(frozen=True)
 class Vehicle:
+    drive: str            # one of DRIVES; picks the hardware adapter and the Stage 2 model
     wheelbase: float
     radius: float
     v_max: float
@@ -108,4 +112,7 @@ def load_params(path: str | Path | None = None,
         if extra:
             raise KeyError(f"unknown parameter(s) in {name}: {sorted(extra)}")
         sections[name] = cls(**values)
+    if sections["vehicle"].drive not in DRIVES:
+        raise ValueError(f"vehicle.drive must be one of {DRIVES}, "
+                         f"got {sections['vehicle'].drive!r}")
     return Params(**sections)

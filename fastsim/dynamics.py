@@ -1,7 +1,9 @@
 """Paths and the Stage 1 vehicle model: a double integrator along each car's path.
 
 The geometry is 2-D (positions come from the path polyline) and the dynamics are 1-D
-(state s, v; input acceleration). A kinematic bicycle replaces this in Stage 2.
+(state s, v; input acceleration). It fits both drives in `vehicle.drive`, because cars
+only move along their lane. Stage 2 adds a model per drive: holonomic kinematics for
+mecanum (JetAuto), a kinematic bicycle for Ackermann (JetAcker).
 """
 
 from __future__ import annotations

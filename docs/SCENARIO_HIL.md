@@ -1,13 +1,13 @@
-# Scenario 2: Hardware in the loop (JetAcker + ghost cars)
+# Scenario 2: Hardware in the loop (JetAuto + ghost cars)
 
-Goal: run the same coordination stack with **one physical JetAcker** (car0) and N−1
+Goal: run the same coordination stack with **one physical JetAuto** (car0, mecanum) and N−1
 simulated "ghost" cars. Real Wi-Fi carries their messages, so the latency, loss and
 compute numbers are real.
 
 ## 1. Topology
 
 ```
- JetAcker (Jetson, car0)                          Sim desktop (Ubuntu 22.04, Humble, GPU)
+ JetAuto (Jetson, car0)                           Sim desktop (Ubuntu 22.04, Humble, GPU)
  ───────────────────────                          ─────────────────────────────────────
  sensors → SLAM/localization                      Isaac Sim @ RTF≈1, wall clock
       → hw_adapter → /car0/odom                     ghosts /car1../carN-1 (ground truth odom)
@@ -52,7 +52,7 @@ compute numbers are real.
 - SLAM publishes in `map`, and Isaac's road layout is in `world`.
 - Calibration:
   1. Place AprilTags or tape marks at known `world` coordinates on the arena floor.
-  2. Drive the JetAcker to each mark and record the `map` pose.
+  2. Drive the JetAuto to each mark and record the `map` pose.
   3. Solve the 2-D rigid transform.
   4. Publish it as a static transform `world → map`.
 - Check: drive a taped path and overlay the SLAM track on the Isaac path. The residual goes
@@ -86,13 +86,13 @@ t_sense → t_pose (SLAM out) → t_send (outbox) → t_recv (peer inbox) → t_
 
 ## 6. Hardware adapter (`ros2_ws/src/hil_bridge/hw_adapter.py`)
 
-This is the only code that knows the JetAcker's native topics. **The topic table is
-waiting on the data channels from the hardware owner.**
+This is the only code that knows the JetAuto's native topics. Topic names come from
+[TEAM_HANDOFF.md](../TEAM_HANDOFF.md); the SLAM pose topic is still TBD.
 
-| Canonical | JetAcker native (TBD) | Conversion |
+| Canonical | JetAuto native | Conversion |
 |---|---|---|
-| `/car0/odom` (pose in `world`, velocity) | SLAM pose + wheel odometry | transform `map→world`; stamp = measurement time |
-| `/car0/cmd` (accel, steer) | driver command topic | integrate accel to a speed setpoint if the driver takes speed; clamp to steering limits |
+| `/car0/odom` (pose in `world`, velocity) | SLAM pose (topic TBD) + `/odom` | transform `map→world`; stamp = measurement time |
+| `/car0/cmd` (accel, steer) | `/jetauto_controller/cmd_vel` (`geometry_msgs/Twist`) | integrate accel into a `linear.x` speed setpoint; `linear.y` = 0; `angular.z` from lane-keeping, clamped to the yaw-rate limit |
 | e-stop | button or topic | latches zero command |
 
 ## 7. Safety in the lab
@@ -105,7 +105,7 @@ waiting on the data channels from the hardware owner.**
 ## 8. Bring-up checklist
 
 1. [ ] Data channels received; `hw_adapter` topic table filled in
-2. [ ] Step tests: `v_max`, `a_max`, `a_brake`, `t_act`, steering limits → `params.yaml`
+2. [ ] Step tests: `v_max`, `a_max`, `a_brake`, `t_act`, yaw-rate limit → `params.yaml`
 3. [ ] chrony synced; `ε` recorded
 4. [ ] Discovery server up; `ros2 topic list` on the Jetson shows ghost topics
 5. [ ] Frame calibration done; taped-path residual < 5 cm

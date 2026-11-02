@@ -71,7 +71,7 @@ CSCI-513/
 ```
 
 **Not built yet** (planned in `docs/ARCHITECTURE.md` §9): `ros2_ws/` (ROS 2 nodes,
-`netem_relay`, Isaac scenes), `verification/uppaal/`, and the kinematic bicycle model.
+`netem_relay`, Isaac scenes), `verification/uppaal/`, and the Stage 2 vehicle models.
 
 ---
 
@@ -251,7 +251,7 @@ To regenerate: `python -m fastsim.run_sweep --name smoke --plot`, and to replay 
 |---|---|---|
 | CBF (real filter) | body of `coord_core/cbf_api.py:cbf_filter` | its signature, `EgoState`/`PeerView`/`StopLine` fields (change them in INTERFACES.md first, with the team) |
 | New scenario | add `fastsim/scenarios/<name>.yaml` | the loader |
-| Vehicle numbers from hardware ID | `config/params.yaml` | hard-coded constants (there shouldn't be any) |
+| Vehicle numbers from hardware ID | `config/params.yaml` (`vehicle.drive` picks mecanum or ackermann) | hard-coded constants (there shouldn't be any) |
 | ROS 2 / Isaac | new `ros2_ws/` packages that **import `coord_core`** | `coord_core` must stay ROS-free |
 | Hardware (JetAcker) | adapters for `StateSource` and the actuator; see `TEAM_HANDOFF.md` for topics | – |
 
@@ -267,8 +267,8 @@ Ground rules:
 
 | Stage | Dates | Work |
 |---|---|---|
-| 2 | Oct 20 – Nov 2 | full sweeps and plots; kinematic bicycle; ROS 2 `coord_agent` + `netem_relay` + Isaac N-car scene; UPPAAL model of the lock |
-| 3 | Nov 3 – 23 | HIL: JetAcker + simulated "ghost" cars, chrony time sync, `tc netem`, measured latency traces |
+| 2 | Oct 20 – Nov 2 | full sweeps and plots; Stage 2 vehicle model; ROS 2 `coord_agent` + `netem_relay` + Isaac N-car scene; UPPAAL model of the lock |
+| 3 | Nov 3 – 23 | HIL: JetAuto (mecanum) + simulated "ghost" cars, chrony time sync, `tc netem`, measured latency traces |
 | 4 | Nov 24 – Dec 1 | final experiments, figures, report |
 
 Open question for the CBF teammate (from ARCHITECTURE.md §5): should `r(τ)` stay as an

@@ -14,7 +14,7 @@ from a teammate.
   - Stamps are float seconds in the active clock domain: sim time in fastsim and Isaac,
     wall time (chrony-synced) on HIL.
   - A message is never compared against a clock from another domain.
-- **Car ids:** integers `0..N-1`. On HIL, `0` is the JetAcker.
+- **Car ids:** integers `0..N-1`. On HIL, `0` is the real robot (JetAuto, mecanum).
 
 ## 2. Messages
 
@@ -55,7 +55,7 @@ fields.
 | Topic | Type | QoS | Direction |
 |---|---|---|---|
 | `/carK/odom` | `nav_msgs/Odometry` | sensor data | env → car K (own state only) |
-| `/carK/cmd` | `ackermann_msgs/AckermannDriveStamped` (Isaac) / **TBD** (JetAcker) | reliable, depth 1 | car K → env |
+| `/carK/cmd` | `ackermann_msgs/AckermannDriveStamped` (Isaac) / `geometry_msgs/Twist` via `hw_adapter` (JetAuto) | reliable, depth 1 | car K → env |
 | `/carK/outbox/state` | `coord_msgs/CarState` | BEST_EFFORT, KEEP_LAST 1, lifespan = `tau_max` | car K → network |
 | `/carK/outbox/lock` | `coord_msgs/LockMsg` | BEST_EFFORT, KEEP_LAST 10 (retries are app-level) | car K → network |
 | `/carK/inbox/state` | `coord_msgs/CarState` | same as outbox | network → car K |
@@ -119,9 +119,12 @@ concurrency experiments.
 ### Questions for the CBF teammate
 
 - **Q1:** Is the control `(accel, steer)` or `(accel, steer_rate)`? What is the Ackermann
-  model (kinematic bicycle with wheelbase L)?
-- **Q2:** What are `Π` and `V` for the JetAcker? Which point does `Π` track: rear axle or
-  centre?
+  model (kinematic bicycle with wheelbase L)? The HIL robot is now a **mecanum** JetAuto
+  (`vehicle.drive: mecanum`), which can command forward speed, sideways speed and yaw rate
+  directly. Along a lane we use forward acceleration only and keep `steer = 0`.
+- **Q2:** What are `Π` and `V` for the JetAuto (mecanum)? With holonomic drive, `Π` can
+  track the chassis centre. (For an Ackermann JetAcker the question is rear axle or
+  centre.)
 - **Q3:** Does `r(τ)` go into `d_min` per peer (our default), or into their `φ(V)` term? We
   need to show the delay error fits their margin form.
 - **Q4:** Which `a_max` do they assume for peers? It must match what hardware measures.
@@ -140,13 +143,14 @@ reads this one file.
 rates:
   control_rate_hz: 20
   state_rate_hz: 20
-vehicle:              # JetAcker; TBD from hardware ID
-  wheelbase: 0.21
-  radius: 0.20
-  v_max: 0.6
-  a_max: 1.0          # accel bound advertised to peers
-  a_brake: 1.5        # guaranteed braking decel
-  t_act: 0.10         # actuation + compute delay, for own-state prediction
+vehicle:              # HIL robot: Hiwonder JetAuto (mecanum); values TBD from hardware ID
+  drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see §5
+  wheelbase: 0.21     # front-rear axle distance; TBD, measure on the JetAuto
+  radius: 0.20        # footprint circle radius; TBD, measure on the JetAuto
+  v_max: 0.6          # TBD, step test
+  a_max: 1.0          # accel bound advertised to peers; TBD, step test
+  a_brake: 1.5        # guaranteed braking decel; TBD, step test
+  t_act: 0.10         # actuation + compute delay, for own-state prediction; TBD
 cbf:
   d_min: 0.30
   alpha: 1.0
@@ -161,15 +165,22 @@ lock:
   fail_safe_on_unknown: true
 ```
 
-## 5. Hardware contract (JetAcker), **TBD when the data channels arrive**
+## 5. Hardware contract (JetAuto, mecanum)
 
-| Need | Expected source | Status |
+The HIL robot is a Hiwonder **JetAuto with mecanum wheels** (confirmed from Nirmal's
+Nov 1 driving video; SLAM runs on it). It is holonomic: it can drive sideways and turn in
+place. Our stack only commands forward acceleration along the lane, so lateral speed and
+yaw rate stay at whatever keeps the robot on the lane. `vehicle.drive` in `params.yaml`
+selects `mecanum` (JetAuto) or `ackermann` (JetAcker), so switching robots is one line.
+
+| Need | Source on the JetAuto (from TEAM_HANDOFF.md) | Status |
 |---|---|---|
-| Pose in `map` | SLAM / localization topic | TBD (topic, type, rate, latency) |
-| Velocity | wheel odometry / IMU | TBD |
-| Command input | motor driver topic and type (`cmd_vel` Twist or Ackermann) | TBD |
+| Pose in `map` | SLAM pose topic | SLAM works (Nirmal, Nov 2); topic name, rate and latency TBD |
+| Velocity | `/odom` (`nav_msgs/Odometry`, ~30 Hz reported) | Streaming reported |
+| Command input | `/jetauto_controller/cmd_vel` (`geometry_msgs/Twist`: `linear.x` forward, `linear.y` sideways, `angular.z` yaw rate) | Topic registered; `hw_adapter` integrates our accel into a `linear.x` setpoint |
 | E-stop | hardware button or topic | TBD |
-| Measured `v_max`, `a_max`, `a_brake`, `t_act`, steering limits | step tests | TBD |
+| Measured `v_max`, `a_max`, `a_brake`, `t_act`, yaw-rate limit | step tests | TBD (requested from Nirmal) |
+| Footprint `radius`, `wheelbase` | tape measure | TBD |
 
 `ros2_ws/src/hil_bridge/hw_adapter.py` is the only code that maps these topics to
 `/car0/odom` and `/car0/cmd`.

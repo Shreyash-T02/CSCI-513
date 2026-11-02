@@ -42,7 +42,7 @@ delay, packet loss or multiple agents. Our contribution is that layer.
 
    Every claim in the report says "under (Δ, k, ε)".
 3. **One shared, ROS-free core.** `coord_core/` is plain Python with no ROS imports. The
-   fast sim, the ROS 2 nodes in Isaac and the JetAcker all run the same code.
+   fast sim, the ROS 2 nodes in Isaac and the real robot all run the same code.
 4. **Honest decentralization.** Each car is its own process (or, in the fast sim, an
    isolated object) with its own clock view. Its only inputs are its own state and its own
    message inbox. Nothing that computes a control input may see another car's true state.
@@ -68,13 +68,13 @@ own state ──────►│ StateSource ──► StateBroadcaster ──
 
 | Component | File (planned) | Responsibility |
 |---|---|---|
-| `StateSource` | env-specific adapter | Gives the car its own state `x2` (sim ground truth, or SLAM pose plus odometry on the JetAcker) |
+| `StateSource` | env-specific adapter | Gives the car its own state `x2` (sim ground truth, or SLAM pose plus odometry on the JetAuto) |
 | `StateBroadcaster` | `coord_core/messages.py` | Publishes `CarState(Π(x2), stamp, seq)` at `state_rate_hz` |
 | `PeerTable` | `coord_core/peer_table.py` | Keeps the latest state per peer and its age `τ = t_now − stamp + ε`. Dead-reckons to `t_now`, computes `r(τ)`, and marks a peer `UNKNOWN` when `τ > tau_max` |
 | `LockClient` | `coord_core/lock/protocol.py` | Runs the lease protocol and outputs `stop_line` (on/off) and lock status |
 | `NominalController` | `coord_core/nominal.py` | Tracks the lane path at the desired speed. Knows nothing about safety |
 | `cbf_filter` | `coord_core/cbf_api.py` (CBF teammate) | Minimally corrects `u_nom`. Returns `(u_safe, status)` |
-| Actuator adapter | env-specific | Converts `u_safe` to Isaac Ackermann commands or JetAcker driver commands |
+| Actuator adapter | env-specific | Converts `u_safe` to Isaac Ackermann commands or JetAuto `cmd_vel` (Twist) commands |
 
 The interface of `cbf_filter` is fixed in [INTERFACES.md](INTERFACES.md). It is the only
 point where concurrency code and CBF code meet.
@@ -211,7 +211,7 @@ and the demo.
 |---|---|---|---|---|
 | `fastsim` (headless) | simulated, discrete steps | `Channel` (seeded delay and Gilbert–Elliott loss) | Agent objects in one process per run | [SCENARIO_SIM.md](SCENARIO_SIM.md) |
 | Isaac Sim, N cars | `use_sim_time` (sim clock) | `netem_relay` node, same `Channel` code | One `coord_agent` process per car | [SCENARIO_SIM.md](SCENARIO_SIM.md) |
-| HIL: JetAcker plus ghosts | wall clock, chrony-synced | real Wi-Fi (plus `tc netem`) for real↔ghost; `netem_relay` replaying measured traces for ghost↔ghost | car0 on the Jetson; ghosts on the desktop | [SCENARIO_HIL.md](SCENARIO_HIL.md) |
+| HIL: JetAuto (mecanum) plus ghosts | wall clock, chrony-synced | real Wi-Fi (plus `tc netem`) for real↔ghost; `netem_relay` replaying measured traces for ghost↔ghost | car0 on the Jetson; ghosts on the desktop | [SCENARIO_HIL.md](SCENARIO_HIL.md) |
 
 ## 9. Repository layout
 
@@ -229,7 +229,7 @@ coord_core/          ROS-free shared core
     protocol.py      LockClient state machine
 fastsim/             headless simulator and sweeps
   channel.py         delay distributions, Gilbert–Elliott loss, trace replay
-  dynamics.py        path double integrator (Stage 1), kinematic bicycle (Stage 2)
+  dynamics.py        path double integrator (Stage 1); Stage 2 model per vehicle.drive
   agent.py           wires coord_core into one simulated car
   world.py           steps agents, delivers messages, logs ground truth
   scenarios/         intersection_4.yaml, corridor_2.yaml, merge_2.yaml
@@ -254,6 +254,6 @@ docs/                these documents
 |---|---|---|
 | 0 | Oct 7–12 | These docs; `params.yaml`; message definitions; `cbf_api` stub with a simple CBF so nobody is blocked; agree the `cbf_filter` signature with the CBF teammate |
 | 1 | Oct 8–19 (M2) | `coord_core` (lock, peer table, margin) + `fastsim` with channel, baselines and scenarios + tests. See [PLAN_STAGE1.md](PLAN_STAGE1.md) |
-| 2 | Oct 20–Nov 2 | Full sweeps and plots; kinematic bicycle; ROS 2 `coord_agent` + `netem_relay` + Isaac N-car scene; UPPAAL model |
+| 2 | Oct 20–Nov 2 | Full sweeps and plots; Stage 2 vehicle model (holonomic for mecanum, bicycle for Ackermann); ROS 2 `coord_agent` + `netem_relay` + Isaac N-car scene; UPPAAL model |
 | 3 | Nov 3–23 | HIL: `hw_adapter`, chrony, frame calibration, `tc netem`, measured latency traces, ghost runs |
 | 4 | Nov 24–Dec 1 | Final experiments, figures, report |

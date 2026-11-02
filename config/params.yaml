@@ -3,13 +3,14 @@
 rates:
   control_rate_hz: 20
   state_rate_hz: 20
-vehicle:              # JetAcker; TBD from hardware ID
-  wheelbase: 0.21
-  radius: 0.20
-  v_max: 0.6
-  a_max: 1.0          # accel bound advertised to peers
-  a_brake: 1.5        # guaranteed braking decel
-  t_act: 0.10         # actuation + compute delay, for own-state prediction
+vehicle:              # HIL robot: Hiwonder JetAuto (mecanum); values TBD from hardware ID
+  drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see INTERFACES.md §5
+  wheelbase: 0.21     # front-rear axle distance; TBD, measure on the JetAuto
+  radius: 0.20        # footprint circle radius; TBD, measure on the JetAuto
+  v_max: 0.6          # TBD, step test
+  a_max: 1.0          # accel bound advertised to peers; TBD, step test
+  a_brake: 1.5        # guaranteed braking decel; TBD, step test
+  t_act: 0.10         # actuation + compute delay, for own-state prediction; TBD
 cbf:
   d_min: 0.30
   alpha: 1.0

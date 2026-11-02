@@ -32,6 +32,13 @@ def test_unknown_key_raises():
         load_params(overrides={"nope.tau_max": 0.3})
 
 
+def test_drive_defaults_to_mecanum_and_is_validated():
+    assert load_params().vehicle.drive == "mecanum"
+    assert load_params(overrides={"vehicle.drive": "ackermann"}).vehicle.drive == "ackermann"
+    with pytest.raises(ValueError):
+        load_params(overrides={"vehicle.drive": "tank"})
+
+
 def test_params_are_frozen():
     p = load_params()
     with pytest.raises(AttributeError):

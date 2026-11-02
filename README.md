@@ -70,6 +70,10 @@ replacing the body of `coord_core/cbf_api.py:cbf_filter`.
 | `Shaili's_Robot/` | `jetacker_description` | JetAcker (Ackermann steering) |
 | `Robot_we_are_going_to_buy/` | `mentorpi_description` | MentorPi (Ackermann + mecanum variants) |
 
+The hardware-in-the-loop robot is Nirmal's **JetAuto (mecanum)**, which has no
+description package in this repo yet. `vehicle.drive` in `config/params.yaml` is set to
+`mecanum`; set it to `ackermann` for the JetAcker.
+
 ## Viewing the robots
 
 The packages are `.xacro`, which needs ROS to resolve `$(find <pkg>)` and the
