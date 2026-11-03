@@ -253,7 +253,7 @@ To regenerate: `python -m fastsim.run_sweep --name smoke --plot`, and to replay 
 | New scenario | add `fastsim/scenarios/<name>.yaml` | the loader |
 | Vehicle numbers from hardware ID | `config/params.yaml` (`vehicle.drive` picks mecanum or ackermann) | hard-coded constants (there shouldn't be any) |
 | ROS 2 / Isaac | new `ros2_ws/` packages that **import `coord_core`** | `coord_core` must stay ROS-free |
-| Hardware (JetAcker) | adapters for `StateSource` and the actuator; see `TEAM_HANDOFF.md` for topics | – |
+| Hardware (JetAuto) | adapters for `StateSource` and the actuator; see `docs/HW_MEASUREMENTS.md` for topics and measured values | – |
 
 Ground rules:
 

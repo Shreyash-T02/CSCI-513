@@ -1,5 +1,10 @@
 # JetAuto team handoff — ROS channels and integration starting point
 
+> **Update, Nov 3, 2026:** Nirmal's `slow_drive` bag shows the robot runs **ROS 2**, the
+> velocity command is **`/controller/cmd_vel`**, the IMU and a lidar (`/scan`) stream, and
+> the pose comes from TF. Where this file disagrees, [docs/HW_MEASUREMENTS.md](docs/HW_MEASUREMENTS.md)
+> is current. The rest of this file is kept as the original snapshot.
+
 Prepared from Nirmal's shared topic inventory and prior sensor checks. This is enough to begin channel mapping and adapter scaffolding. It is not a recorded sensor dataset or a completed interface specification.
 
 ## What is ready now

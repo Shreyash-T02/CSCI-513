@@ -3,14 +3,14 @@
 rates:
   control_rate_hz: 20
   state_rate_hz: 20
-vehicle:              # HIL robot: Hiwonder JetAuto (mecanum); values TBD from hardware ID
+vehicle:              # HIL robot: Nirmal's mecanum JetAuto. Measured values cite docs/HW_MEASUREMENTS.md
   drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see INTERFACES.md §5
-  wheelbase: 0.21     # front-rear axle distance; TBD, measure on the JetAuto
-  radius: 0.20        # footprint circle radius; TBD, measure on the JetAuto
-  v_max: 0.6          # TBD, step test
-  a_max: 1.0          # accel bound advertised to peers; TBD, step test
-  a_brake: 1.5        # guaranteed braking decel; TBD, step test
-  t_act: 0.10         # actuation + compute delay, for own-state prediction; TBD
+  wheelbase: 0.195    # MEASURED: robot static TF, wheel axles 0.195 m apart (track 0.172 m)
+  radius: 0.20        # footprint circle; TF links reach 0.135 m from centre + wheels, so 0.20 is conservative
+  v_max: 0.6          # TBD: slow_drive bag only reached 0.08 m/s
+  a_max: 1.0          # accel bound advertised to peers; TBD: needs full-speed starts
+  a_brake: 1.5        # guaranteed braking decel; TBD: needs hard stops from speed
+  t_act: 0.30         # MEASURED: command -> half of the speed change, median 0.30 s over 8 steps
 cbf:
   d_min: 0.30
   alpha: 1.0

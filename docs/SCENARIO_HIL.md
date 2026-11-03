@@ -86,13 +86,14 @@ t_sense → t_pose (SLAM out) → t_send (outbox) → t_recv (peer inbox) → t_
 
 ## 6. Hardware adapter (`ros2_ws/src/hil_bridge/hw_adapter.py`)
 
-This is the only code that knows the JetAuto's native topics. Topic names come from
-[TEAM_HANDOFF.md](../TEAM_HANDOFF.md); the SLAM pose topic is still TBD.
+This is the only code that knows the JetAuto's native topics. Topic names come from the
+Nov 3 bag ([HW_MEASUREMENTS.md](HW_MEASUREMENTS.md)). The robot runs ROS 2, so the
+adapter is a plain rclpy node on the Jetson.
 
 | Canonical | JetAuto native | Conversion |
 |---|---|---|
-| `/car0/odom` (pose in `world`, velocity) | SLAM pose (topic TBD) + `/odom` | transform `map→world`; stamp = measurement time |
-| `/car0/cmd` (accel, steer) | `/jetauto_controller/cmd_vel` (`geometry_msgs/Twist`) | integrate accel into a `linear.x` speed setpoint; `linear.y` = 0; `angular.z` from lane-keeping, clamped to the yaw-rate limit |
+| `/car0/odom` (pose in `world`, velocity) | TF `map → base_footprint`; velocity from successive poses (`/odom` echoes the command) | transform `map→world`; stamp = measurement time |
+| `/car0/cmd` (accel, steer) | `/controller/cmd_vel` (`geometry_msgs/msg/Twist`) | integrate accel into a `linear.x` speed setpoint; `linear.y` = 0; `angular.z` from lane-keeping, clamped to the yaw-rate limit |
 | e-stop | button or topic | latches zero command |
 
 ## 7. Safety in the lab
@@ -104,7 +105,7 @@ This is the only code that knows the JetAuto's native topics. Topic names come f
 
 ## 8. Bring-up checklist
 
-1. [ ] Data channels received; `hw_adapter` topic table filled in
+1. [x] Data channels received; `hw_adapter` topic table filled in (Nov 3 bag)
 2. [ ] Step tests: `v_max`, `a_max`, `a_brake`, `t_act`, yaw-rate limit → `params.yaml`
 3. [ ] chrony synced; `ε` recorded
 4. [ ] Discovery server up; `ros2 topic list` on the Jetson shows ghost topics

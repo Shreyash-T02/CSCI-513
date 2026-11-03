@@ -145,12 +145,12 @@ rates:
   state_rate_hz: 20
 vehicle:              # HIL robot: Hiwonder JetAuto (mecanum); values TBD from hardware ID
   drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see §5
-  wheelbase: 0.21     # front-rear axle distance; TBD, measure on the JetAuto
+  wheelbase: 0.195    # MEASURED: robot static TF
   radius: 0.20        # footprint circle radius; TBD, measure on the JetAuto
   v_max: 0.6          # TBD, step test
   a_max: 1.0          # accel bound advertised to peers; TBD, step test
   a_brake: 1.5        # guaranteed braking decel; TBD, step test
-  t_act: 0.10         # actuation + compute delay, for own-state prediction; TBD
+  t_act: 0.30         # MEASURED: command -> half of the speed change (HW_MEASUREMENTS.md)
 cbf:
   d_min: 0.30
   alpha: 1.0
@@ -167,20 +167,21 @@ lock:
 
 ## 5. Hardware contract (JetAuto, mecanum)
 
-The HIL robot is a Hiwonder **JetAuto with mecanum wheels** (confirmed from Nirmal's
-Nov 1 driving video; SLAM runs on it). It is holonomic: it can drive sideways and turn in
+The HIL robot is a Hiwonder **JetAuto with mecanum wheels** running **ROS 2** (confirmed
+from Nirmal's Nov 1 video and Nov 3 bag; see [HW_MEASUREMENTS.md](HW_MEASUREMENTS.md)). It is holonomic: it can drive sideways and turn in
 place. Our stack only commands forward acceleration along the lane, so lateral speed and
 yaw rate stay at whatever keeps the robot on the lane. `vehicle.drive` in `params.yaml`
 selects `mecanum` (JetAuto) or `ackermann` (JetAcker), so switching robots is one line.
 
-| Need | Source on the JetAuto (from TEAM_HANDOFF.md) | Status |
+| Need | Source on the JetAuto (Nov 3 bag) | Status |
 |---|---|---|
-| Pose in `map` | SLAM pose topic | SLAM works (Nirmal, Nov 2); topic name, rate and latency TBD |
-| Velocity | `/odom` (`nav_msgs/Odometry`, ~30 Hz reported) | Streaming reported |
-| Command input | `/jetauto_controller/cmd_vel` (`geometry_msgs/Twist`: `linear.x` forward, `linear.y` sideways, `angular.z` yaw rate) | Topic registered; `hw_adapter` integrates our accel into a `linear.x` setpoint |
+| Pose in `map` | TF `map → odom → base_footprint` (SLAM, ~30 Hz) | Measured; `/pose` only fires on SLAM updates, so do not use it |
+| Velocity | derived from successive TF poses | `/odom` and `/odom_raw` echo the command, so they are not used as measurements |
+| Command input | `/controller/cmd_vel` (`geometry_msgs/msg/Twist`: `linear.x` forward, `linear.y` sideways, `angular.z` yaw rate) | Measured ~24 Hz; `hw_adapter` integrates our accel into a `linear.x` setpoint |
 | E-stop | hardware button or topic | TBD |
-| Measured `v_max`, `a_max`, `a_brake`, `t_act`, yaw-rate limit | step tests | TBD (requested from Nirmal) |
-| Footprint `radius`, `wheelbase` | tape measure | TBD |
+| `t_act` | IMU response to command steps | **0.30 s** measured |
+| `v_max`, `a_max`, `a_brake`, yaw-rate limit | step tests at speed | TBD (bag only reached 0.08 m/s) |
+| `wheelbase`, footprint | static TF | **0.195 m** measured; `radius` 0.20 m kept as conservative |
 
 `ros2_ws/src/hil_bridge/hw_adapter.py` is the only code that maps these topics to
 `/car0/odom` and `/car0/cmd`.

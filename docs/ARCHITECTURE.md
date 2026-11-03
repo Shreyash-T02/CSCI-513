@@ -74,7 +74,7 @@ own state ──────►│ StateSource ──► StateBroadcaster ──
 | `LockClient` | `coord_core/lock/protocol.py` | Runs the lease protocol and outputs `stop_line` (on/off) and lock status |
 | `NominalController` | `coord_core/nominal.py` | Tracks the lane path at the desired speed. Knows nothing about safety |
 | `cbf_filter` | `coord_core/cbf_api.py` (CBF teammate) | Minimally corrects `u_nom`. Returns `(u_safe, status)` |
-| Actuator adapter | env-specific | Converts `u_safe` to Isaac Ackermann commands or JetAuto `cmd_vel` (Twist) commands |
+| Actuator adapter | env-specific | Converts `u_safe` to Isaac Ackermann commands or JetAuto `/controller/cmd_vel` (Twist) commands |
 
 The interface of `cbf_filter` is fixed in [INTERFACES.md](INTERFACES.md). It is the only
 point where concurrency code and CBF code meet.
