@@ -13,7 +13,7 @@ dependencies = ["numpy", "pyyaml", "pandas", "pyarrow", "matplotlib"]
 test = ["pytest"]
 
 [tool.setuptools.packages.find]
-include = ["coord_core*", "fastsim*", "hwid*"]
+include = ["coord_core*", "fastsim*", "hwid*", "verification*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

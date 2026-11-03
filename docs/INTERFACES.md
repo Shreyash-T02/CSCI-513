@@ -55,7 +55,7 @@ fields.
 | Topic | Type | QoS | Direction |
 |---|---|---|---|
 | `/carK/odom` | `nav_msgs/Odometry` | sensor data | env → car K (own state only) |
-| `/carK/cmd` | `ackermann_msgs/AckermannDriveStamped` (Isaac) / `geometry_msgs/Twist` via `hw_adapter` (JetAuto) | reliable, depth 1 | car K → env |
+| `/carK/cmd` | `coord_msgs/DriveCmd` (accel, speed setpoint, lateral speed, yaw rate, steer); `hw_adapter` turns it into `/controller/cmd_vel` on the JetAuto | reliable, depth 1 | car K → env |
 | `/carK/outbox/state` | `coord_msgs/CarState` | BEST_EFFORT, KEEP_LAST 1, lifespan = `tau_max` | car K → network |
 | `/carK/outbox/lock` | `coord_msgs/LockMsg` | BEST_EFFORT, KEEP_LAST 10 (retries are app-level) | car K → network |
 | `/carK/inbox/state` | `coord_msgs/CarState` | same as outbox | network → car K |

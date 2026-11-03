@@ -26,7 +26,12 @@ def main(argv: list[str] | None = None) -> None:
     sweep = Path(args.sweep_dir)
     df = pd.read_parquet(sweep / "results.parquet")
     row = df[df["row"] == args.row].iloc[0]
-    log = run_once(load_scenario(row.scenario), load_params(), variant=row.variant,
+    # The sweep's own params.yaml snapshot (if it has one) plus this row's overrides.
+    snapshot = sweep / "params.yaml"
+    overrides = {k[2:]: row[k].item() if hasattr(row[k], "item") else row[k]
+                 for k in row.index if k.startswith("p_") and pd.notna(row[k])}
+    params = load_params(snapshot if snapshot.exists() else None, overrides=overrides)
+    log = run_once(load_scenario(row.scenario), params, variant=row.variant,
                    seed=int(row.seed), delay=row.delay, loss=row.loss)
     m = compute(log)
     for key in ("min_h", "collisions", "deadlock", "time_to_clear"):

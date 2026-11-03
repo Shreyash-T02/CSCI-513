@@ -5,8 +5,12 @@ how the pieces fit together, and where to plug in your part. It complements the 
 docs in [`docs/`](docs/). Those describe the full plan, including parts not built yet.
 This file describes what actually runs.
 
-- Status as of Nov 2, 2026: **Stage 1 is complete.** The full test suite passes:
-  362 tests (unit, 300-seed property tests, 20-seed acceptance tests).
+- Status as of Nov 3, 2026: **Stage 1 is complete and the Stage 2 concurrency work is
+  in.** That covers the ROS 2 layer, real-robot calibration from Nirmal's bag, the full
+  sweeps and an exhaustive check of the lock. 390 tests pass, and the ROS 2 checks pass
+  in Docker. Stage 2 work is on branch `stage2`.
+- Results: [docs/RESULTS_STAGE2.md](docs/RESULTS_STAGE2.md). Robot numbers:
+  [docs/HW_MEASUREMENTS.md](docs/HW_MEASUREMENTS.md).
 - Where to start: [README.md](README.md) has the setup and run commands, and
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full design rationale.
 
@@ -46,6 +50,7 @@ CSCI-513/
 │   ├── peer_table.py          latest state per peer, age τ, dead reckoning, UNKNOWN cutoff
 │   ├── margin.py              r(τ) latency margin and own-state forward prediction
 │   ├── nominal.py             path-following speed controller (knows nothing about safety)
+│   ├── agent.py               one car: wires coord_core together; 4 variants (fastsim AND ROS run this)
 │   ├── cbf_api.py             cbf_filter contract + stub CBF  ← CBF teammate replaces the body
 │   ├── config.py              loads params.yaml into typed dataclasses
 │   └── lock/
@@ -56,7 +61,7 @@ CSCI-513/
 ├── fastsim/                   headless simulator and experiment tooling
 │   ├── channel.py             per-link delay (const/uniform/lognormal/trace) and loss (Bernoulli/Gilbert–Elliott/trace)
 │   ├── dynamics.py            polyline paths + double integrator along the path
-│   ├── agent.py               one car: wires coord_core together; 4 variants
+│   ├── agent.py               re-exports coord_core.agent (kept for old imports)
 │   ├── world.py               the step loop; delivers messages; logs ground truth
 │   ├── metrics.py             safety / liveness / throughput metrics from ground truth
 │   ├── run.py                 run one scenario (optionally all 4 variants) + plot
@@ -64,14 +69,32 @@ CSCI-513/
 │   ├── replay.py              rerun any sweep row bit for bit
 │   └── scenarios/             intersection_4, intersection_N, merge_2, corridor_2 (YAML)
 │
-├── tests/                     11 test files, 362 tests (see §7)
-├── docs/                      design docs + img/ (plots used below)
+├── hwid/                      hardware ID from robot bags, no ROS needed: python -m hwid.report <bag>
+├── verification/lockcheck.py  exhaustive bounded model check of the real LockClient
+├── ros2_ws/                   ROS 2 (Humble) packages, tested in Docker
+│   ├── src/coord_msgs/        CarState, LockMsg, AgentDiag, DriveCmd
+│   ├── src/coord_ros/         coord_agent, netem_relay, sim_env, hw_adapter + launch files
+│   ├── docker/Dockerfile      ros:humble + numpy/pyyaml
+│   └── tools/ros_test.sh      build + N-car launch check + bag replay through hw_adapter
+├── tests/                     15 test files, 390 tests (see §7)
+├── docs/                      design docs, HW_MEASUREMENTS.md, RESULTS_STAGE2.md, img/
 ├── Robot_Description files/   ROS 2 URDF packages: JetAcker and MentorPi
 └── tools/                     build_urdf.sh + viewer.html (3-D robot viewer, no ROS needed)
 ```
 
-**Not built yet** (planned in `docs/ARCHITECTURE.md` §9): `ros2_ws/` (ROS 2 nodes,
-`netem_relay`, Isaac scenes), `verification/uppaal/`, and the Stage 2 vehicle models.
+**Not built yet:** Isaac scenes (`sim_env` stands in for now), `hil_bridge` (the
+real↔ghost link across two machines), chrony and frame calibration, and the Stage 2
+vehicle models. The UPPAAL model was replaced by `verification/lockcheck.py`, which checks
+the real code rather than a model of it.
+
+**Running the ROS 2 layer** (Docker Desktop running):
+
+```bash
+docker build -t coord-ros ros2_ws/docker
+docker run --rm -v "$PWD":/repo -v <bag dir>:/bag:ro coord-ros bash /repo/ros2_ws/tools/ros_test.sh
+# inside ROS 2: ros2 launch coord_ros sim.launch.py scenario:=intersection_N delay:=lognormal:0.05,0.15
+# on the robot: ros2 launch coord_ros hil.launch.py v_cap:=0.15
+```
 
 ---
 
@@ -210,6 +233,10 @@ The four **variants** are the ablations used in every experiment:
 | `test_world.py` | isolation (agents can't see truth), determinism |
 | `test_metrics.py` | metric definitions |
 | `test_acceptance.py` | M2 claims over 20 seeds per case (marked `slow`) |
+| `test_hwid.py` | rosbag2 reader and CDR decoders, geometry, odometry-echo detection |
+| `test_ros_bridge.py` | ROS-free node logic: conversions, lane projection, SLAM-robust speed, watchdog, thread safety, 4 velocity-controlled cars through intersection_4 |
+| `test_sweep.py` | Stage 2 grids, confidence intervals, replay with parameter overrides |
+| `test_lockcheck.py` | exhaustive bounded check of the lock, plus a planted bug it must catch |
 
 ### Smoke sweep (480 runs)
 
@@ -252,7 +279,7 @@ To regenerate: `python -m fastsim.run_sweep --name smoke --plot`, and to replay 
 | CBF (real filter) | body of `coord_core/cbf_api.py:cbf_filter` | its signature, `EgoState`/`PeerView`/`StopLine` fields (change them in INTERFACES.md first, with the team) |
 | New scenario | add `fastsim/scenarios/<name>.yaml` | the loader |
 | Vehicle numbers from hardware ID | `config/params.yaml` (`vehicle.drive` picks mecanum or ackermann) | hard-coded constants (there shouldn't be any) |
-| ROS 2 / Isaac | new `ros2_ws/` packages that **import `coord_core`** | `coord_core` must stay ROS-free |
+| ROS 2 / Isaac | `ros2_ws/src/coord_ros`; Isaac publishes `/carK/odom` and reads `/carK/cmd` (`DriveCmd`) like `sim_env` | `coord_core` must stay ROS-free |
 | Hardware (JetAuto) | adapters for `StateSource` and the actuator; see `docs/HW_MEASUREMENTS.md` for topics and measured values | – |
 
 Ground rules:
@@ -267,7 +294,7 @@ Ground rules:
 
 | Stage | Dates | Work |
 |---|---|---|
-| 2 | Oct 20 – Nov 2 | full sweeps and plots; Stage 2 vehicle model; ROS 2 `coord_agent` + `netem_relay` + Isaac N-car scene; UPPAAL model of the lock |
+| 2 | Oct 20 – Nov 2 | **done:** full sweeps and plots, ROS 2 `coord_agent` + `netem_relay` + `sim_env` + `hw_adapter`, exhaustive lock check. **Open:** Isaac N-car scene, Stage 2 vehicle models |
 | 3 | Nov 3 – 23 | HIL: JetAuto (mecanum) + simulated "ghost" cars, chrony time sync, `tc netem`, measured latency traces |
 | 4 | Nov 24 – Dec 1 | final experiments, figures, report |
 
@@ -284,4 +311,6 @@ transfer?
 | [docs/PLAN_STAGE1.md](docs/PLAN_STAGE1.md) | Stage 1 task list (T1–T11) and acceptance criteria |
 | [docs/SCENARIO_SIM.md](docs/SCENARIO_SIM.md) | fastsim and Isaac scenarios, variants, metrics, sweeps |
 | [docs/SCENARIO_HIL.md](docs/SCENARIO_HIL.md) | hardware-in-the-loop plan |
-| [TEAM_HANDOFF.md](TEAM_HANDOFF.md) | JetAuto ROS topics and outstanding hardware items |
+| [TEAM_HANDOFF.md](TEAM_HANDOFF.md) | original JetAuto topic snapshot (superseded where HW_MEASUREMENTS.md differs) |
+| [docs/HW_MEASUREMENTS.md](docs/HW_MEASUREMENTS.md) | what the real robot runs, measured values, what is still missing |
+| [docs/RESULTS_STAGE2.md](docs/RESULTS_STAGE2.md) | sweeps, ROS 2 runs and the lock check, with plots |
