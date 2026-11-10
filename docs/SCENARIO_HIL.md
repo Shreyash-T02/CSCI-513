@@ -41,6 +41,11 @@ compute numbers are real.
 - One clock domain: **wall time**, with `use_sim_time:=false` on every node.
 - chrony runs between the desktop (server) and the Jetson (client). Record the offset
   estimate `ε` before and after each session, and put it in `params.network.clock_eps`.
+- chrony must **slew, not step** during a session. Allow `makestep` only at boot (e.g.
+  `makestep 1.0 3`). A step makes every peer stamp jump by the step size. Our watchdog and
+  rate limiter run on the monotonic clock and survive it, but `τ` and the lock's ETAs
+  would be wrong for that moment. (Docker Desktop's VM clock was seen stepping by up to
+  6 s on Nov 9; see RESULTS_STAGE2.md §4.)
 - Isaac must hold a real-time factor of about 1. `isaac_scenes` logs the RTF.
   - **Fallback:** if Isaac cannot hold RTF ≈ 1 with N ghosts, the ghosts are stepped by
     `fastsim`'s world model in a ROS wrapper at wall time, and Isaac only renders them.
@@ -92,9 +97,9 @@ adapter is a plain rclpy node on the Jetson.
 
 | Canonical | JetAuto native | Conversion |
 |---|---|---|
-| `/car0/odom` (pose in `world`, velocity) | TF `map → base_footprint`; velocity from successive poses (`/odom` echoes the command) | transform `map→world`; stamp = measurement time |
+| `/car0/odom` (pose in `world`, velocity) | TF `map → base_footprint`; velocity from successive poses (`/odom` echoes the command). Not yet available through the Nov 8 ROS 1 relay | transform `map→world`; stamp = measurement time |
 | `/car0/cmd` (accel, steer) | `/controller/cmd_vel` (`geometry_msgs/msg/Twist`) | integrate accel into a `linear.x` speed setpoint; `linear.y` = 0; `angular.z` from lane-keeping, clamped to the yaw-rate limit |
-| e-stop | button or topic | latches zero command |
+| e-stop | Xbox B / dashboard → `/car0/estop` (`std_msgs/Bool`) | latches zero command |
 
 ## 7. Safety in the lab
 

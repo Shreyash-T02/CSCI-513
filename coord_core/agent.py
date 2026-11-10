@@ -115,7 +115,8 @@ class Agent:
                 v=(0.0, 0.0) if gone else (own.v * math.cos(own.yaw), own.v * math.sin(own.yaw)),
                 # Receivers use this in r(τ) as an acceleration-*magnitude* bound, so it
                 # must cover braking too (INTERFACES.md §2.1, question Q4).
-                a_max=max(p.vehicle.a_max, p.vehicle.a_brake), radius=self.radius,
+                a_max=max(p.vehicle.a_max, p.vehicle.a_brake, p.vehicle.a_bound),
+                radius=self.radius,
                 heading=own.yaw,
                 path_id=self.path_id, s=own.s + (1e6 if gone else 0.0)), BROADCAST))
 

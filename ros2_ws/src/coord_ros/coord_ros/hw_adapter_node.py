@@ -14,10 +14,13 @@ a latching e-stop on `estop_topic` (std_msgs/Bool, true = stop).
 
 from __future__ import annotations
 
+import time
+
 import rclpy
 from coord_msgs.msg import DriveCmd
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -47,7 +50,8 @@ class HwAdapter(Node):
             v_max=self.declare_parameter("v_cap", p.vehicle.v_max).value,
             lateral_max=self.declare_parameter("lateral_max", 0.1).value,
             yaw_rate_max=self.declare_parameter("yaw_rate_max", 1.0).value,
-            timeout=self.declare_parameter("timeout_s", 0.3).value)
+            timeout=self.declare_parameter("timeout_s", 0.3).value,
+            accel=p.vehicle.a_max, decel=p.vehicle.a_bound)
         self.vel = VelocityEstimator(window=0.2, a_max=2 * max(p.vehicle.a_max, p.vehicle.a_brake),
                                      jump=0.01)
 
@@ -58,16 +62,14 @@ class HwAdapter(Node):
         self.pub_twist = self.create_publisher(Twist, cmd_topic, 1)
         self.create_subscription(DriveCmd, f"{ns}/cmd", self.on_cmd, 1)
         self.create_subscription(Bool, estop_topic, self.on_estop, 1)
-        self.create_timer(1.0 / rate, self.on_timer)
+        # Steady clock: a wall-clock step must never stall the command stream or the watchdog.
+        self.create_timer(1.0 / rate, self.on_timer, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self._last_stamp = None
         self.get_logger().info(f"{self.map_frame}->{self.base_frame} -> {ns}/odom; "
                                f"{ns}/cmd -> {cmd_topic}; v_cap={self.core.v_max}")
 
-    def now(self) -> float:
-        return self.get_clock().now().nanoseconds * 1e-9
-
     def on_cmd(self, m: DriveCmd) -> None:
-        self.core.on_cmd(self.now(), DriveCommand(m.stamp, m.accel, m.speed, m.lateral_speed,
+        self.core.on_cmd(time.monotonic(), DriveCommand(m.stamp, m.accel, m.speed, m.lateral_speed,
                                                   m.yaw_rate, m.steer))
 
     def on_estop(self, m: Bool) -> None:
@@ -95,7 +97,9 @@ class HwAdapter(Node):
             o.x, o.y, o.z, o.w = quat_of_yaw(yaw)
             m.twist.twist.linear.x = v
             self.pub_odom.publish(m)
-        vx, vy, wz = self.core.output(self.now())
+        # Watchdog and rate limit run on the monotonic clock: a wall-clock step (NTP,
+        # chrony makestep, a VM resync) must never make a stale command look fresh.
+        vx, vy, wz = self.core.output(time.monotonic())
         cmd = Twist()
         cmd.linear.x, cmd.linear.y, cmd.angular.z = vx, vy, wz
         self.pub_twist.publish(cmd)

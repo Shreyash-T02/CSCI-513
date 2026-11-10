@@ -5,10 +5,11 @@ how the pieces fit together, and where to plug in your part. It complements the 
 docs in [`docs/`](docs/). Those describe the full plan, including parts not built yet.
 This file describes what actually runs.
 
-- Status as of Nov 3, 2026: **Stage 1 is complete and the Stage 2 concurrency work is
-  in.** That covers the ROS 2 layer, real-robot calibration from Nirmal's bag, the full
-  sweeps and an exhaustive check of the lock. 390 tests pass, and the ROS 2 checks pass
-  in Docker. Stage 2 work is on branch `stage2`.
+- Status as of Nov 9, 2026: **Stage 1 is complete and the Stage 2 concurrency work is
+  in.** That covers the ROS 2 layer, real-robot calibration from Nirmal's Nov 3 and Nov 8
+  recordings, the full sweeps (including one on the measured Wi-Fi) and an exhaustive
+  check of the lock. All tests pass, and the ROS 2 checks pass in Docker. Stage 2 work is
+  on branch `stage2`; Nirmal's raw recordings are on `jetauto-recordings`.
 - Results: [docs/RESULTS_STAGE2.md](docs/RESULTS_STAGE2.md). Robot numbers:
   [docs/HW_MEASUREMENTS.md](docs/HW_MEASUREMENTS.md).
 - Where to start: [README.md](README.md) has the setup and run commands, and

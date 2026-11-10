@@ -3,7 +3,8 @@
     ros2 launch coord_ros sim.launch.py scenario:=intersection_4 variant:=full \
         delay:=lognormal:0.04,0.12 loss:=ge:0.02,0.3 seed:=3
 
-Shuts everything down when sim_env reports SIM_DONE.
+sim_env publishes /clock and every other node runs on it (use_sim_time), so the run does
+not depend on the host's wall clock. Shuts everything down when sim_env reports SIM_DONE.
 """
 
 from launch import LaunchDescription
@@ -28,13 +29,15 @@ def nodes(context):
     out = [env,
            Node(package="coord_ros", executable="netem_relay", name="netem_relay", output="screen",
                 parameters=[{"car_ids": ids, "delay": a["delay"], "loss": a["loss"],
-                             "seed": int(a["seed"]), "params_file": a["params_file"]}]),
+                             "seed": int(a["seed"]), "params_file": a["params_file"],
+                             "use_sim_time": True}]),
            RegisterEventHandler(OnProcessExit(target_action=env,
                                               on_exit=[EmitEvent(event=Shutdown(reason="SIM_DONE"))]))]
     out += [Node(package="coord_ros", executable="coord_agent", name=f"coord_agent_{k}",
                  output="screen",
                  parameters=[{"car_id": k, "scenario": a["scenario"], "variant": a["variant"],
-                              "params_file": a["params_file"]}]) for k in ids]
+                              "params_file": a["params_file"], "use_sim_time": True}])
+            for k in ids]
     return out
 
 

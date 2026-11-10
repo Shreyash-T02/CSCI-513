@@ -17,6 +17,10 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import Bool
 
+from coord_core.config import load_params
+
+V_CAP = load_params().vehicle.v_max          # hw_adapter's default v_cap
+
 
 class Probe(Node):
     def __init__(self):
@@ -24,7 +28,7 @@ class Probe(Node):
         self.xs, self.vs, self.twists = [], [], []
         self.create_subscription(Odometry, "/car0/odom", self.on_odom, qos_profile_sensor_data)
         self.create_subscription(Twist, "/controller/cmd_vel",
-                                 lambda m: self.twists.append((time.time(), m.linear.x)), 10)
+                                 lambda m: self.twists.append((time.monotonic(), m.linear.x)), 10)
         self.cmd = self.create_publisher(DriveCmd, "/car0/cmd", 1)
         self.estop = self.create_publisher(Bool, "/car0/estop", 1)
 
@@ -34,8 +38,8 @@ class Probe(Node):
 
 
 def spin_for(node, seconds, every=None):
-    end = time.time() + seconds
-    while time.time() < end:
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
         if every:
             every()
         rclpy.spin_once(node, timeout_sec=0.02)
@@ -47,14 +51,14 @@ def main():
     fails = []
     spin_for(n, 4.0, lambda: n.cmd.publish(DriveCmd(speed=2.0, lateral_speed=0.0, yaw_rate=0.0)))
     sent = [v for _, v in n.twists[-20:]]
-    if not sent or max(sent) > 0.6 + 1e-9 or max(sent) < 0.59:
-        fails.append(f"cmd not clamped to v_cap=0.6: {sent[-5:]}")
+    if not sent or max(sent) > V_CAP + 1e-9 or max(sent) < V_CAP - 0.01:
+        fails.append(f"cmd not clamped to v_cap={V_CAP}: {sent[-5:]}")
     spin_for(n, 1.0)                                       # no commands -> watchdog
-    if any(abs(v) > 1e-9 for t, v in n.twists if t > time.time() - 0.4):
+    if any(abs(v) > 1e-9 for t, v in n.twists if t > time.monotonic() - 0.4):
         fails.append("watchdog did not zero the output")
     n.estop.publish(Bool(data=True))
     spin_for(n, 2.0, lambda: n.cmd.publish(DriveCmd(speed=0.3)))
-    if any(abs(v) > 1e-9 for t, v in n.twists if t > time.time() - 1.0):
+    if any(abs(v) > 1e-9 for t, v in n.twists if t > time.monotonic() - 1.0):
         fails.append("e-stop did not latch zero")
     spin_for(n, 40.0)                                      # rest of the bag
     if not n.xs:

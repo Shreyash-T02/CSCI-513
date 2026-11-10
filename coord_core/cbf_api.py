@@ -74,7 +74,8 @@ def unknown_peer_margin(params: Params) -> float:
     """Worst-case margin for a peer we have not heard from within tau_max."""
     from coord_core.margin import r_tau
     tau = params.network.tau_max
-    return params.vehicle.v_max * tau + r_tau(tau, params.vehicle.a_max)
+    v = params.vehicle
+    return v.v_max * tau + r_tau(tau, max(v.a_max, v.a_brake, v.a_bound))
 
 
 def _brake_to_line(v: float, room: float, a_brake: float, dt: float,

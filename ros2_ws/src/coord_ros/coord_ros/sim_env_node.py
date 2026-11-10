@@ -7,19 +7,27 @@ setpoint `speed` after the actuation delay t_act, along its lane. The node publi
 /carK/odom (pose + speed) at `odom_rate_hz` and keeps the ground truth that agents never
 see: pairwise gaps, footprints inside each region and finish times. When every car has
 finished, or at `timeout_s`, it logs one line `SIM_DONE {json}` and exits.
+
+It is also the clock: it publishes /clock from the monotonic clock and runs its own timers
+on a steady clock, and the launch file starts every other node with use_sim_time. The run
+is then immune to wall-clock steps (seen on Docker Desktop's VM), as Isaac runs will be.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import time
 from collections import deque
 
 import rclpy
 from coord_msgs.msg import DriveCmd
+from builtin_interfaces.msg import Time as TimeMsg
 from nav_msgs.msg import Odometry
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
+from rosgraph_msgs.msg import Clock as ClockMsg
 
 from coord_core.config import load_params
 from coord_ros.bridge import quat_of_yaw
@@ -31,7 +39,7 @@ class SimEnv(Node):
         super().__init__("sim_env")
         scenario = self.declare_parameter("scenario", "intersection_4").value
         params_file = self.declare_parameter("params_file", "").value
-        self.rate = self.declare_parameter("rate_hz", 100.0).value
+        self.rate = self.declare_parameter("rate_hz", 200.0).value
         odom_rate = self.declare_parameter("odom_rate_hz", 30.0).value
         self.timeout = self.declare_parameter("timeout_s", 90.0).value
         self.p = load_params(params_file or None)
@@ -47,12 +55,16 @@ class SimEnv(Node):
         self.min_gap = math.inf
         self.max_inside = {r.id: 0 for r in self.sc.regions}
         self.done = False
-        self.create_timer(1.0 / self.rate, self.step)
-        self.create_timer(1.0 / odom_rate, self.publish_odom)
+        self.pub_clock = self.create_publisher(ClockMsg, "/clock", 10)
+        steady = Clock(clock_type=ClockType.STEADY_TIME)
+        self.create_timer(1.0 / self.rate, self.step, clock=steady)
+        self.create_timer(1.0 / odom_rate, self.publish_odom, clock=steady)
         self.get_logger().info(f"{scenario}: {len(self.cars)} cars, t_act={self.p.vehicle.t_act}s")
 
     def now(self) -> float:
-        return self.get_clock().now().nanoseconds * 1e-9
+        # The world's physics runs on the monotonic clock, so a wall-clock step cannot
+        # freeze or replay the actuation queue. Odometry stamps still use ROS time.
+        return time.monotonic()
 
     def on_cmd(self, k: int, m: DriveCmd) -> None:
         # The setpoint acts after the actuation delay, like the measured robot response.
@@ -61,6 +73,7 @@ class SimEnv(Node):
     def step(self) -> None:
         if self.done:
             return
+        self.pub_clock.publish(ClockMsg(clock=self.stamp()))
         t, dt, v_max = self.now(), 1.0 / self.rate, self.p.vehicle.v_max
         for k, c in self.cars.items():
             while c["queue"] and c["queue"][0][0] <= t:
@@ -93,8 +106,12 @@ class SimEnv(Node):
             self.get_logger().info("SIM_DONE " + json.dumps(summary))
             raise SystemExit(0)
 
+    def stamp(self) -> TimeMsg:
+        t = self.now()
+        return TimeMsg(sec=int(t), nanosec=int((t - int(t)) * 1e9))
+
     def publish_odom(self) -> None:
-        stamp = self.get_clock().now().to_msg()
+        stamp = self.stamp()
         for k, c in self.cars.items():
             x, y = c["path"].pos(c["s"])
             yaw = c["path"].heading(c["s"])
