@@ -9,6 +9,10 @@ a zip of the whole folder.
 | [`speed_test_20261108_0920`](speed_test_20261108_0920) | speed and hard-stop test, run 1 (method described here) | [zip](speed_test_20261108_0920.zip) |
 | [`speed_test_20261108_0925`](speed_test_20261108_0925) | the same test repeated, run 2 | [zip](speed_test_20261108_0925.zip) |
 
+**Robot setup** ([`robot_setup/`](robot_setup), Nov 11 2026): robot position for `hw_adapter`
+(TF `map → base_footprint` through the ROS 1 relay and SLAM), ROS versions on the Jetson, and
+chrony with `makestep 1.0 3` (clock now within about 1 ms, no jumps mid-run).
+
 ## Speed and hard-stop test: both runs (Nov 8 2026, battery 11.5 V, laminate floor)
 
 | Commanded | Measured speed (run 1 / run 2) | First motion after command (IMU) | Braking starts after stop command (IMU) | Braking distance (run 1 / run 2) | Effective deceleration incl. delay |
