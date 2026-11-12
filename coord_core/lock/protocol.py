@@ -18,8 +18,11 @@ Rules, all local:
   priority. Otherwise (receiver GRANTED, INSIDE, or ahead in the order) the ACK is
   deferred until the receiver releases.
 - GRANTED needs: an ACK for the current epoch from every contender (every peer on a path
-  through the region that has not fully left it), no contender UNKNOWN (fail-safe), and
-  no peer's last-known footprint inside the region.
+  through the region that has not fully left it), no contender UNKNOWN (fail-safe), no
+  peer's last-known footprint inside the region, and a request outstanding for at least
+  the discovery time tau_max + 1/state_rate_hz. Under the delivery bound (every message
+  arrives within tau_max), any live contender has been heard by then. Without this, two
+  cars that start inside the approach zone both see an empty peer table and both grant.
 - Messages from an older epoch than the highest seen from that sender are dropped
   (fencing), so a late ACK or REQUEST cannot create a second holder.
 - A GRANTED car whose lease runs out before it enters gives the grant back (RELEASE plus
@@ -68,6 +71,7 @@ class _RegionLock:
     eta_exit: float = math.inf
     acks: set[int] = field(default_factory=set)
     last_send: float = -math.inf
+    requested_at: float = math.inf          # start of the current epoch's request
     lease_until: float = math.inf
     release_resends: int = 0
     # requester -> (epoch, eta_enter) of a request we deferred / already ACKed
@@ -85,6 +89,9 @@ class LockClient:
         self.car_id = car_id
         self.params = params
         self.locks = {r.id: _RegionLock(region=r) for r in regions}
+        # How long a request must be out before a grant: long enough to hear every live
+        # contender's state or request under the delivery bound tau_max.
+        self.discovery = params.network.tau_max + 1.0 / params.rates.state_rate_hz
 
     # -- helpers -----------------------------------------------------------------
 
@@ -204,11 +211,12 @@ class LockClient:
                 occupied = sorted(c for c, pv in contenders.items()
                                   if region.inside(pv.path_id, pv.s, pv.radius))
                 blocked_unknown = bool(unknown) and p.lock.fail_safe_on_unknown
+                discovering = t - rl.requested_at < self.discovery - 1e-9
                 rl.waiting_on = {"missing": missing, "unknown": unknown,
-                                 "occupied": occupied}
+                                 "occupied": occupied, "discovering": discovering}
                 if blocked_unknown:
                     status["fail_safe"] = True
-                if not missing and not blocked_unknown and not occupied:
+                if not missing and not blocked_unknown and not occupied and not discovering:
                     rl.state = LockState.GRANTED
                     rl.lease_until = eta(region)[1] + p.lock.lease_slack
                     rl.waiting_on = {}
@@ -257,5 +265,6 @@ class LockClient:
         rl.acks = set()
         rl.state = LockState.WAITING_ACKS
         rl.lease_until = math.inf
+        rl.requested_at = t
         out.append(self._msg(LockKind.REQUEST, rl, t))
         rl.last_send = t

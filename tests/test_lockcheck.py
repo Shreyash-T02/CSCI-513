@@ -21,3 +21,16 @@ def test_checker_catches_a_receiver_that_never_defers(monkeypatch):
     monkeypatch.setattr(protocol.LockClient, "_contending", lambda self, rl: False)
     with pytest.raises(Violation, match="mutual exclusion"):
         check(2, 1, 0)
+
+
+def test_checker_catches_granting_before_discovery(monkeypatch):
+    """Cars that start inside the approach zone with empty peer tables (hil_cross_2)."""
+    orig = protocol.LockClient.__init__
+
+    def no_discovery(self, *a, **k):
+        orig(self, *a, **k)
+        self.discovery = 0.0
+
+    monkeypatch.setattr(protocol.LockClient, "__init__", no_discovery)
+    with pytest.raises(Violation, match="mutual exclusion"):
+        check(2, 1, 0)

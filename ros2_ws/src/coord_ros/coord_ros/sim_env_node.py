@@ -11,6 +11,11 @@ finished, or at `timeout_s`, it logs one line `SIM_DONE {json}` and exits.
 It is also the clock: it publishes /clock from the monotonic clock and runs its own timers
 on a steady clock, and the launch file starts every other node with use_sim_time. The run
 is then immune to wall-clock steps (seen on Docker Desktop's VM), as Isaac runs will be.
+
+Hardware in the loop: cars listed in `real_cars` are not simulated. Their pose comes from
+/carK/odom (published by hw_adapter for the real robot) and they still count in the ground
+truth, so a real car and simulated ghosts are checked together. HIL runs on wall time
+(chrony-synced), so `publish_clock` is false there.
 """
 
 from __future__ import annotations
@@ -30,7 +35,7 @@ from rclpy.qos import qos_profile_sensor_data
 from rosgraph_msgs.msg import Clock as ClockMsg
 
 from coord_core.config import load_params
-from coord_ros.bridge import quat_of_yaw
+from coord_ros.bridge import LaneTracker, quat_of_yaw, yaw_of_quat
 from fastsim.scenarios import load_scenario
 
 
@@ -42,15 +47,25 @@ class SimEnv(Node):
         self.rate = self.declare_parameter("rate_hz", 200.0).value
         odom_rate = self.declare_parameter("odom_rate_hz", 30.0).value
         self.timeout = self.declare_parameter("timeout_s", 90.0).value
+        real = {k for k in self.declare_parameter("real_cars", [-1]).value if k >= 0}
+        self.publish_clock = self.declare_parameter("publish_clock", True).value
         self.p = load_params(params_file or None)
         self.sc = load_scenario(scenario)
         self.cars = {c.id: {"path": self.sc.paths[c.path], "s": c.s0, "v": c.v0,
-                            "queue": deque(), "finished": None} for c in self.sc.cars}
-        self.pubs = {k: self.create_publisher(Odometry, f"/car{k}/odom", qos_profile_sensor_data)
-                     for k in self.cars}
-        for k in self.cars:
-            self.create_subscription(DriveCmd, f"/car{k}/cmd",
-                                     lambda m, k=k: self.on_cmd(k, m), 1)
+                            "queue": deque(), "finished": None, "real": c.id in real,
+                            "xy": None} for c in self.sc.cars}
+        self.pubs = {}
+        for k, c in self.cars.items():
+            if c["real"]:
+                tracker = LaneTracker(c["path"])
+                self.create_subscription(Odometry, f"/car{k}/odom",
+                                         lambda m, k=k, tr=tracker: self.on_real_odom(k, tr, m),
+                                         qos_profile_sensor_data)
+            else:
+                self.pubs[k] = self.create_publisher(Odometry, f"/car{k}/odom",
+                                                     qos_profile_sensor_data)
+                self.create_subscription(DriveCmd, f"/car{k}/cmd",
+                                         lambda m, k=k: self.on_cmd(k, m), 1)
         self.t0 = self.now()
         self.min_gap = math.inf
         self.max_inside = {r.id: 0 for r in self.sc.regions}
@@ -59,7 +74,8 @@ class SimEnv(Node):
         steady = Clock(clock_type=ClockType.STEADY_TIME)
         self.create_timer(1.0 / self.rate, self.step, clock=steady)
         self.create_timer(1.0 / odom_rate, self.publish_odom, clock=steady)
-        self.get_logger().info(f"{scenario}: {len(self.cars)} cars, t_act={self.p.vehicle.t_act}s")
+        self.get_logger().info(f"{scenario}: {len(self.cars)} cars ({sorted(real)} real), "
+                               f"t_act={self.p.vehicle.t_act}s, /clock={self.publish_clock}")
 
     def now(self) -> float:
         # The world's physics runs on the monotonic clock, so a wall-clock step cannot
@@ -70,19 +86,36 @@ class SimEnv(Node):
         # The setpoint acts after the actuation delay, like the measured robot response.
         self.cars[k]["queue"].append((self.now() + self.p.vehicle.t_act, float(m.speed)))
 
+    def on_real_odom(self, k: int, tracker: LaneTracker, m: Odometry) -> None:
+        q = m.pose.pose.orientation
+        x, y = m.pose.pose.position.x, m.pose.pose.position.y
+        c = self.cars[k]
+        c["xy"] = (x, y)
+        c["s"] = tracker.locate(x, y, yaw_of_quat(q.x, q.y, q.z, q.w))[0]
+        c["v"] = m.twist.twist.linear.x
+
+    def position(self, c) -> tuple[float, float] | None:
+        return c["xy"] if c["real"] else c["path"].pos(c["s"])
+
     def step(self) -> None:
         if self.done:
             return
-        self.pub_clock.publish(ClockMsg(clock=self.stamp()))
+        if self.publish_clock:
+            self.pub_clock.publish(ClockMsg(clock=self.stamp()))
         t, dt, v_max = self.now(), 1.0 / self.rate, self.p.vehicle.v_max
         for k, c in self.cars.items():
+            if c["real"]:
+                if c["finished"] is None and c["s"] >= c["path"].length:
+                    c["finished"] = t - self.t0
+                continue
             while c["queue"] and c["queue"][0][0] <= t:
                 c["v"] = min(max(c["queue"].popleft()[1], 0.0), v_max)
             if c["finished"] is None:
                 c["s"] += c["v"] * dt
                 if c["s"] >= c["path"].length:
                     c["finished"] = t - self.t0
-        active = {k: c["path"].pos(c["s"]) for k, c in self.cars.items() if c["finished"] is None}
+        active = {k: self.position(c) for k, c in self.cars.items()
+                  if c["finished"] is None and self.position(c) is not None}
         ids = sorted(active)
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
@@ -90,6 +123,7 @@ class SimEnv(Node):
         r = self.p.vehicle.radius
         for reg in self.sc.regions:
             inside = sum(1 for k, c in self.cars.items() if c["finished"] is None
+                         and (not c["real"] or c["xy"] is not None)
                          and reg.crosses(c["path"].id)
                          and reg.s_enter(c["path"].id) < c["s"] + r
                          and c["s"] - r < reg.s_exit(c["path"].id))
@@ -107,12 +141,16 @@ class SimEnv(Node):
             raise SystemExit(0)
 
     def stamp(self) -> TimeMsg:
+        if not self.publish_clock:                   # HIL: everyone is on wall time
+            return self.get_clock().now().to_msg()
         t = self.now()
         return TimeMsg(sec=int(t), nanosec=int((t - int(t)) * 1e9))
 
     def publish_odom(self) -> None:
         stamp = self.stamp()
         for k, c in self.cars.items():
+            if c["real"]:
+                continue
             x, y = c["path"].pos(c["s"])
             yaw = c["path"].heading(c["s"])
             m = Odometry()

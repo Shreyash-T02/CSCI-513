@@ -11,6 +11,7 @@ REGION = Region(id=0, intervals={0: (5.0, 7.0), 1: (5.0, 7.0), 2: (5.0, 7.0)},
                 stop_offset=0.3)
 RADIUS = 0.2
 G, I, W = LockState.GRANTED, LockState.INSIDE, LockState.WAITING_ACKS
+D = P.network.tau_max + 1.0 / P.rates.state_rate_hz     # discovery wait before any grant
 
 
 class Car:
@@ -59,10 +60,12 @@ def run(cars, t0, t1, dt=0.05, drop=lambda m: False):
     return t
 
 
-def test_single_car_is_granted_after_its_own_request():
+def test_single_car_is_granted_after_its_own_request_and_discovery():
     car = Car(0, s=3.0, eta_enter=2.0)
     out = tick(0.0, [car])
     assert [m.kind for _, m in out] == [LockKind.REQUEST]
+    assert car.state is W and car.stop_line is not None      # still discovering
+    run([car], 0.05, D + 0.05)
     assert car.state is G
     assert car.stop_line is None
 
@@ -77,20 +80,20 @@ def test_far_car_keeps_stop_line_but_does_not_request():
 
 def test_earlier_eta_goes_first_later_waits_for_release():
     a, b = Car(0, s=3.0, eta_enter=1.0), Car(1, s=3.0, eta_enter=1.5)
-    run([a, b], 0.0, 0.5)
+    run([a, b], 0.0, D + 0.25)
     assert a.state is G and b.state is W and b.stop_line is not None
     a.s = 6.0
-    run([a, b], 0.5, 1.0)
+    run([a, b], D + 0.25, D + 0.75)
     assert a.state is I and b.state is W
     a.s = 7.3
-    run([a, b], 1.0, 1.2)
+    run([a, b], D + 0.75, D + 0.95)
     assert a.state is LockState.RELEASED
     assert b.state is G and b.stop_line is None
 
 
 def test_equal_etas_lower_id_first():
     a, b = Car(0, s=3.0, eta_enter=1.0), Car(1, s=3.0, eta_enter=1.0)
-    run([b, a], 0.0, 0.5)
+    run([b, a], 0.0, D + 0.25)
     assert a.state is G and b.state is W
 
 
@@ -140,10 +143,10 @@ def test_unknown_contender_keeps_car_at_stop_line():
 
 def test_lease_expired_holder_still_inside_blocks_the_next_car():
     a, b = Car(0, s=3.0, eta_enter=1.0), Car(1, s=3.0, eta_enter=2.0)
-    run([a, b], 0.0, 0.3)
+    run([a, b], 0.0, D + 0.1)
     assert a.state is G
     a.s = 6.0                                     # a is inside and stalls there
-    run([a, b], 0.3, 10.0)                        # far past a's lease
+    run([a, b], D + 0.1, 10.0)                    # far past a's lease
     assert a.state is I
     assert b.state is W and b.stop_line is not None
 
@@ -168,12 +171,41 @@ def test_car_that_acked_while_idle_is_ordered_after_that_request():
     """b ACKs a while idle, then requests with an *earlier* own ETA. Without the
     causality bump both cars would wait for each other."""
     a, b = Car(0, s=3.0, eta_enter=5.0), Car(1, s=0.0, eta_enter=1.0)
-    run([a, b], 0.0, 0.2)
+    run([a, b], 0.0, D + 0.1)
     assert a.state is G                           # b was idle and ACKed at once
     b.s = 3.0                                     # b now approaches, own ETA 1.0 < 5.0
-    run([a, b], 0.2, 1.0)
+    run([a, b], D + 0.1, D + 0.9)
     assert a.state is G and b.state is W          # no deadlock, a keeps its turn
     assert b.client.locks[0].eta_enter > 5.0
     a.s = 7.3
-    run([a, b], 1.0, 1.5)
+    run([a, b], D + 0.9, 2 * D + 1.0)
     assert b.state is G
+
+
+def test_no_grant_before_discovery_when_cars_start_inside_the_approach_zone():
+    """Startup race (found with hil_cross_2): two cars request at t = 0, before either has
+    heard any message. With an empty peer table neither sees a contender, so without a
+    discovery wait both are GRANTED at once. Messages here take 2 ticks (0.1 s) and the
+    peer states arrive after 0.2 s, both well inside tau_max."""
+    a, b = Car(0, 4.5, eta_enter=1.0), Car(1, 4.5, eta_enter=1.1)
+    cars, pending, t, dt = [a, b], [], 0.0, 0.05
+    granted_at = {}
+    while t < 3.0:
+        for car in cars:
+            peers = [c.view() for c in cars if c is not car] if t >= 0.2 else []
+            inbox = [m for (due, dst, m) in pending if dst == car.cid and due <= t + 1e-9]
+            car.stop_line, out, _ = car.client.step(t, car.path_id, car.s, RADIUS, car.eta,
+                                                    peers, inbox)
+            pending = [(due, dst, m) for (due, dst, m) in pending
+                       if not (dst == car.cid and due <= t + 1e-9)]
+            for m in out:
+                for other in cars:
+                    if other is not car and m.to_id in (-1, other.cid):
+                        pending.append((t + 2 * dt, other.cid, m))
+            if car.state in (G, I):
+                granted_at.setdefault(car.cid, t)
+        holders = [c.cid for c in cars if c.state in (G, I)]
+        assert len(holders) <= 1, f"two holders {holders} at t={t:.2f}"
+        t += dt
+    assert granted_at.get(0) is not None and 1 not in granted_at   # earlier ETA goes first
+    assert granted_at[0] >= P.network.tau_max - 1e-9                # only after discovery

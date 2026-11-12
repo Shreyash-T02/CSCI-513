@@ -63,7 +63,7 @@ pays in throughput. Median time to clear on `intersection_N`:
 
 | delay p95 | 0.06 s | 0.15 s | 0.3 s | 0.6 s | 0.8 s | 1.0 s |
 |---|---:|---:|---:|---:|---:|---:|
-| time to clear | 68.6 s | 68.7 s | 69.0 s | 70.8 s | 74.6 s | 85.2 s (+24%) |
+| time to clear | 68.6 s | 68.7 s | 69.0 s | 70.9 s | 75.1 s | 85.5 s (+25%) |
 | fail-safe stops per run | 1.4 | 1.3 | 2.5 | 7.8 | 42 | 209 |
 
 ![time to clear vs delay](img/stage2/time_to_clear_vs_delay.png)
@@ -72,7 +72,7 @@ pays in throughput. Median time to clear on `intersection_N`:
 **What the measured parameters changed.** With the earlier placeholder values (peers
 assumed 1.0 m/s², `a_brake` = 1.5 m/s²), the clear time at p95 = 1.0 s was 70.4 s. The
 robot can decelerate at 3.7 m/s² in a hard stop, so peers now keep wider margins for it.
-That costs throughput only at very bad latencies (85.2 s at p95 = 1.0 s). At the measured
+That costs throughput only at very bad latencies (85.5 s at p95 = 1.0 s). At the measured
 latency nothing changes (68.6 s vs 68.2 s). Safety was 0% unsafe for `full` both before
 and after. The earlier sweeps are kept in `results/pre_nov8/`.
 
@@ -156,6 +156,16 @@ Every behaviour of the real `LockClient` code is explored within these bounds:
 
 The checker catches a planted bug where a receiver never defers its ACK: two holders
 appear at step 5.
+
+**Startup race found and fixed (Nov 12).** The first real-robot scenario, `hil_cross_2`,
+starts both cars inside the approach zone. Each car requested the lock before it had heard
+from anyone, saw an empty peer table, and granted itself at once. In fastsim that meant two
+holders and both cars inside the box. The fix: a grant also needs the request to have been
+out for the discovery time `tau_max + 1/state_rate_hz` (0.55 s), so every live contender
+has been heard under the delivery bound. This costs nothing in normal driving, because
+requests start 2 m before the line. The checker missed the race because it gave cars perfect
+peer knowledge at step 0. It now starts with empty peer tables, and with the fix removed it
+finds two holders at step 1 (`test_checker_catches_granting_before_discovery`).
 
 Limits, stated plainly:
 - **CarState is assumed reliable** (delivered one step late, never lost). Lossy CarState

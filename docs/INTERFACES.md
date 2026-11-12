@@ -157,7 +157,7 @@ cbf:
   alpha: 1.0
 network:
   tau_max: 0.50       # peer UNKNOWN beyond this age
-  clock_eps: 0.005    # ε, measured on HIL
+  clock_eps: 0.007    # MEASURED ε: each machine within 3.4 ms of true time (Nov 11)
   dead_reckon: true
 lock:
   approach_horizon: 2.0   # m before the stop line: start requesting

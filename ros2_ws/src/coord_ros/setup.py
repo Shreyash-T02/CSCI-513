@@ -21,5 +21,6 @@ setup(
         "netem_relay = coord_ros.relay_node:main",
         "sim_env = coord_ros.sim_env_node:main",
         "hw_adapter = coord_ros.hw_adapter_node:main",
+        "fake_robot = coord_ros.fake_robot_node:main",
     ]},
 )

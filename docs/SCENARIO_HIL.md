@@ -112,11 +112,13 @@ adapter is a plain rclpy node on the Jetson.
 
 1. [x] Data channels received; `hw_adapter` topic table filled in (Nov 3 bag)
 2. [ ] Step tests: `v_max`, `a_max`, `a_brake`, `t_act`, yaw-rate limit → `params.yaml`
-3. [ ] chrony synced; `ε` recorded
+3. [x] chrony synced on the robot; `ε` = 7 ms recorded (Nov 11). Laptop still to do
 4. [ ] Discovery server up; `ros2 topic list` on the Jetson shows ghost topics
 5. [ ] Frame calibration done; taped-path residual < 5 cm
 6. [ ] Latency baseline with no netem: p50/p95/p99/max per segment; GE loss fit
 7. [ ] Isaac RTF ≈ 1 with N ghosts, or switch to the fastsim fallback
-8. [ ] Dry run: car0 alone, stop line ON, check that it stops before the line
+8. [ ] Dry run: `ros2 launch coord_ros hil_dry_run.launch.py` (scenario `hil_cross_2`: the
+   robot against one ghost, all on the Jetson). Tested end to end in Docker with
+   `fake:=true sim_time:=true`
 9. [ ] Two-car run: car0 and one ghost at the intersection, `full` variant
 10. [ ] Latency sweep with `tc netem` and N ghosts; bags from both machines archived

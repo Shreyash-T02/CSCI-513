@@ -123,14 +123,26 @@ starts and stops, and 0.30–0.37 s for turn starts. Turn stops are faster (0.13
 Underestimating the delay is the unsafe direction when braking, so we take the median
 over all steps, 0.30 s. At 20 Hz that is 6 control steps of commands in flight.
 
-## Still open (ask Nirmal)
+## Answered Nov 11 (`jetauto_recordings/robot_setup/README.md` on `jetauto-recordings`)
 
-Answered on Nov 8: `v_max`, `a_max`, `a_brake`, network latency and loss, and the e-stop.
+- **Pose:** `ros1_relay.py` now forwards Hiwonder's `/tf` (`odom → base_footprint`, EKF),
+  and `relay_slam.sh` runs slam_toolbox in ROS 2 for `map → odom`. `map → base_footprint`
+  resolved in 4 773 of 4 797 lookups over 25 s. The map origin is the robot's pose when SLAM
+  starts. Heading drifts ~3°/min while parked, and SLAM corrects it once the robot moves.
+- **ROS:** our side runs **Humble** in a container on the Jetson, the same version our
+  nodes are tested on. Hiwonder's stack is ROS 1 Melodic.
+- **Clock:** chrony (`makestep 1.0 3`) replaced systemd-timesyncd, so the clock is within
+  0.05–3.4 ms of true time and no longer steps mid-run. `network.clock_eps` = 0.007 s
+  (two machines, each within 3.4 ms).
 
-1. **Pose in the relay setup.** Can the relay also forward TF or the SLAM pose, or should
-   SLAM run in ROS 2 on the relayed `/scan`? `hw_adapter` needs `map → base_footprint`.
-2. **ROS 2 version** on the Jetson (`echo $ROS_DISTRO`). Our nodes are tested on Humble.
-3. **Clock offset ε.** `chronyc tracking` on the Jetson once chrony is set up.
-4. **Robot description.** The URDF or xacro package for this robot, for Isaac.
-5. *(Optional)* A ping from the Jetson to the laptop instead of the router, and a speed
-   test above 0.5 m/s if we ever want to drive faster.
+## Still open
+
+1. **Robot description.** `Robot_Description files/Shaili's_Robot` is Hiwonder's
+   **JetAcker** (Ackermann steering, wheelbase 0.213 m, track 0.183 m, wheel radius
+   0.050 m). It does not match this robot's TF: a mecanum JetAuto with wheelbase 0.195 m,
+   track 0.172 m, wheel radius 0.045 m, and screen, mic and speaker links. The JetAuto's
+   `jetauto_description` is on the Jetson in Hiwonder's ROS 1 workspace (it feeds
+   `/tf_static`). It is needed only for Isaac visuals; the coordination stack never reads
+   a URDF.
+2. **chrony on the laptop** (same configuration) before ghosts run on a second machine.
+3. *(Optional)* A ping from the Jetson to the laptop instead of the router.

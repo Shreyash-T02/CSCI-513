@@ -53,4 +53,22 @@ if [ -d /bag ]; then
   kill $HW 2>/dev/null || true
   cat /tmp/probe.log
 fi
+# 3. HIL dry run: hw_adapter + agents + ghosts, with fake_robot standing in for the JetAuto.
+#    Both cars request at startup; whichever request is heard first goes first and the
+#    other must wait at its line. Either order is correct, so only safety, liveness and
+#    one-at-a-time are required; the order is printed.
+timeout 120 ros2 launch coord_ros hil_dry_run.launch.py fake:=true sim_time:=true >/tmp/hil.log 2>&1 || true
+python3 - <<'PY'
+import json, sys
+line = next((l for l in open("/tmp/hil.log") if "SIM_DONE" in l), None)
+if line is None:
+    print(open("/tmp/hil.log").read()[-3000:]); sys.exit("hil: no SIM_DONE")
+s = json.loads(line.split("SIM_DONE ", 1)[1])
+print("== hil dry run", s)
+f = s["finish_s"]
+print("== first through the box:", "ghost (robot waited)" if f["1"] < f["0"] else "robot (ghost waited)")
+ok = s["all_finished"] and not s["collision"] and max(s["max_cars_inside_region"].values()) <= 1
+sys.exit(0 if ok else "hil dry run check FAILED")
+PY
+
 echo "== all ROS checks passed"
