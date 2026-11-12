@@ -147,9 +147,10 @@ vehicle:              # HIL robot: Hiwonder JetAuto (mecanum); values TBD from h
   drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see §5
   wheelbase: 0.195    # MEASURED: robot static TF
   radius: 0.20        # footprint circle radius; TBD, measure on the JetAuto
-  v_max: 0.6          # TBD, step test
-  a_max: 1.0          # accel bound advertised to peers; TBD, step test
-  a_brake: 1.5        # guaranteed braking decel; TBD, step test
+  v_max: 0.5          # MEASURED: highest tested speed (Nov 8)
+  a_max: 1.0          # nominal accel limit we command
+  a_brake: 0.8        # MEASURED: mean braking decel once braking starts, lowest at 0.2 m/s
+  a_bound: 3.7        # MEASURED: peak |decel| in a hard stop; advertised to peers for r(tau)
   t_act: 0.30         # MEASURED: command -> half of the speed change (HW_MEASUREMENTS.md)
 cbf:
   d_min: 0.30
@@ -175,10 +176,10 @@ selects `mecanum` (JetAuto) or `ackermann` (JetAcker), so switching robots is on
 
 | Need | Source on the JetAuto (Nov 3 bag) | Status |
 |---|---|---|
-| Pose in `map` | TF `map → odom → base_footprint` (SLAM, ~30 Hz) | Measured; `/pose` only fires on SLAM updates, so do not use it |
+| Pose in `map` | TF `map → odom → base_footprint` (SLAM, ~30 Hz) | Measured on Nov 3. **Open:** the Nov 8 ROS 1 relay setup does not forward TF yet (HW_MEASUREMENTS.md) |
 | Velocity | derived from successive TF poses | `/odom` and `/odom_raw` echo the command, so they are not used as measurements |
 | Command input | `/controller/cmd_vel` (`geometry_msgs/msg/Twist`: `linear.x` forward, `linear.y` sideways, `angular.z` yaw rate) | Measured ~24 Hz; `hw_adapter` integrates our accel into a `linear.x` setpoint |
-| E-stop | hardware button or topic | TBD |
+| E-stop | Xbox B / dashboard → `/estop` and `/car0/estop` (`std_msgs/Bool`, latched) | Wired (Nov 8); `hw_adapter` listens to `/car0/estop` |
 | `t_act` | IMU response to command steps | **0.30 s** measured |
 | `v_max`, `a_max`, `a_brake`, yaw-rate limit | step tests at speed | TBD (bag only reached 0.08 m/s) |
 | `wheelbase`, footprint | static TF | **0.195 m** measured; `radius` 0.20 m kept as conservative |

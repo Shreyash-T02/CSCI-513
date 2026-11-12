@@ -6,6 +6,19 @@ set -eo pipefail
 REPO=${REPO:-/repo}
 export PYTHONPATH="$REPO:${PYTHONPATH:-}"
 source /opt/ros/humble/setup.bash
+# The sim run uses sim_env's /clock, so it does not need a stable wall clock, but report
+# it: a stepping wall clock is what a real robot must never have (chrony must slew).
+python3 - <<'PY' || true
+import sys, time
+w0, m0 = time.time(), time.monotonic()
+worst = 0.0
+for _ in range(30):
+    time.sleep(0.1)
+    worst = max(worst, abs((time.time() - w0) - (time.monotonic() - m0)))
+if worst > 0.02:
+    sys.exit(f"== WARNING: wall clock stepped by {worst*1e3:.0f} ms in 3 s (sim uses /clock, so it still runs)")
+print(f"== clock ok (wall vs monotonic drift {worst*1e3:.1f} ms in 3 s)")
+PY
 colcon --log-base /tmp/log build --base-paths "$REPO/ros2_ws/src" \
     --build-base /tmp/build --install-base /tmp/install --event-handlers console_cohesion- >/tmp/build.log 2>&1 \
     || { tail -50 /tmp/build.log; exit 1; }
@@ -33,7 +46,9 @@ if [ -d /bag ]; then
   python3 "$REPO/ros2_ws/tools/hw_probe.py" >/tmp/probe.log 2>&1 &
   PROBE=$!
   sleep 2
+  T0=$SECONDS
   ros2 bag play /bag --topics /tf /tf_static >/tmp/play.log 2>&1
+  echo "== bag played in $((SECONDS - T0)) s"
   wait $PROBE || { cat /tmp/probe.log /tmp/hw.log; exit 1; }
   kill $HW 2>/dev/null || true
   cat /tmp/probe.log

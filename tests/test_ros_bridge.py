@@ -93,6 +93,19 @@ def test_hw_adapter_clamps_and_watchdog():
     assert hw.output(2.0) == (0.0, 0.0, 0.0)
 
 
+def test_hw_adapter_rate_limits_setpoint_but_not_safety_stops():
+    hw = HwAdapterCore(v_max=0.5, timeout=0.3, accel=1.0, decel=3.7)
+    outs = []
+    for k in range(12):                                             # a step to 0.5 m/s,
+        hw.on_cmd(k * 0.05, DriveCommand(k * 0.05, 0.0, 0.5, 0.0, 0.0, 0.0))   # refreshed
+        outs.append(hw.output(k * 0.05)[0])
+    assert outs[1] == pytest.approx(0.05) and outs[-1] == pytest.approx(0.5)  # 1 m/s^2 ramp
+    hw.on_cmd(0.6, DriveCommand(0.6, 0.0, 0.0, 0.0, 0.0, 0.0))     # a step down to 0
+    assert hw.output(0.6)[0] == pytest.approx(0.5 - 3.7 * 0.05)
+    hw.estop = True
+    assert hw.output(0.65)[0] == 0.0                                 # e-stop: zero at once
+
+
 def test_to_world():
     x, y, yaw = to_world(1.0, 0.0, 0.0, (2.0, 3.0, math.pi / 2))
     assert (x, y, yaw) == pytest.approx((2.0, 4.0, math.pi / 2))

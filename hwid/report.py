@@ -84,7 +84,8 @@ def geometry(bag: Bag) -> dict:
     return g
 
 
-def report(path) -> Report:
+def report(path, lidar_yaw_deg: float | None = None) -> Report:
+    """`lidar_yaw_deg` overrides the lidar mounting when the bag has no static TF."""
     bag = Bag(path)
     counts = bag.counts()
     rep = Report(round(bag.duration, 2),
@@ -118,6 +119,8 @@ def report(path) -> Report:
             rep.steps.append(s)
 
     # Forward: lidar range along the robot's forward axis (lidar yaw from static TF).
+    if lidar_yaw_deg is not None:
+        rep.geometry["lidar_yaw_deg"] = lidar_yaw_deg
     fwd = -math.radians(rep.geometry.get("lidar_yaw_deg", 0.0))
     rng = []
     for t, m in bag.messages("/scan"):
@@ -220,8 +223,10 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("bag")
     ap.add_argument("--json")
+    ap.add_argument("--lidar-yaw", type=float, default=None,
+                    help="lidar mounting yaw in degrees if the bag has no /tf_static (JetAuto: 180)")
     a = ap.parse_args(argv)
-    rep = report(a.bag)
+    rep = report(a.bag, a.lidar_yaw)
     print(to_markdown(rep))
     if a.json:
         with open(a.json, "w") as fh:

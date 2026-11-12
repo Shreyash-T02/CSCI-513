@@ -239,24 +239,34 @@ def to_world(x: float, y: float, yaw: float, map_in_world: tuple[float, float, f
 class HwAdapterCore:
     """DriveCmd -> (vx, vy, wz) for a velocity-controlled robot, with clamps and a watchdog.
 
-    If no command arrived within `timeout` s, or the e-stop latched, the output is zero.
+    If no command arrived within `timeout` s, or the e-stop latched, the output is zero at
+    once. Otherwise the forward setpoint may change by at most `accel` per second up and
+    `decel` per second down: the Nov 8 test showed a step command makes the robot jolt at up
+    to 3.7 m/s^2, more than peers assume for normal driving.
     """
 
     def __init__(self, v_max: float, lateral_max: float = 0.1, yaw_rate_max: float = 1.0,
-                 timeout: float = 0.3):
+                 timeout: float = 0.3, accel: float = math.inf, decel: float = math.inf):
         self.v_max, self.lateral_max, self.yaw_rate_max = v_max, lateral_max, yaw_rate_max
         self.timeout = timeout
+        self.accel, self.decel = accel, decel
         self._cmd: DriveCommand | None = None
         self._t_cmd = -math.inf
+        self._v_out, self._t_out = 0.0, None
         self.estop = False
 
     def on_cmd(self, t: float, cmd: DriveCommand) -> None:
         self._cmd, self._t_cmd = cmd, t
 
     def output(self, t: float) -> tuple[float, float, float]:
+        dt = 0.0 if self._t_out is None else max(t - self._t_out, 0.0)
+        self._t_out = t
         if self.estop or self._cmd is None or t - self._t_cmd > self.timeout:
+            self._v_out = 0.0                     # safety stops are never rate limited
             return 0.0, 0.0, 0.0
         c = self._cmd
         clamp = lambda v, m: max(-m, min(m, v))
-        return (min(max(c.speed, 0.0), self.v_max), clamp(c.lateral_speed, self.lateral_max),
+        target = min(max(c.speed, 0.0), self.v_max)
+        self._v_out = min(max(target, self._v_out - self.decel * dt), self._v_out + self.accel * dt)
+        return (self._v_out, clamp(c.lateral_speed, self.lateral_max),
                 clamp(c.yaw_rate, self.yaw_rate_max))

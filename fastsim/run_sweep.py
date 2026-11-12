@@ -62,12 +62,23 @@ GRIDS = {
     },
 }
 
+# Nirmal's Nov 8 Wi-Fi measurement (2400 pings, RTT used as car-to-car one-way delay).
+WIFI_TRACE = "config/traces/wifi_jetauto_20261108.txt"
+GRIDS["measured_net"] = {
+    "scenario": SCENARIOS,
+    "variant": VARIANTS,
+    "delay": [f"trace:{WIFI_TRACE}"],
+    "loss": ["none", "ge:0.006,0.3"],
+    "seed": list(range(10)),
+}
+
 # How each grid is plotted: x axis, line colour, and one panel per facet value.
 PLOTS = {
     "smoke": ("delay_p95", "variant"),
     "degradation": ("delay_p95", "variant"),
     "tau_max": ("delay_p95", "p_network.tau_max"),
     "loss": ("loss_rate", "variant"),
+    "measured_net": ("loss_rate", "variant"),
 }
 
 
@@ -105,6 +116,9 @@ def git_sha() -> str:
 
 def delay_p95(spec: str) -> float:
     kind, _, args = spec.partition(":")
+    if kind == "trace":
+        import numpy as np
+        return float(np.percentile([float(x) for x in Path(args).read_text().split()], 95))
     nums = [float(x) for x in args.split(",")] if args else [0.0]
     return nums[-1] if kind in ("lognormal", "uniform", "const") else float("nan")
 

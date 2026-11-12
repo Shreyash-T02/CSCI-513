@@ -1,18 +1,38 @@
 # Stage 2 results
 
-All sweeps use the measured actuation delay `t_act` = 0.30 s ([HW_MEASUREMENTS.md](HW_MEASUREMENTS.md)).
-Each sweep folder holds `results.parquet`, `sweep.yaml` (grid and git SHA) and a
-`params.yaml` snapshot, so any row replays bit for bit:
+All sweeps use the robot's measured parameters from [HW_MEASUREMENTS.md](HW_MEASUREMENTS.md)
+(Nov 3 and Nov 8 recordings): `t_act` = 0.30 s, `v_max` = 0.5 m/s, `a_brake` = 0.8 m/s²,
+and peers assume up to `a_bound` = 3.7 m/s². Each sweep folder holds `results.parquet`,
+`sweep.yaml` (grid and git SHA) and a `params.yaml` snapshot, so any row replays bit for bit:
 
 ```bash
 python -m fastsim.run_sweep --name degradation --plot     # 2240 runs, ~4 min on 15 workers
 python -m fastsim.run_sweep --name tau_max --plot         # 280 runs
 python -m fastsim.run_sweep --name loss --plot            # 540 runs
+python -m fastsim.run_sweep --name measured_net --plot    # 320 runs on the real Wi-Fi trace
 python -m fastsim.replay results/degradation --row <id>
 ```
 
 Shaded bands are 95% confidence intervals over seeds (Wilson intervals for rates, so
 0 events in 20 runs still shows a 0–16% band).
+
+## 0. On the network we actually measured (`measured_net`)
+
+Every scenario and variant runs on Nirmal's Nov 8 Wi-Fi trace: 2400 pings, p50 2.4 ms,
+p95 51 ms, max 95 ms, 0 losses. Each RTT is used as a one-way car-to-car delay (a
+conservative choice). There are 10 seeds, with and without extra bursty loss:
+
+| Scenario | Variant | Unsafe runs | Deadlocks | Time to clear (median) | Fail-safe stops per run |
+|---|---|---:|---:|---:|---:|
+| all four | **full** | **0%** | **0%** | same as zero latency | ≤ 1.7 |
+| intersection_N | fifo_only | 100% | 0% | 68.6 s | 1.4 |
+| intersection_4, intersection_N, corridor_2 | cbf_only | 0–5% | **100%** | – | 0 |
+| all four | cbf_no_margin | 0% | 0% | same as full | 0 |
+
+At this latency the lock is what matters. Without it, cars deadlock (`cbf_only`), and
+the CBF is what keeps queues safe (`fifo_only` collides). The latency margin has almost
+nothing to do at a 2 ms median delay, so `cbf_no_margin` is also safe here. It earns its
+place when Wi-Fi degrades (sections 1 and 3).
 
 ## 1. Safety and liveness versus latency (`degradation`)
 
@@ -27,11 +47,10 @@ Share of runs with a collision or barrier violation:
 
 | Scenario | Variant | p95 = 0.06 s | 0.3 s | 0.6 s | 1.0 s |
 |---|---|---:|---:|---:|---:|
-| intersection_N | **full** | **0%** | **0%** | **0%** | **0%** |
-| intersection_N | cbf_no_margin | 5% | 70% | 100% | 100% |
-| intersection_N | fifo_only | 100% | 100% | 100% | 100% |
-| corridor_2 | cbf_only | 95% | 20% | 20% | 20% |
 | all four | **full** | **0%** | **0%** | **0%** | **0%** |
+| intersection_N | cbf_no_margin | 0% | 15% | 100% | 100% |
+| intersection_N | fifo_only | 100% | 100% | 100% | 100% |
+| corridor_2 | cbf_only | 10% | 40% | 10% | 0% |
 
 Deadlocks: `cbf_only` deadlocks in 100% of runs at `intersection_4`, `intersection_N` and
 `corridor_2`. No other variant deadlocks.
@@ -40,28 +59,40 @@ Deadlocks: `cbf_only` deadlocks in 100% of runs at `intersection_4`, `intersecti
 ![deadlock vs delay](img/stage2/deadlock_vs_delay.png)
 
 **Graceful degradation.** Past `tau_max`, `full` stays safe by stopping at the line, and
-pays in throughput. Median time to clear on `intersection_N` goes from 68.2 s at p95 =
-0.06 s to 70.4 s at 1.0 s (+3%). Fail-safe stops per run rise from 1.2 to 150.
+pays in throughput. Median time to clear on `intersection_N`:
+
+| delay p95 | 0.06 s | 0.15 s | 0.3 s | 0.6 s | 0.8 s | 1.0 s |
+|---|---:|---:|---:|---:|---:|---:|
+| time to clear | 68.6 s | 68.7 s | 69.0 s | 70.8 s | 74.6 s | 85.2 s (+24%) |
+| fail-safe stops per run | 1.4 | 1.3 | 2.5 | 7.8 | 42 | 209 |
 
 ![time to clear vs delay](img/stage2/time_to_clear_vs_delay.png)
 ![fail-safe stops vs delay](img/stage2/fail_safe_stops_vs_delay.png)
+
+**What the measured parameters changed.** With the earlier placeholder values (peers
+assumed 1.0 m/s², `a_brake` = 1.5 m/s²), the clear time at p95 = 1.0 s was 70.4 s. The
+robot can decelerate at 3.7 m/s² in a hard stop, so peers now keep wider margins for it.
+That costs throughput only at very bad latencies (85.2 s at p95 = 1.0 s). At the measured
+latency nothing changes (68.6 s vs 68.2 s). Safety was 0% unsafe for `full` both before
+and after. The earlier sweeps are kept in `results/pre_nov8/`.
 
 ## 2. Choosing `tau_max` (`tau_max`)
 
 `full` on `intersection_N` with bursty loss, `tau_max` ∈ {0.25, 0.5, 0.75, 1.0} s:
 
-| `tau_max` | unsafe runs | deadlocks at p95 = 1.0 s | clear time at p95 = 0.8 s | fail-safe stops at 0.6 s |
+| `tau_max` | unsafe runs | deadlocks at p95 = 0.8 / 1.0 s | clear time at p95 = 0.8 s | fail-safe stops at 0.6 s |
 |---:|---:|---:|---:|---:|
-| 0.25 s | 0% | **100%** | 96.3 s | 418 |
-| **0.50 s** | 0% | 0% | 69.6 s | 14 |
-| 0.75 s | 0% | 0% | 69.4 s | 0.9 |
-| 1.00 s | 0% | 0% | 69.4 s | 0.2 |
+| 0.25 s | 0% | 10% / **100%** | 96.4 s | 431 |
+| **0.50 s** | 0% | 0% / 0% | 75.0 s | 15 |
+| 0.75 s | 0% | 0% / 0% | 74.6 s | 1.8 |
+| 1.00 s | 0% | 0% / 0% | 74.6 s | 0.0 |
 
 - A cutoff below the typical delay never loses safety, but it loses liveness: every
   peer looks UNKNOWN, so every car waits at its line.
-- Larger cutoffs were still safe here, because `r(τ)` grows with τ. That safety depends
-  on the advertised `a_max`, which has **not** been measured on the robot yet. Keep
-  `tau_max` = 0.5 s until the step tests give `a_max` and `a_brake`, then revisit.
+- **Keep `tau_max` = 0.5 s.** It is 10× the measured p95 (51 ms). At that latency it
+  costs nothing (about 2 fail-safe stops per run), and it still holds up when Wi-Fi gets
+  10× worse. Larger cutoffs were also safe, now with the measured 3.7 m/s² peer bound in
+  `r(τ)`, but they only help at latencies we have not seen.
 
 ![tau_max: time to clear](img/stage2/tau_max_time_to_clear.png)
 ![tau_max: fail-safe stops](img/stage2/tau_max_fail_safe_stops.png)
@@ -70,9 +101,9 @@ pays in throughput. Median time to clear on `intersection_N` goes from 68.2 s at
 
 Delay fixed at p50 = 50 ms, p95 = 150 ms. Loss is Bernoulli up to 50%, plus bursty
 Gilbert–Elliott. `full` is safe and live at every loss level on both intersections, and
-`intersection_N` clear time grows by at most 1.4%. `cbf_no_margin` gets steadily worse
-with loss on `intersection_N`, up to 90% unsafe runs at 50% loss, because loss makes
-peer states older.
+`intersection_N` clear time stays within 68.6–70.6 s (+3%). `cbf_no_margin` is unsafe in up
+to 70% of `intersection_N` runs (at 50% loss), because loss makes peer states older.
+`fifo_only` is unsafe in every `intersection_N` run.
 
 ![unsafe vs loss](img/stage2/unsafe_vs_loss.png)
 
@@ -81,19 +112,34 @@ peer states older.
 `ros2_ws/tools/ros_test.sh` (run in the `ros:humble` container) launches one
 `coord_agent` **process** per car. The cars talk only through `netem_relay`, which uses
 the fastsim channel with p50 = 50 ms, p95 = 150 ms and ~3% loss. Each robot tracks its
-speed setpoint after the measured 0.30 s delay. Ground truth from `sim_env`:
+speed setpoint after the measured 0.30 s delay. `sim_env` publishes `/clock`, and every
+other node runs on it (`use_sim_time`). Ground truth from `sim_env`, with the Nov 8
+parameters:
 
 | Scenario | Cars (processes) | All finished | Min gap | Collision | Max cars inside |
 |---|---:|---|---:|---|---:|
 | intersection_4 | 4 | yes | 0.80 m | no | 1 |
-| intersection_N | 8 | yes | 0.66 m | no | 1 |
-| merge_2 | 2 | yes | 1.62 m | no | 1 |
+| intersection_N | 8 | yes | 0.72 m | no | 1 |
+| merge_2 | 2 | yes | 1.64 m | no | 1 |
 | corridor_2 | 2 | yes | 0.79 m | no | 1 |
 
 `hw_adapter` was also replayed against Nirmal's real Nov 3 bag:
 - It tracks the SLAM pose: x from −0.02 to 0.30 m.
 - Its pose-based speed reads ±0.080 m/s on the 0.08 m/s legs.
-- It clamps commands to `v_cap`, zeroes stale commands, and latches the e-stop.
+- It caps commands at `v_max` = 0.5 m/s and ramps setpoints at `a_max`.
+- It zeroes stale commands and latches the e-stop.
+
+**Clock robustness (found Nov 9).** Docker Desktop's VM wall clock started stepping by
+up to ~6 s. All runs failed until three changes went in:
+- `sim_env` became the `/clock` source, with its timers on the steady clock.
+- `hw_adapter` runs its output timer, watchdog and rate limit on the monotonic clock.
+- The probe uses the monotonic clock as well.
+
+With those changes everything above passes while the VM clock is still stepping. The
+lesson for the real robot:
+- A wall-clock step must never stall the command stream or the watchdog, and now it can't.
+- Message stamps still use wall time, so **chrony on the Jetson must slew, not step**.
+  This is part of the ε assumption.
 
 ## 5. Exhaustive check of the lock (`verification/lockcheck.py`)
 

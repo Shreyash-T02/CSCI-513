@@ -32,8 +32,10 @@ class Vehicle:
     wheelbase: float
     radius: float
     v_max: float
-    a_max: float
-    a_brake: float
+    a_max: float          # nominal acceleration limit this car commands
+    a_brake: float        # braking deceleration this car can always count on
+    a_bound: float        # largest |accel| the vehicle can physically produce (hard stops);
+                          # advertised to peers for r(tau)
     t_act: float
 
 
