@@ -15,7 +15,9 @@ is then immune to wall-clock steps (seen on Docker Desktop's VM), as Isaac runs 
 Hardware in the loop: cars listed in `real_cars` are not simulated. Their pose comes from
 /carK/odom (published by hw_adapter for the real robot) and they still count in the ground
 truth, so a real car and simulated ghosts are checked together. HIL runs on wall time
-(chrony-synced), so `publish_clock` is false there.
+(chrony-synced), so `publish_clock` is false there. Start gate: the ghosts hold still and
+the run clock does not start until every real car has reported its pose, so start this
+side first and the robot second.
 """
 
 from __future__ import annotations
@@ -66,7 +68,8 @@ class SimEnv(Node):
                                                      qos_profile_sensor_data)
                 self.create_subscription(DriveCmd, f"/car{k}/cmd",
                                          lambda m, k=k: self.on_cmd(k, m), 1)
-        self.t0 = self.now()
+        self.t0 = self.t_launch = self.now()
+        self.waiting = any(c["real"] for c in self.cars.values())
         self.min_gap = math.inf
         self.max_inside = {r.id: 0 for r in self.sc.regions}
         self.done = False
@@ -103,6 +106,18 @@ class SimEnv(Node):
         if self.publish_clock:
             self.pub_clock.publish(ClockMsg(clock=self.stamp()))
         t, dt, v_max = self.now(), 1.0 / self.rate, self.p.vehicle.v_max
+        if self.waiting:                             # start gate: wait for the real cars
+            if all(c["xy"] is not None for c in self.cars.values() if c["real"]):
+                self.waiting, self.t0 = False, t
+                self.get_logger().info("real cars reported their pose: run starts")
+            elif t - self.t_launch > self.timeout:
+                self.get_logger().info("SIM_DONE " + json.dumps(
+                    {"all_finished": False, "error": "no pose from the real cars"}))
+                raise SystemExit(0)
+            else:
+                for c in self.cars.values():
+                    c["queue"].clear()               # ghosts hold still until the start
+                return
         for k, c in self.cars.items():
             if c["real"]:
                 if c["finished"] is None and c["s"] >= c["path"].length:

@@ -7,6 +7,11 @@ Subscribes every /carK/outbox/{state,lock}, pushes each message through the same
 fastsim Channel the sweeps use (per-link delay, loss, reordering) and publishes it on the
 receiver's /carJ/inbox/... when it is due. It only reads `to_id` to route; it never
 inspects or changes message contents.
+
+Hardware in the loop (`real_cars`): links to or from a real car pass straight through
+with no added delay or loss, because those messages already crossed the real Wi-Fi. Only
+ghost <-> ghost links (both on this machine) get the emulated delay, e.g. the measured
+Wi-Fi trace, so no pair of cars talks over an unrealistically perfect link.
 """
 
 from __future__ import annotations
@@ -19,7 +24,7 @@ from rclpy.node import Node
 from coord_core.config import load_params
 from coord_core.messages import BROADCAST
 from coord_ros.agent_node import LOCK_QOS, state_qos
-from fastsim.channel import Channel
+from fastsim.channel import Channel, ConstDelay, NoLoss
 
 
 class NetemRelay(Node):
@@ -31,9 +36,13 @@ class NetemRelay(Node):
         seed = self.declare_parameter("seed", 0).value
         params_file = self.declare_parameter("params_file", "").value
         tick = self.declare_parameter("tick_s", 0.002).value
+        real = {k for k in self.declare_parameter("real_cars", [-1]).value if k >= 0}
 
         sq = state_qos(load_params(params_file or None).network.tau_max)
         self.channel = Channel(np.random.default_rng(seed), ids, delay=delay, loss=loss)
+        for (i, j) in self.channel.links:
+            if i in real or j in real:              # already went over the real network
+                self.channel.links[(i, j)] = (ConstDelay(0.0), NoLoss())
         self.pubs = {}
         for k in ids:
             self.create_subscription(CarStateMsg, f"/car{k}/outbox/state",
@@ -46,7 +55,8 @@ class NetemRelay(Node):
                                                                LOCK_QOS)
         self.create_timer(tick, self.deliver)
         self.create_timer(5.0, self.report)
-        self.get_logger().info(f"relaying {ids}: delay={delay} loss={loss} seed={seed}")
+        self.get_logger().info(f"relaying {ids}: delay={delay} loss={loss} seed={seed}"
+                               f"{f', pass-through for real cars {sorted(real)}' if real else ''}")
 
     def now(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9

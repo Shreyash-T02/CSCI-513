@@ -120,5 +120,7 @@ adapter is a plain rclpy node on the Jetson.
 8. [ ] Dry run: `ros2 launch coord_ros hil_dry_run.launch.py` (scenario `hil_cross_2`: the
    robot against one ghost, all on the Jetson). Tested end to end in Docker with
    `fake:=true sim_time:=true`
-9. [ ] Two-car run: car0 and one ghost at the intersection, `full` variant
+9. [ ] Two-car run, two machines: `hil_ghosts.launch.py` on the laptop **first**, then
+   `hil.launch.py` on the robot. Rehearsed with two containers by
+   `ros2_ws/tools/hil_two_machine_test.sh` (passes)
 10. [ ] Latency sweep with `tc netem` and N ghosts; bags from both machines archived

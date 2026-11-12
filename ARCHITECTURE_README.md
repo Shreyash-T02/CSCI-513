@@ -68,24 +68,30 @@ CSCI-513/
 │   ├── run.py                 run one scenario (optionally all 4 variants) + plot
 │   ├── run_sweep.py           parameter grid → multiprocessing → results.parquet
 │   ├── replay.py              rerun any sweep row bit for bit
-│   └── scenarios/             intersection_4, intersection_N, merge_2, corridor_2 (YAML)
+│   └── scenarios/             intersection_4, intersection_N, merge_2, corridor_2,
+│                              hil_cross_2 (first real-robot run: robot vs one ghost)
 │
 ├── hwid/                      hardware ID from robot bags, no ROS needed: python -m hwid.report <bag>
 ├── verification/lockcheck.py  exhaustive bounded model check of the real LockClient
 ├── ros2_ws/                   ROS 2 (Humble) packages, tested in Docker
 │   ├── src/coord_msgs/        CarState, LockMsg, AgentDiag, DriveCmd
-│   ├── src/coord_ros/         coord_agent, netem_relay, sim_env, hw_adapter + launch files
+│   ├── src/coord_ros/         coord_agent, netem_relay, sim_env, hw_adapter, fake_robot
+│   │   └── launch/            sim (N cars), hil_dry_run (robot + ghost, one machine),
+│   │                          hil + hil_ghosts (robot on the Jetson, ghosts on the laptop)
 │   ├── docker/Dockerfile      ros:humble + numpy/pyyaml
-│   └── tools/ros_test.sh      build + N-car launch check + bag replay through hw_adapter
+│   └── tools/                 ros_test.sh (N-car run, bag replay, HIL dry run),
+│                              hil_two_machine_test.sh (robot and laptop as two containers)
 ├── tests/                     15 test files, 390 tests (see §7)
 ├── docs/                      design docs, HW_MEASUREMENTS.md, RESULTS_STAGE2.md, img/
 ├── Robot_Description files/   ROS 2 URDF packages: JetAcker and MentorPi
 └── tools/                     build_urdf.sh + viewer.html (3-D robot viewer, no ROS needed)
 ```
 
-**Not built yet:** Isaac scenes (`sim_env` stands in for now), `hil_bridge` (the
-real↔ghost link across two machines), chrony and frame calibration, and the Stage 2
-vehicle models. The UPPAAL model was replaced by `verification/lockcheck.py`, which checks
+**Not built yet:** Isaac scenes (`sim_env` stands in for now; needs the JetAuto's
+`jetauto_description`), frame calibration beyond "map origin = robot start", and the Stage 2
+vehicle models. The real↔ghost link across two machines is `hil_ghosts.launch.py` plus
+`netem_relay`'s pass-through for real cars, in place of a separate `hil_bridge`. Chrony is
+set up on the robot; the laptop still needs it. The UPPAAL model was replaced by `verification/lockcheck.py`, which checks
 the real code rather than a model of it.
 
 **Running the ROS 2 layer** (Docker Desktop running):
@@ -94,7 +100,19 @@ the real code rather than a model of it.
 docker build -t coord-ros ros2_ws/docker
 docker run --rm -v "$PWD":/repo -v <bag dir>:/bag:ro coord-ros bash /repo/ros2_ws/tools/ros_test.sh
 # inside ROS 2: ros2 launch coord_ros sim.launch.py scenario:=intersection_N delay:=lognormal:0.05,0.15
-# on the robot: ros2 launch coord_ros hil.launch.py v_cap:=0.15
+# two-machine rehearsal (two containers on one Docker network):
+bash ros2_ws/tools/hil_two_machine_test.sh
+```
+
+**Real-robot runs** (Jetson container after `./relay_slam.sh`; robot at the start of a clear hallway):
+
+```bash
+# A. one machine: robot + simulated ghost, all on the Jetson
+ros2 launch coord_ros hil_dry_run.launch.py
+# B. two machines (same ROS_DOMAIN_ID, chrony on both). Start the LAPTOP FIRST:
+#    sim_env holds the ghosts until the robot reports its pose
+ros2 launch coord_ros hil_ghosts.launch.py scenario:=hil_cross_2               # laptop
+ros2 launch coord_ros hil.launch.py scenario:=hil_cross_2 v_cap:=0.25          # robot
 ```
 
 ---
