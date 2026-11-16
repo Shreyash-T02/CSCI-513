@@ -1,0 +1,11 @@
+name: hard_brake
+duration: 30
+paths:
+  - {id: 0, points: [[-7, 0], [9, 0]]}
+regions: []
+cars:
+  - {id: 0, path: 0, s0: 6, v_des: 0.35}
+  - {id: 1, path: 0, s0: 4.5, v_des: 0.45}
+  - {id: 2, path: 0, s0: 3, v_des: 0.45}
+event: {type: hard_brake, car_id: 0, at_s: 8}
+view: {extent: 7, centre: [0, 0, 0]}

@@ -1,0 +1,64 @@
+"""Locations and route geometry read from the supplied map, without added roads."""
+from pathlib import Path
+import hashlib
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / 'assets/map/source/usc_osm.txt'
+
+
+def roads():
+    result = []
+    for line, text in enumerate(SOURCE.read_text().splitlines(), 1):
+        fields = text.split('|')
+        if fields[0] != 'H':
+            continue
+        result.append({'index': len(result), 'source_line': line,
+                       'kind': fields[1], 'model_width_m': float(fields[2]),
+                       'points': [list(map(float, p.split(','))) for p in fields[3].split()]})
+    return result
+
+
+def sites():
+    catalog = yaml.safe_load((ROOT / 'config/map_sites.yaml').read_text())
+    if hashlib.sha256(SOURCE.read_bytes()).hexdigest() != catalog['source_sha256']:
+        raise ValueError('Map source changed; review site selections before rebuilding routes')
+    return catalog['sites']
+
+
+def site_report(name):
+    site = dict(sites()[name])
+    all_roads = roads()
+    site['source_roads'] = [all_roads[i] for i in site['road_indices']]
+    site['source_sha256'] = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
+    site['source_file'] = 'assets/map/source/usc_osm.txt'
+    site['map_units'] = 'metres; no campus or robot rescaling applied'
+    return site
+
+
+def surface_segments(indices):
+    segments = []
+    all_roads = roads()
+    for i in indices:
+        road = all_roads[i]
+        for a, b in zip(road['points'], road['points'][1:]):
+            if np.linalg.norm(np.asarray(b) - a) > 1e-9:
+                segments.append((a, b, road['model_width_m']))
+    return segments
+
+
+def surface_excess(points, segments, radius):
+    """Disc extent outside the union of source centerline/width road buffers.
+
+    This uses widths represented in the source map, not independently surveyed
+    road boundaries. It is an evaluator diagnostic and never feeds the agents.
+    """
+    start = np.asarray([s[0] for s in segments])
+    delta = np.asarray([s[1] for s in segments]) - start
+    widths = np.asarray([s[2] for s in segments])
+    relative = np.asarray(points)[:, None, :] - start
+    fraction = np.clip(np.sum(relative * delta, axis=2) / np.sum(delta * delta, axis=1), 0., 1.)
+    distance = np.linalg.norm(relative - fraction[..., None] * delta, axis=2)
+    return np.min(distance + radius - widths / 2., axis=1)

@@ -1,0 +1,75 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "command": [
+        "doctor"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "pass": true
+    },
+    {
+      "command": [
+        "test",
+        "isolation"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "pass": true
+    },
+    {
+      "command": [
+        "synthetic",
+        "--scene",
+        "intersection"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "pass": true
+    },
+    {
+      "command": [
+        "campus",
+        "--seconds",
+        ".6"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "pass": true
+    },
+    {
+      "command": [
+        "campus",
+        "--mode",
+        "inspect"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "pass": true
+    },
+    {
+      "command": [
+        "localization",
+        "--demo",
+        "--seed"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "pass": true
+    },
+    {
+      "command": [
+        "bag",
+        "inspect",
+        "/tmp/coordination_standalone_thy9hlpw/coordination_experiments/data/reference_recordings/speed_test_20261108_0925/bag"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "pass": true
+    }
+  ],
+  "source_manifest_verified": true,
+  "no_parent_asset_paths": true,
+  "note": "Source archive extracted under /tmp and run from /tmp. The installed experiment interpreter provided third-party packages; all controller source and assets resolved inside the extracted folder. Short simulations correctly failed completion."
+}

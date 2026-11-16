@@ -1,0 +1,14 @@
+name: delay_window
+duration: 100
+paths:
+  - {id: 0, points: [[-6, -0.4], [6, -0.4]]}
+  - {id: 1, points: [[0.4, -6], [0.4, 6]]}
+  - {id: 2, points: [[6, 0.4], [-6, 0.4]]}
+regions:
+  - {id: 0, box: [-1, -1, 1, 1], stop_offset: 0.4}
+cars:
+  - {id: 0, path: 0, s0: 2.40, v_des: 0.35}
+  - {id: 1, path: 1, s0: 2.39, v_des: 0.35}
+  - {id: 2, path: 2, s0: 2.38, v_des: 0.35}
+network: {delay: 'const:0.15', loss: none}
+view: {extent: 8, centre: [0, 0, 0]}

@@ -1,0 +1,58 @@
+# Lead car receives a zero-speed hard-stop command at 8 s. Followers retain their nominal targets.
+name: hard_brake
+duration: 30.0
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  junction_center:
+  - -206.75
+  - -133.45
+  route_yaw_deg: -28
+  route_status: same hand-placed Downey Way lane as intersection; braking experiment,
+    no shared-region lock
+paths:
+- id: 0
+  points:
+  - - -215.837685
+    - -129.240906
+  - - -198.178733
+    - -138.630337
+regions: []
+cars:
+- id: 0
+  path: 0
+  s0: 6.0
+  v_des: 0.35
+- id: 1
+  path: 0
+  s0: 4.5
+  v_des: 0.45
+- id: 2
+  path: 0
+  s0: 3.0
+  v_des: 0.45
+network:
+  delay: const:0
+  loss: none
+view:
+  extent: 14
+  centre:
+  - -206.75
+  - -133.45
+  - 0
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+event:
+  type: hard_brake
+  car_id: 0
+  at_s: 8.0

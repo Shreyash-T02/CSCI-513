@@ -1,0 +1,77 @@
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+network:
+  delay: const:0
+  loss: none
+name: hard_brake
+duration: 30.0
+map_site:
+  label: Downey Way straight section
+  center:
+  - -287.5
+  - -91.4
+  - 0
+  extent: 32
+  road_indices:
+  - 36
+  status: mapped straight road suitable for following and braking demonstrations
+  evidence: Existing straight service-road segment, source line 298; no new side approach.
+  source_roads:
+  - index: 36
+    source_line: 298
+    kind: service
+    model_width_m: 5.0
+    points:
+    - - -375.8
+      - -44.6
+    - - -103.7
+      - -188.8
+  source_sha256: eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b
+  source_file: assets/map/source/usc_osm.txt
+  map_units: metres; no campus or robot rescaling applied
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  route_status: clipped source centerlines / within-road lane offsets; no new road
+    geometry
+paths:
+- id: 0
+  points:
+  - - -296.86219285
+    - -87.84794911
+  - - -279.19038551
+    - -97.2131627
+cars:
+- id: 0
+  path: 0
+  s0: 6.0
+  v_des: 0.35
+- id: 1
+  path: 0
+  s0: 4.5
+  v_des: 0.45
+- id: 2
+  path: 0
+  s0: 3.0
+  v_des: 0.45
+regions: []
+view:
+  centre:
+  - -287.44096333191345
+  - -91.42606794391062
+  - 0
+  extent: 14
+event:
+  type: hard_brake
+  car_id: 0
+  at_s: 8.0

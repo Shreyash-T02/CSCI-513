@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "arguments": [
+        "--mode",
+        "inspect",
+        "--crop",
+        "-222",
+        "-149",
+        "-191",
+        "-118"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "arguments": [
+        "--seconds",
+        ".6",
+        "--pointcloud"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1
+    }
+  ],
+  "no_original_asset_paths": true,
+  "source_manifest_verified": true,
+  "note": "Extracted full archive under /tmp; ran from /tmp using the installed experiment interpreter. The short simulation correctly exits 1 for incomplete objectives."
+}

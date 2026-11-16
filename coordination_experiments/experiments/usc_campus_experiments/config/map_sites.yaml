@@ -1,0 +1,60 @@
+source_sha256: eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b
+sites:
+  intersection:
+    label: Watt Way and Downey Way junction
+    center:
+    - -206.7
+    - -133.8
+    - 0
+    extent: 35
+    road_indices:
+    - 10
+    - 36
+    - 169
+    stop_sign_ids:
+    - stop_sign_1
+    - stop_sign_2
+    - stop_sign_3
+    - stop_sign_4
+    status: mapped junction suitable for intersection and delayed-request demonstrations
+    evidence: Intersecting source centerlines and four named stop signs in the supplied
+      map.
+  hard_brake:
+    label: Downey Way straight section
+    center:
+    - -287.5
+    - -91.4
+    - 0
+    extent: 32
+    road_indices:
+    - 36
+    status: mapped straight road suitable for following and braking demonstrations
+    evidence: Existing straight service-road segment, source line 298; no new side
+      approach.
+  merge:
+    label: Footpath junction near Bing Theatre and Annenberg
+    center:
+    - -28.8
+    - 61.1
+    - 0
+    extent: 32
+    road_indices:
+    - 187
+    - 192
+    status: mapped acute-angle pedestrian-path junction suitable for robot merging
+    evidence: Shared source vertex at [-28.8, 61.1], joining source lines 449 and
+      454; not an automobile on-ramp.
+  corridor_candidate:
+    label: Narrow path near Seaver Science Library and Powell Hall
+    center:
+    - -332.6
+    - -253.5
+    - 0
+    extent: 30
+    road_indices:
+    - 58
+    - 59
+    status: review only; not verified as a physical single-lane bottleneck
+    evidence: Source line 321 represents a 1.3 m footway. Two 0.4 m robots with a
+      0.3 m body gap need 1.1 m before any edge margins, so its stated width alone
+      does not establish single-file passage.

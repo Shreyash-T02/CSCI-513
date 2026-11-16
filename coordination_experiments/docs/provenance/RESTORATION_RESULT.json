@@ -1,0 +1,19 @@
+{
+  "baseline_commit": "d8c408d22e85c2e4da3f7babc1e9a4ec3168c67f",
+  "restored_modified_files": [
+    "README.md",
+    "config/params.yaml",
+    "coord_core/agent.py",
+    "coord_core/cbf_api.py",
+    "coord_core/config.py",
+    "coord_core/peer_table.py",
+    "docs/INTERFACES.md",
+    "ros2_ws/src/coord_ros/coord_ros/agent_node.py",
+    "ros2_ws/src/coord_ros/coord_ros/bridge.py",
+    "ros2_ws/src/coord_ros/launch/sim.launch.py",
+    "tests/test_ros_bridge.py"
+  ],
+  "tracked_files_checked": 239,
+  "mismatches": [],
+  "pass": true
+}

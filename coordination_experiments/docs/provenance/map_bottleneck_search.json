@@ -1,0 +1,269 @@
+{
+  "spacing_m": 1.0,
+  "samples": 39224,
+  "required_two_robot_width_m": 1.1,
+  "apparent_pinches": [
+    {
+      "source_line": 295,
+      "segment": 1,
+      "position": [
+        81.1439024390244,
+        -86.24634146341464
+      ],
+      "cross_section_width_m": 0.5623507896367524,
+      "probe_collision": true
+    },
+    {
+      "source_line": 353,
+      "segment": 1,
+      "position": [
+        -544.8434782608696,
+        91.38478260869564
+      ],
+      "cross_section_width_m": 0.8794730300600072,
+      "probe_collision": true
+    },
+    {
+      "source_line": 355,
+      "segment": 1,
+      "position": [
+        -544.755614973262,
+        -291.5748663101604
+      ],
+      "cross_section_width_m": 0.8385053751800227,
+      "probe_collision": true
+    },
+    {
+      "source_line": 355,
+      "segment": 1,
+      "position": [
+        -544.8967914438502,
+        -159.2572192513369
+      ],
+      "cross_section_width_m": 0.7573669769564314,
+      "probe_collision": true
+    },
+    {
+      "source_line": 366,
+      "segment": 1,
+      "position": [
+        346.03846153846155,
+        137.9423076923077
+      ],
+      "cross_section_width_m": 0.6144020683422686,
+      "probe_collision": true
+    },
+    {
+      "source_line": 366,
+      "segment": 1,
+      "position": [
+        332.7923076923077,
+        145.06153846153848
+      ],
+      "cross_section_width_m": 0.5158206566047886,
+      "probe_collision": true
+    },
+    {
+      "source_line": 366,
+      "segment": 1,
+      "position": [
+        317.78,
+        153.13000000000002
+      ],
+      "cross_section_width_m": 0.5193234584672156,
+      "probe_collision": true
+    },
+    {
+      "source_line": 447,
+      "segment": 0,
+      "position": [
+        6.978571428571428,
+        -11.785714285714288
+      ],
+      "cross_section_width_m": 0.6422962063949165,
+      "probe_collision": true
+    },
+    {
+      "source_line": 476,
+      "segment": 0,
+      "position": [
+        270.8460674157303,
+        -104.1685393258427
+      ],
+      "cross_section_width_m": 0.8985579098523845,
+      "probe_collision": true
+    },
+    {
+      "source_line": 490,
+      "segment": 1,
+      "position": [
+        501.7,
+        -395.73333333333335
+      ],
+      "cross_section_width_m": 0.678738688984035,
+      "probe_collision": true
+    },
+    {
+      "source_line": 530,
+      "segment": 1,
+      "position": [
+        349.3114754098361,
+        104.02131147540985
+      ],
+      "cross_section_width_m": 0.8867374669197319,
+      "probe_collision": true
+    },
+    {
+      "source_line": 537,
+      "segment": 1,
+      "position": [
+        460.95897435897433,
+        -22.523076923076918
+      ],
+      "cross_section_width_m": 0.8986634161331977,
+      "probe_collision": true
+    },
+    {
+      "source_line": 538,
+      "segment": 3,
+      "position": [
+        404.3,
+        -129.95
+      ],
+      "cross_section_width_m": 0.7181054853358357,
+      "probe_collision": true
+    },
+    {
+      "source_line": 539,
+      "segment": 1,
+      "position": [
+        365.65,
+        -201.3595744680851
+      ],
+      "cross_section_width_m": 0.7992600611290861,
+      "probe_collision": true
+    },
+    {
+      "source_line": 539,
+      "segment": 6,
+      "position": [
+        -221.97505376344085,
+        -354.692688172043
+      ],
+      "cross_section_width_m": 0.7954937424947504,
+      "probe_collision": true
+    },
+    {
+      "source_line": 546,
+      "segment": 0,
+      "position": [
+        -348.6826714801444,
+        445.77436823104694
+      ],
+      "cross_section_width_m": 0.8503840495776136,
+      "probe_collision": true
+    },
+    {
+      "source_line": 546,
+      "segment": 0,
+      "position": [
+        -354.70216606498195,
+        445.76570397111914
+      ],
+      "cross_section_width_m": 0.8567833278274275,
+      "probe_collision": true
+    },
+    {
+      "source_line": 546,
+      "segment": 0,
+      "position": [
+        -365.7379061371841,
+        445.7498194945848
+      ],
+      "cross_section_width_m": 0.8276126538171018,
+      "probe_collision": true
+    },
+    {
+      "source_line": 550,
+      "segment": 0,
+      "position": [
+        380.02807017543864,
+        -341.61052631578946
+      ],
+      "cross_section_width_m": 0.604677205247931,
+      "probe_collision": true
+    },
+    {
+      "source_line": 611,
+      "segment": 1,
+      "position": [
+        482.5978873239436,
+        -445.09507042253523
+      ],
+      "cross_section_width_m": 0.5685779184841031,
+      "probe_collision": true
+    },
+    {
+      "source_line": 658,
+      "segment": 5,
+      "position": [
+        -179.37878787878788,
+        244.5090909090909
+      ],
+      "cross_section_width_m": 0.6208309797256866,
+      "probe_collision": true
+    },
+    {
+      "source_line": 712,
+      "segment": 0,
+      "position": [
+        -284.6968085106383,
+        -12.491489361702126
+      ],
+      "cross_section_width_m": 0.6429169285465257,
+      "probe_collision": true
+    },
+    {
+      "source_line": 712,
+      "segment": 0,
+      "position": [
+        -302.5787234042553,
+        -47.17659574468084
+      ],
+      "cross_section_width_m": 0.9689262740803046,
+      "probe_collision": true
+    },
+    {
+      "source_line": 736,
+      "segment": 2,
+      "position": [
+        -513.5413043478261,
+        41.834782608695654
+      ],
+      "cross_section_width_m": 0.6846462042602885,
+      "probe_collision": true
+    },
+    {
+      "source_line": 781,
+      "segment": 6,
+      "position": [
+        108.22142857142858,
+        194.92857142857144
+      ],
+      "cross_section_width_m": 0.7302743597209262,
+      "probe_collision": true
+    },
+    {
+      "source_line": 913,
+      "segment": 0,
+      "position": [
+        520.5724137931035,
+        1.8413793103448275
+      ],
+      "cross_section_width_m": 0.606666284753437,
+      "probe_collision": true
+    }
+  ],
+  "collision_free_candidates": [],
+  "scope": "Sampled source centerlines in the campus bounds. This is not an exhaustive free-space search or proof of single-lane suitability."
+}

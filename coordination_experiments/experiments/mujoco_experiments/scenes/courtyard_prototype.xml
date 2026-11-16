@@ -1,0 +1,72 @@
+<mujoco model="Synthetic courtyard prototype - NOT a USC reconstruction">
+  <compiler angle="degree"/>
+  <option timestep="0.005" gravity="0 0 -9.81"/>
+  <visual><global offwidth="1280" offheight="960"/><quality shadowsize="2048"/></visual>
+  <statistic center="0 0 0.5" extent="10"/>
+  <default>
+    <geom friction="0.8 0.02 0.002" solref="0.02 1"/>
+    <default class="visual"><geom contype="0" conaffinity="0" group="1"/></default>
+    <default class="wall"><geom rgba="0.59 0.25 0.20 1"/></default>
+  </default>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.25 0.43 0.65" rgb2="0.85 0.91 0.97" width="512" height="2048"/>
+    <texture name="paving" type="2d" builtin="checker" rgb1="0.77 0.73 0.66" rgb2="0.71 0.67 0.60" width="256" height="256"/>
+    <material name="paving" texture="paving" texrepeat="24 24" reflectance="0.06"/>
+  </asset>
+  <worldbody>
+    <light pos="-5 -4 12" dir="0.3 0.3 -1" diffuse="0.85 0.85 0.85"/>
+    <light pos="6 6 8" dir="-0.3 -0.3 -1" diffuse="0.45 0.45 0.45" castshadow="false"/>
+    <geom name="ground" type="plane" size="12 12 .1" material="paving"/>
+    <geom class="visual" type="box" pos="0 0 .002" size="7 1.15 .002" rgba=".88 .85 .78 1"/>
+    <geom class="visual" type="box" pos="0 0 .007" size="1.15 7 .002" rgba=".88 .85 .78 1"/>
+    <site name="shared_area" type="box" pos="0 0 .015" size="1.05 1.05 .01" rgba=".15 .55 .80 .22"/>
+    <geom name="building_nw" class="wall" type="box" pos="-4.3 4.4 1.8" size="2.7 2.1 1.8"/>
+    <geom name="building_ne" class="wall" type="box" pos="4.6 5.0 1.4" size="2.4 1.5 1.4"/>
+    <geom class="visual" type="box" pos="-4.3 2.28 1.85" size="2.1 .025 .55" rgba=".16 .27 .33 1"/>
+    <geom class="visual" type="box" pos="4.6 3.47 1.5" size="1.8 .025 .5" rgba=".16 .27 .33 1"/>
+    <geom name="planter_sw" type="box" pos="-4 -3.5 .2" size="1.8 1.1 .2" rgba=".55 .52 .45 1"/>
+    <geom class="visual" type="box" pos="-4 -3.5 .405" size="1.67 .97 .015" rgba=".18 .33 .13 1"/>
+    <geom name="tree_sw" type="cylinder" pos="-4 -3.5 1.1" size=".14 .7" rgba=".32 .20 .12 1"/>
+    <geom class="visual" type="ellipsoid" pos="-4 -3.5 2.5" size="1.2 1.1 1.1" rgba=".20 .40 .15 1"/>
+    <geom name="planter_se" type="box" pos="4 -3.4 .2" size="1.8 1.1 .2" rgba=".55 .52 .45 1"/>
+    <geom class="visual" type="box" pos="4 -3.4 .405" size="1.67 .97 .015" rgba=".18 .33 .13 1"/>
+    <geom name="tree_se" type="cylinder" pos="4 -3.4 1.1" size=".14 .7" rgba=".32 .20 .12 1"/>
+    <geom class="visual" type="ellipsoid" pos="4 -3.4 2.5" size="1.2 1.1 1.1" rgba=".22 .43 .16 1"/>
+    <geom name="bench" type="box" pos="-2.8 1.75 .36" size=".85 .22 .09" rgba=".40 .27 .15 1"/>
+    <geom class="visual" type="box" pos="-2.8 1.92 .65" size=".85 .045 .25" rgba=".40 .27 .15 1"/>
+    <body name="robot0" pos="-2.5 -.4 .13">
+      <joint name="robot0_x" type="slide" axis="1 0 0" damping="2"/>
+      <joint name="robot0_y" type="slide" axis="0 1 0" damping="2"/>
+      <joint name="robot0_yaw" type="hinge" axis="0 0 1" damping=".4"/>
+      <geom name="robot0_body" type="box" size=".18 .14 .09" mass="5.5" rgba=".10 .48 .77 1"/>
+      <geom class="visual" type="box" pos=".04 0 .13" size=".10 .10 .04" mass=".3" rgba=".12 .15 .18 1"/>
+      <geom class="visual" type="cylinder" pos=".096 0 .19" size=".04 .025" mass=".1" rgba=".08 .08 .09 1"/>
+      <geom class="visual" type="cylinder" pos=".12 -.16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="cylinder" pos="-.12 -.16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="cylinder" pos=".12 .16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="cylinder" pos="-.12 .16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="sphere" pos=".19 0 .04" size=".025" mass=".01" rgba=".95 .95 .80 1"/>
+    </body>
+    <body name="robot1" pos=".4 -2.5 .13">
+      <joint name="robot1_x" type="slide" axis="1 0 0" damping="2"/>
+      <joint name="robot1_y" type="slide" axis="0 1 0" damping="2"/>
+      <joint name="robot1_yaw" type="hinge" axis="0 0 1" damping=".4"/>
+      <geom name="robot1_body" type="box" size=".18 .14 .09" mass="5.5" rgba=".94 .57 .10 1"/>
+      <geom class="visual" type="box" pos=".04 0 .13" size=".10 .10 .04" mass=".3" rgba=".12 .15 .18 1"/>
+      <geom class="visual" type="cylinder" pos=".096 0 .19" size=".04 .025" mass=".1" rgba=".08 .08 .09 1"/>
+      <geom class="visual" type="cylinder" pos=".12 -.16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="cylinder" pos="-.12 -.16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="cylinder" pos=".12 .16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="cylinder" pos="-.12 .16 -.05" euler="90 0 0" size=".065 .03" mass=".1" rgba=".10 .10 .11 1"/>
+      <geom class="visual" type="sphere" pos=".19 0 .04" size=".025" mass=".01" rgba=".95 .95 .80 1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="robot0_vx" joint="robot0_x" kv="60" ctrlrange="-.5 .5" forcerange="-6 6"/>
+    <velocity name="robot0_vy" joint="robot0_y" kv="60" ctrlrange="-.5 .5" forcerange="-6 6"/>
+    <velocity name="robot0_wz" joint="robot0_yaw" kv="2" ctrlrange="-1 1" forcerange="-1 1"/>
+    <velocity name="robot1_vx" joint="robot1_x" kv="60" ctrlrange="-.5 .5" forcerange="-6 6"/>
+    <velocity name="robot1_vy" joint="robot1_y" kv="60" ctrlrange="-.5 .5" forcerange="-6 6"/>
+    <velocity name="robot1_wz" joint="robot1_yaw" kv="2" ctrlrange="-1 1" forcerange="-1 1"/>
+  </actuator>
+</mujoco>

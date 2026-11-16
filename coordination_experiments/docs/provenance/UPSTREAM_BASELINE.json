@@ -1,0 +1,963 @@
+{
+  "repository": "https://github.com/Shreyash-T02/CSCI-513",
+  "commit": "d8c408d22e85c2e4da3f7babc1e9a4ec3168c67f",
+  "branch": "shreyash-dev",
+  "tracked_files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "877d6846d00b5d9de4483d8f5edf46a84bdb2d753a4015da54e2a778b972d573"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "0056d69ca2016be3f95fccc60df4f23e557b81d53f001dc25635b59444bf764d"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "sha256": "49d4888f1f2963c2a19a0c3ef018ef03a53536deac092508de95c25a4eaa0df3"
+    },
+    {
+      "path": "ARCHITECTURE_README.md",
+      "sha256": "ed2e80cdbebc90ee8faa279dc9f92a267e69ef191f8148be3da282d5e6ebff04"
+    },
+    {
+      "path": "README.md",
+      "sha256": "77cb2c677458c523ce51bcd397ab296a84ecac3410a15f5a98546181843f3a12"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/launch/display.launch.py",
+      "sha256": "5729563ca04646b20db6d883c0d9ae0c0e50a01b59d96edc0ceeb8171d24e320"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/launch/robot_description.launch.py",
+      "sha256": "3b56fa973df32df5708f52e5971bedd40722e144cf7b40b30359c6432d4e58e4"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/launch/rviz.launch.py",
+      "sha256": "f1a0dd469ed309eaca5514a7a4a0fbb6bfa394098298bc50cef0fb81f37f5258"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/mentorpi_description/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/base_link.STL",
+      "sha256": "5673bcdcb55d1631f71d567687db05ba7daf78c96b3389ec973a74a75296347c"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/cam_Link.STL",
+      "sha256": "10698ec8ab4ca4126243feb947c8e1133b515556f0b2f3f17204deb2128c8f37"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/imu_link.stl",
+      "sha256": "4016bd52396df07cbe3222be3f571aa7d9b752fa275ffc1f1878ac3af3cf2a07"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/lidar_Link.STL",
+      "sha256": "c902e4018546df554096c5d063b5d831646384d04a7a6d4962e8a937c2c90f1b"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/wheel_lb_Link.STL",
+      "sha256": "dd9f2a8e4f85a4f86eddd296b3d5a58eb3d43b82ff0ef65d597ed389a60a444d"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/wheel_lf_Link.STL",
+      "sha256": "33f6b38472ac44a39b9fb14a050c1dd460d14b94abfd05c82033062bf9844911"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/wheel_rb_Link.STL",
+      "sha256": "301cd8642c44dedf3e14e50652b96ebab04d7dc1d38bab478e715fc2d67e7c6c"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/acker/wheel_rf_Link.STL",
+      "sha256": "1f08a58badc36baeb4286e9eae04d9856518eb065c6a092bb48130eaf7a57dc5"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/common/back_shell_black_link.stl",
+      "sha256": "17d1ce641505f09bd2e8f3c96ea864b5668404c2bd720be4f0eda7f5791ba3b3"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/common/back_shell_black_link_collision.stl",
+      "sha256": "9191a265e3ff6c7358721cf710637c73b2991b572408b3705e0027678ab06f5d"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/common/back_shell_green_link.stl",
+      "sha256": "f15b51b1b76cb8ad6f802ede57bd18cd4d026b81b1b23d8139da6eaba47e6895"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/common/back_shell_green_link_collision.stl",
+      "sha256": "2cd793f40561d1fe54f0daafc26769d0836a04f1c30eeb4d8258f02224a8bc5e"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/common/imu_link.stl",
+      "sha256": "4016bd52396df07cbe3222be3f571aa7d9b752fa275ffc1f1878ac3af3cf2a07"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/common/lidar_link.stl",
+      "sha256": "1cf6fef70b8fb6105a9fd02c0451b5c983e50e3f47fbf7d3d8073e1edac6300c"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/base_link.STL",
+      "sha256": "52b2819186ff186a49b9a3d3cb9e9943214ecffd773a56ae6c41f898cf6a2b37"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/cam_Link.STL",
+      "sha256": "4bf9e75f7d7070db2263b978cbb34b159f981f6db57a50a64b64547c8835292e"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/lidar_Link.STL",
+      "sha256": "93c5329be97117f2b2f0196586627730e48798565415bcdcd7be4799ffb7047d"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/wheel_lb_Link.STL",
+      "sha256": "a0624c1830906c7b8299a7af09a2fceff7e8fb906ca6549dfd03825891eedc21"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/wheel_lf_Link.STL",
+      "sha256": "e44b584d2f6945443527811cad9aabba4e27f8851b711d6d55420650ae03d38b"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/wheel_rb_Link.STL",
+      "sha256": "11fd9a6e3c1cbbe139a458ef7e3792b45439b22625e600e2a35f8ebd764ebf88"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/meshes/mecanum/wheel_rf_Link.STL",
+      "sha256": "2e2ba3bd1a423b14a643fe31f58964b703482fbec2ea8d2b58eefe66ee7a5bf3"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/package.xml",
+      "sha256": "cb53570185333c8b1992aa526d7ee363b37c689625e6fc16d12c025c94436ef2"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/resource/mentorpi_description",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/rviz/view.rviz",
+      "sha256": "52799dcc87ab9b32e30f570a2f8ffed8033483f22546dc0ea20b2cc914b01c2e"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/setup.cfg",
+      "sha256": "f82ee46258a0e2abc085f404d9190e11d19e24c3ecddf2ef70338ad87fe1d87d"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/setup.py",
+      "sha256": "9b980bd2f4ac5ad86f9cc001b294538356451d37cb807df11a02945140a16f2f"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/test/test_copyright.py",
+      "sha256": "ea71bbbc6247b5c14d176ed09f39ee274d563cc9b2ec355828ea451ceff31757"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/test/test_flake8.py",
+      "sha256": "37a813a0507f0ce51a2d0b57312d2cc078a0307a3ca85580ea801b0d2f9755d2"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/test/test_pep257.py",
+      "sha256": "e8b88d49ee296987b1b40069f81019b5fa09b1aa1bfee9a1faae45bb5cf53eda"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/ack.xacro",
+      "sha256": "1b216debb90ae7d5fa6ecdfc08b4e8ccaf4efa281e0fd81540db18f4067f91f7"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/imu.urdf.xacro",
+      "sha256": "5395c242b01abe8a575d19b20b7ff4a30b2c3190933dad3ad967f1cd65a21a88"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/inertial_matrix.xacro",
+      "sha256": "a6e9c97cf27bdb88b19e5281dbb0bda956ed14394c772a15903abea8c112fd26"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/lidar.urdf.xacro",
+      "sha256": "599df4683c2fde1257d9bd97742c9c9b990c5d88b9638960d1eea163446b6ae8"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/materials.xacro",
+      "sha256": "3dbbb155a81bae537ef67c20ebdaddd61112d44110acea63d6def692893daae4"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/mecanum.xacro",
+      "sha256": "f787f807714c78888dbe4afe755308ddb9e7f29c2778c6cb3bd5e56f960614ee"
+    },
+    {
+      "path": "Robot_Description files/Robot_we_are_going_to_buy/urdf/mentorpi.xacro",
+      "sha256": "4890eb5b895c9988945837301a3a84ae1670b13233498c9c569733d1c88b5425"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/jetacker_description/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/launch/display.launch.py",
+      "sha256": "c1855196c0178c1d5fcc0ab3ba9f890e61898d097e3837ff76a9a8ff3d46c89a"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/launch/robot_description.launch.py",
+      "sha256": "467f30b9057265f80a7f401f48c0f951c82cea1ff5f015749843d56907dc7e72"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/launch/rviz.launch.py",
+      "sha256": "f994612685af9c55dc94cb9bfe8a14af004c106cc8c4ced547d9b9448f0336ea"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/back_shell_link.STL",
+      "sha256": "8203026522dfd20947734beeb91cbcfca6a2581a79ec3820a46c6cec69283831"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/base_link.STL",
+      "sha256": "5d27a7f3d6fd20ddc220c953200800e113a5171651d20238b9d67498469e8280"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/depth_cam_link.STL",
+      "sha256": "e5447c4bb4711c86a1148f80eda61d7a65876eb30807d5efdfe916efda6c5965"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/lidar_link.STL",
+      "sha256": "7c0ba29ac51ec23d4217073ee8bc3a9cff4b802e3eeb328cfb4eca16f95ae08b"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/link1.STL",
+      "sha256": "afc83617d1e43558fe3b02b986fa9f5298711bfebc2fbb2194acd98223265dcc"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/wheel_left_back.STL",
+      "sha256": "b718196eed781c76425366f075edc9dceaa4ff07916f0b6f87a6a216d288e68e"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/wheel_left_front.STL",
+      "sha256": "592d7bc481e3b84449540d9ebb7a62c886b84b6a536a8a12758a8e1c3c708e8d"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/wheel_right_back.STL",
+      "sha256": "7dbcd63ba6785bc0e3d207e113e5f0d5d80dc550c60298c8c93796d9cb058e9c"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/meshes/wheel_right_front.STL",
+      "sha256": "0f39816c8706de0d770b55d7e937d35c664f173389d67c945aefa8219f6ec80d"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/package.xml",
+      "sha256": "dc0cd4eeb8631dec2fec2e47ccdce04f15679872725ed86eaf9968230bd6667b"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/resource/jetacker_description",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/rviz/view.rviz",
+      "sha256": "2fc7e6a81ddfe44f916d65c7459bf72fdeb1c6d944cd24fabfa35c9566cdda6f"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/setup.cfg",
+      "sha256": "da4a9fa19ca7e1956d74ca0e5936ed6d187e2fe279d894a790299120c3f6594e"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/setup.py",
+      "sha256": "830d39c9a064603c52725f583cbd8bc280e93dd7717327c3a19fb4bcd902f073"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/test/test_copyright.py",
+      "sha256": "977a2313a0ae218ef9e2b944347d2b8f7aba43447283d2a832391f9904fd37e9"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/test/test_flake8.py",
+      "sha256": "37a813a0507f0ce51a2d0b57312d2cc078a0307a3ca85580ea801b0d2f9755d2"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/test/test_pep257.py",
+      "sha256": "e8b88d49ee296987b1b40069f81019b5fa09b1aa1bfee9a1faae45bb5cf53eda"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/imu.urdf.xacro",
+      "sha256": "b1670b5e366c0ef3cf6f51e2385ac88dc335178c2c373252ab1272a03e3ad5f3"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/inertial_matrix.xacro",
+      "sha256": "590401d394a9ee1578d78bb27cf2d8b68e56b196d7ec3fee3644ec63d537a10e"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/jetacker.urdf.xacro",
+      "sha256": "3f2d6012e1b2e7cd8dd499bac26cf548b359cd841234a1e907b47c697cb608ba"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/jetacker.xacro",
+      "sha256": "9fb24a6006070003b99ab60caa014840e84715a18a2151c0a66888e260fd53b4"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/jetacker_steering.urdf.xacro",
+      "sha256": "de25450a49631815936e00896aaf55479f9bd0e5c93cd9e53a74560b08566c14"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/jetacker_steering.xacro",
+      "sha256": "2f4988348a5c92d048869c1415b905cfe4f9205d2c59a48000a556767321448e"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/lidar.gazebo.xacro",
+      "sha256": "831523af9066b9169abe682d31e43773e2617f87aa86831e3f19439a50b67b02"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/lidar_a1.urdf.xacro",
+      "sha256": "46d73e308a156eb7d90df05a31eed656ba4423c1e346a44a39337b11278f016b"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/lidar_g4.urdf.xacro",
+      "sha256": "fe709239f477a2016f69342388f6119be4ffcce132713774c88718596d4c35e4"
+    },
+    {
+      "path": "Robot_Description files/Shaili's_Robot/urdf/materials.xacro",
+      "sha256": "3dbbb155a81bae537ef67c20ebdaddd61112d44110acea63d6def692893daae4"
+    },
+    {
+      "path": "TEAM_HANDOFF.md",
+      "sha256": "5ba34e9d9ed6899531c3065ac0704974fd32740b924c510531c412b9d85336a4"
+    },
+    {
+      "path": "config/params.yaml",
+      "sha256": "f459a9cf60514e12d7d0f1a54a8845af2cf418ea02d16dcb96843cb2f3d9973c"
+    },
+    {
+      "path": "config/traces/wifi_jetauto_20261108.txt",
+      "sha256": "d4d624c210a0b4d1dd53885d5d6000df3069689572d59bb09a76096a43e118e4"
+    },
+    {
+      "path": "coord_core/__init__.py",
+      "sha256": "d16d97c5f309b282b468a586df5f57a756adc59f872cf3db05405c5d59d54b6d"
+    },
+    {
+      "path": "coord_core/agent.py",
+      "sha256": "88aeccdd141f757b638af1169693ea321366d7ace6ddb1721ef753a69f879de1"
+    },
+    {
+      "path": "coord_core/cbf_api.py",
+      "sha256": "d6ad7a4d410fde3fcf0b50a03c2ce10e12a96a34aacd52af894718c3e346206b"
+    },
+    {
+      "path": "coord_core/config.py",
+      "sha256": "d2d7e762c7c1303cabe87316c543b398aedbc38d4ec908f8e6062d3d96882ff3"
+    },
+    {
+      "path": "coord_core/lock/__init__.py",
+      "sha256": "9a72a6a776e7bffd91838b483255125fff81de73922c8cede0d639e67bd39614"
+    },
+    {
+      "path": "coord_core/lock/ordering.py",
+      "sha256": "e5fa5b7ec4420093afaf81c3226275c38e43851e8090f07573ca3aad96ef85d6"
+    },
+    {
+      "path": "coord_core/lock/protocol.py",
+      "sha256": "c140b9995aace4c94b9e9a67859c25c8e932699e69fb8b17c39b9c41739881fc"
+    },
+    {
+      "path": "coord_core/lock/regions.py",
+      "sha256": "05a9199f11937198df3833de5d99e69e1c20f34fb0352ef160be85be647647b2"
+    },
+    {
+      "path": "coord_core/margin.py",
+      "sha256": "c01e2f6a159c0114b8292a5169555ca4d671bf2432ab21d26803cf56929eac49"
+    },
+    {
+      "path": "coord_core/messages.py",
+      "sha256": "ac83df53339b1049329bb1e73b9dddbf2e84229749f30f0d299f15c9345f7509"
+    },
+    {
+      "path": "coord_core/nominal.py",
+      "sha256": "cf12838c951b25ffae55b7d3ca182e5de36d00d644e3722c4c7ee8901ebcc84b"
+    },
+    {
+      "path": "coord_core/peer_table.py",
+      "sha256": "6f1dbe298a9bdef6aab21d1f3d16f1d0471f056fa4d9c4b4e304f6b528d20390"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "639ade54c5e333427253b26868600b0b769c1eb5e2a03f2e108a2d19551f6937"
+    },
+    {
+      "path": "docs/HW_MEASUREMENTS.md",
+      "sha256": "2064cde72267971fe841a33dd2f9a8b9f6d3751a06f1ff40d1cc16254f4fb425"
+    },
+    {
+      "path": "docs/INTERFACES.md",
+      "sha256": "58eb7e24c8ae569336f46d605859ece35bbd54e4022c9048bf685d7a3e1a1102"
+    },
+    {
+      "path": "docs/PLAN_STAGE1.md",
+      "sha256": "23655ed3c4520f382ebdbf0a12ef139c1eaf3e2db57b5df0117d322f0de2d6d2"
+    },
+    {
+      "path": "docs/RESULTS_STAGE2.md",
+      "sha256": "4a7a556fa362357701bc91fb0845abc75ee15cd2d7903b746908edcb06df3542"
+    },
+    {
+      "path": "docs/SCENARIO_HIL.md",
+      "sha256": "c270a5e346c9c44b24ad8bfb0c2105290777c81ca811029dc9e175904bd5bb17"
+    },
+    {
+      "path": "docs/SCENARIO_SIM.md",
+      "sha256": "dc6538d2640f527f985882a1cf84a2f8844ccba81ce01dcfb85e847d41d42086"
+    },
+    {
+      "path": "docs/img/intersection_4_seed3.png",
+      "sha256": "c82fe5425fefc2945ab47fb577b92b4682d0a9b42c57ac278660a194b93bd9c1"
+    },
+    {
+      "path": "docs/img/min_h_vs_delay.png",
+      "sha256": "41474bb4cfe8e4cf221b4c578ca73dba1212f117c8980c8ee0269cd62db9441b"
+    },
+    {
+      "path": "docs/img/stage2/deadlock_vs_delay.png",
+      "sha256": "06672d916574af5016664ba538ad73f362c556d1163d98d4bf1f4b7529866428"
+    },
+    {
+      "path": "docs/img/stage2/fail_safe_stops_vs_delay.png",
+      "sha256": "aff97fcd2d24371018dea385c9fcc47b4001c2172657b43c2c1681eb9f0f73e2"
+    },
+    {
+      "path": "docs/img/stage2/tau_max_fail_safe_stops.png",
+      "sha256": "3f53bc8d3b98b7bf2e6264237766d4be882c85a8f06c18ae6847a8d10156621d"
+    },
+    {
+      "path": "docs/img/stage2/tau_max_time_to_clear.png",
+      "sha256": "f419633d49fb495ad8acd22902e76cd00ce6e1489227a887340fa0c41bb612ae"
+    },
+    {
+      "path": "docs/img/stage2/time_to_clear_vs_delay.png",
+      "sha256": "f39ae51ead20a9418e75173070531a96296ae7a6f21506738adf5f3442fae3c0"
+    },
+    {
+      "path": "docs/img/stage2/unsafe_vs_delay.png",
+      "sha256": "54b508e1d08a3bcdfcf2ebdcfefc4cdd6bfc8dc34bfb0110051c27cdfa872353"
+    },
+    {
+      "path": "docs/img/stage2/unsafe_vs_loss.png",
+      "sha256": "23406871df61c5c35b6951c69c9a25def372488c2f21b088c150b91011f41582"
+    },
+    {
+      "path": "docs/img/time_to_clear_vs_delay.png",
+      "sha256": "6a3803f3d7ae690cb9b41174820608f5ea1994fe4434cec031342ba8a7bb07ba"
+    },
+    {
+      "path": "fastsim/__init__.py",
+      "sha256": "4b40f2ffd4f510d639dfed617beb6a8351ab1caa325760259180692ccd0bbec1"
+    },
+    {
+      "path": "fastsim/agent.py",
+      "sha256": "6ba76e3ef49b5c49770dc03db9ba2caec059b829ba3b59db9f8d6131a4858c6f"
+    },
+    {
+      "path": "fastsim/channel.py",
+      "sha256": "3e4260516f2fbf919ea49b47c81424a5a45190679fa8f23e7ff7705eb9c3827e"
+    },
+    {
+      "path": "fastsim/dynamics.py",
+      "sha256": "b3df3366e0f8320095d59075917613c8c25c41efd614454ff37cc2df0749a20c"
+    },
+    {
+      "path": "fastsim/metrics.py",
+      "sha256": "1488b19c0eb0fd9087dac100cf70131a339750b1affc7b4ab4ae853d7f27c769"
+    },
+    {
+      "path": "fastsim/replay.py",
+      "sha256": "62e0da811220e6d83dc9be053fd3553d2008391cd626a1f2bd0a4a93107fad7b"
+    },
+    {
+      "path": "fastsim/run.py",
+      "sha256": "1a8651e8661836427120ffb741b6407c96d26aa0c01c1533677aed53bd4dc9ad"
+    },
+    {
+      "path": "fastsim/run_sweep.py",
+      "sha256": "476402e50152d7aca43bfc1ad759f812581352ab4d6273105623570885090cf5"
+    },
+    {
+      "path": "fastsim/scenarios/__init__.py",
+      "sha256": "d7010f98fbc23e6d0596c3953da40ea05522b21e5f3dd3ba69e65420c5d595e3"
+    },
+    {
+      "path": "fastsim/scenarios/corridor_2.yaml",
+      "sha256": "da94dde6029ce08069400cdc52307037969134311368279a0fa7ea1da2379564"
+    },
+    {
+      "path": "fastsim/scenarios/intersection_4.yaml",
+      "sha256": "d469f2bfa7f2eb2f575e6ccb7da1482dbfaa3bc7b930fc3493a5abfdbcf98f21"
+    },
+    {
+      "path": "fastsim/scenarios/intersection_N.yaml",
+      "sha256": "0fae232a82c59ea82e8b72ce580a70ae10fc47c47d615b8be0c90dc26c0638ba"
+    },
+    {
+      "path": "fastsim/scenarios/merge_2.yaml",
+      "sha256": "e8975aecb0dd8ba64de031c6d98f27900bcddbf24cb55a7df22a318afb8d4b66"
+    },
+    {
+      "path": "fastsim/world.py",
+      "sha256": "7bef80624ab2e0eb9cd132f5e9c6080602395afa108d0fd92f60d69329a64403"
+    },
+    {
+      "path": "hwid/__init__.py",
+      "sha256": "0f60817eba3aa34d9eefa65e5379d4bd3c5206a60aec96e877d962a1638ca445"
+    },
+    {
+      "path": "hwid/report.py",
+      "sha256": "a08bdc0f63637d3e7922669e6464b15efee456aa58debe8f9f256b903a73ae99"
+    },
+    {
+      "path": "hwid/rosbag2.py",
+      "sha256": "025c379d525da865549739bfc7383eba92854e52285aa21110368f098a521678"
+    },
+    {
+      "path": "jetauto_recordings/README.md",
+      "sha256": "43f4e4803aa172f2dd9e1b43159d708703130ec5f8e92ce377550694ccba8491"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/README.md",
+      "sha256": "cd0962d934f167e9fbc8f3daeaede00e2a71ea3682256e3d56bef84d1a615de5"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/chrony_diagnose.sh",
+      "sha256": "5a4f276e8caca138ce57d12a37fd1626da3c4d5523f8783db3e39a68e00b5c49"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/chrony_setup.sh",
+      "sha256": "deed2a8592d869688b3b8d06c089c5c69502b7c39588f97feb6b284d8f33c90a"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/env.sh",
+      "sha256": "dc43890bced30ad2b45f033d399adc0299a5689a99f7af924cd950fadce21edd"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/relay_slam.sh",
+      "sha256": "8d522256ebfc6cf5579be110e39e3a23c45704c9847803ee5f804ec29eeebf8a"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/ros1_relay.py",
+      "sha256": "e4797d7848b1d41c6bf58411975b724cb9bdea06599f1b1b273f00ba472a77e1"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/ros1_relay.yaml",
+      "sha256": "bb4b5b837a330f716f05608fd8a4c6df4fd82d52c2cc928ac5f1efc95d882751"
+    },
+    {
+      "path": "jetauto_recordings/robot_setup/code/ros1_sub.py",
+      "sha256": "afe33522e567ad79cd841a39cd5fc3f77fab0ac68809e1e14ec2c8e376d3b426"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920.zip",
+      "sha256": "dc3e8b25939d42d02ead4ce3647c443e4bf01394f1bcd4520a22fc14f46dd829"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/README.md",
+      "sha256": "f3e27980981c7b0aa4d5415a7bbfd4c4c9130143812e8383865ccf50a2ec4c92"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/analysis/imu_timeline.csv",
+      "sha256": "05b8d6ccf1dafc8c6778f49db39c106d61f2ec84ceb5ef87ad7208a4a068bb15"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/analysis/ping_rtt.csv",
+      "sha256": "5f5a0ab81931d05e597d8c2f5e606348a40ddae0c1b04afa9d6d72f1e35cb094"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/analysis/results.md",
+      "sha256": "6c21070d0be0e139f674c4c73a4c75fe6687188f85b3784dfd979f8c40a3b985"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/analysis/trials.csv",
+      "sha256": "0ba4e1eef58571d9f18d62095c4272a7030c3ac91a17eac1d794505d62cefb7f"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/analysis/wall_timeline.csv",
+      "sha256": "b80ac636d8385286598cd8684e945859f03d37c3c36c2d4f023e6c01e2095e20"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/bag/bag_0.db3",
+      "sha256": "73ea99d04e9440fc81d18e1b86373131948b628269329c2358d0c234a1a1df93"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/bag/metadata.yaml",
+      "sha256": "fe3a4754b49d440808434b60a7d48fb4f8d777b484d3dfc4a7161e33533df5b3"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/bag_info.txt",
+      "sha256": "86851971aed88247280bac16d190a9735e6850fc1e2890d98995e4fd3aa1f614"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/map_xbox.sh",
+      "sha256": "3ec9c12ba653905e083bf64203bc7080584c723c6e5cc3195e90c083462ae56a"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/ros1_relay.py",
+      "sha256": "01c050b38fae870847e3b2e2308740fae6b59144623b221f3164de72d76af937"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/ros1_relay.yaml",
+      "sha256": "5a45a491e607ceb8cd55e3ba4d616a46eae484117b63b740903d90bf3559c42e"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/ros1_sub.py",
+      "sha256": "3a4ccdf118e3864ee08c7ae9459aaddb1b83d24160c004417c2884afebd1fcf1"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/run_speed_test.sh",
+      "sha256": "eb0c5c3f0063c76568a5378bd0f64ef652629273d6cf2353e66c409404784e7f"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/speed_analysis.py",
+      "sha256": "7538b1cbc8e39ee084f3b0a9f5d5b38ccb6716a8dafe8b172c72b54c9bad7f9f"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/speed_map.py",
+      "sha256": "544a1fe6a02331df057dc2bc85e1d76e95d13a1de6fffbc73929b8a2fef796d2"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/speed_plot.py",
+      "sha256": "293c045000ecbf669e5f5c95bede15ab681fda7ee2c4bb081e5a75494845d184"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/speed_test.py",
+      "sha256": "989e231402eca2957d72062cc95f75fdf7418773bdecb12bd12a7d7d1e230631"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/speed_test.yaml",
+      "sha256": "431900e7a7c9d1d35edb12d785ebde1c55b701805f53b6cafcf6ad730dd25b41"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/teleop_xbox.sh",
+      "sha256": "cfd5455797ba2fb5e5e4711b010bd9ea1fba6ac6c19e9023014d640d3392129f"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/xbox_teleop.py",
+      "sha256": "315788a1e3976f908f12890a2cf82c7352246f513b5a5d4867943d5e6dcde3d3"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/code/xbox_teleop.yaml",
+      "sha256": "fb3403aceb05183384bbd87b8563f9fe65216affd20ee8e9f4c4b05fcc3ff7ad"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/graphs/lidar_map.png",
+      "sha256": "7671de6ed3e2ade099c1c86d5ed6a7a3eb38d11af63f29eef285a9687ac8e2c2"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/graphs/results.png",
+      "sha256": "2d4883af42998731d8a97dfb17f45ad6b58d1e06c20d4d637418807c49fcb8b9"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/graphs/speed_test.png",
+      "sha256": "2205ae31c97ed0603042cec31ff90c3fd236e0185bc6eae652b056a96a4a4a1d"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/logs/bag.log",
+      "sha256": "fb31e1b262a08f9259d9a49514b8c89679a72c19724e944ee7751f6f589d1e0b"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/logs/joy.log",
+      "sha256": "3d6945cc082a721fe31617fcc5c303f22542ccb73c6c41818390ef0c13252d30"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/logs/relay.log",
+      "sha256": "a81b8cade6c8d1a256211acd78179f336e4b53d4d10c448c9ac1b3f8cce70171"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/logs/teleop.log",
+      "sha256": "a9d163140dea6a9cce3bbab75e9d5b858e5a677e19611f613322f873bc375cd2"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/ping.txt",
+      "sha256": "0fe5b0dff8e027736735671969905298bd64c62a56a7c2abcd4dbd423e9dd2f8"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0920/speed_test_log.txt",
+      "sha256": "bf6df659fcf9d34c973971b60a0b1bf08fd39f319a75fc37d77b31821f1be675"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925.zip",
+      "sha256": "44f8de3d178d49f6a455b703f29f8cf7839420ab11befad4012aeddbefbe2cc9"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/README.md",
+      "sha256": "3a09688c192609efb8e094885b9056ba621ca908780dc4f0295d98d291e72efd"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/analysis/imu_timeline.csv",
+      "sha256": "cc976ea273c33648c9edac01f15953404c22e43bcb895f1149f79526eb5a4988"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/analysis/ping_rtt.csv",
+      "sha256": "d3b3024a9bd1c7643a975ca530e2654fde62d8dc4bf3e8f64444915bd20de4e8"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/analysis/results.md",
+      "sha256": "5016b8e778bab16fb5b7c9661aadce5a26d2cc4247f580bf6444f4c4997ec8f3"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/analysis/trials.csv",
+      "sha256": "e7fa1e1181e964aea8f8584c8d68da8d67bbf3e73f2163eb0c09bef3dd904ca8"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/analysis/wall_timeline.csv",
+      "sha256": "dcbe79c25795debb599d8494af2c562eae06d5ce188cd883871eeb1025e72a14"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/bag/bag_0.db3",
+      "sha256": "646aadcabe5f3fb99c0509d5f38e5a1d65c5906b7452621ec79c1c8d547fb8c1"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/bag/metadata.yaml",
+      "sha256": "c17fbd7337433719300e036f9c957974d9d877276a11ef86723557c058a750ac"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/bag_info.txt",
+      "sha256": "453a7787814ccc8ff28fdded5219c52b5e28a843b64ba05b0b839ed54bb3ec4e"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/map_xbox.sh",
+      "sha256": "3ec9c12ba653905e083bf64203bc7080584c723c6e5cc3195e90c083462ae56a"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/ros1_relay.py",
+      "sha256": "01c050b38fae870847e3b2e2308740fae6b59144623b221f3164de72d76af937"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/ros1_relay.yaml",
+      "sha256": "5a45a491e607ceb8cd55e3ba4d616a46eae484117b63b740903d90bf3559c42e"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/ros1_sub.py",
+      "sha256": "3a4ccdf118e3864ee08c7ae9459aaddb1b83d24160c004417c2884afebd1fcf1"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/run_speed_test.sh",
+      "sha256": "90e6add631d2019cc1eb914aad43ac6fa0047e9916c19e83c8a77774213dd2b9"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/speed_analysis.py",
+      "sha256": "7538b1cbc8e39ee084f3b0a9f5d5b38ccb6716a8dafe8b172c72b54c9bad7f9f"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/speed_map.py",
+      "sha256": "544a1fe6a02331df057dc2bc85e1d76e95d13a1de6fffbc73929b8a2fef796d2"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/speed_plot.py",
+      "sha256": "293c045000ecbf669e5f5c95bede15ab681fda7ee2c4bb081e5a75494845d184"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/speed_test.py",
+      "sha256": "989e231402eca2957d72062cc95f75fdf7418773bdecb12bd12a7d7d1e230631"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/speed_test.yaml",
+      "sha256": "431900e7a7c9d1d35edb12d785ebde1c55b701805f53b6cafcf6ad730dd25b41"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/teleop_xbox.sh",
+      "sha256": "cfd5455797ba2fb5e5e4711b010bd9ea1fba6ac6c19e9023014d640d3392129f"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/xbox_teleop.py",
+      "sha256": "315788a1e3976f908f12890a2cf82c7352246f513b5a5d4867943d5e6dcde3d3"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/code/xbox_teleop.yaml",
+      "sha256": "fb3403aceb05183384bbd87b8563f9fe65216affd20ee8e9f4c4b05fcc3ff7ad"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/graphs/lidar_map.png",
+      "sha256": "21e45220a754a0080902a52412114fb428a1fb3b1492e318dc72a125ea56cf11"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/graphs/results.png",
+      "sha256": "bd47bafc8af6d2377527bce2ba5bb05ca6999bba70c3b5c9bef679be13adb191"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/graphs/speed_test.png",
+      "sha256": "aa52c94914e5f85725deafddba788be2bb675088d012c27c0c41f66a9626ed1b"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/logs/bag.log",
+      "sha256": "edb1b8c5b8b6f39187fac5cb5bc62e30d60a08b97a071343b10b3cf531a61d5d"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/logs/joy.log",
+      "sha256": "882e5e39b9282e61f0893224f7a8ff5105709c3ca09432d996e6cf64992b9d04"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/logs/relay.log",
+      "sha256": "1e106da94f24db1344c10d4ed4e208f55b8bdd4260ef31ff0c5dba0ed9ec07b9"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/logs/teleop.log",
+      "sha256": "cf842d9a881330747089ee94e0246ca5e44aff3640151b78a6b025ea03b33e78"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/ping.txt",
+      "sha256": "2b02e677de17f5631c37241d92b6f9190476d20394c28fc10aa2961c6fed212d"
+    },
+    {
+      "path": "jetauto_recordings/speed_test_20261108_0925/speed_test_log.txt",
+      "sha256": "cf93d239b0a5871bd4db4043602eb6dcd38023996ff790ac711392bb3736cef8"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "3e37585824c73e4b5893802402f6e6564237bb5896d1bb615591f9216fc5b346"
+    },
+    {
+      "path": "ros2_ws/docker/Dockerfile",
+      "sha256": "965d0fb74a1d33d3018fda40d1cbc7be456c4eefc8f76f5d861195ba98db99cd"
+    },
+    {
+      "path": "ros2_ws/src/coord_msgs/CMakeLists.txt",
+      "sha256": "597639325968ffdba1796acc2ad461d7e12a61e098e4bfcd3ca601f25dec12f6"
+    },
+    {
+      "path": "ros2_ws/src/coord_msgs/msg/AgentDiag.msg",
+      "sha256": "b0589fda9517fb7c860ec906ca2c979946442d32fbd94442a3357c5a4c27ebcd"
+    },
+    {
+      "path": "ros2_ws/src/coord_msgs/msg/CarState.msg",
+      "sha256": "1c0058569559785799af3d5a93f755dd464dd29afbe0ef0c2055d0a8d8c27bb1"
+    },
+    {
+      "path": "ros2_ws/src/coord_msgs/msg/DriveCmd.msg",
+      "sha256": "152b179a3a821d443fb14def5eb882883e44d37e48b1f845f167ab7be50ab28d"
+    },
+    {
+      "path": "ros2_ws/src/coord_msgs/msg/LockMsg.msg",
+      "sha256": "c8b3cfe34f235f915c7792a6cb997382e25a5f17d905e5d9ed91717fbaf8afae"
+    },
+    {
+      "path": "ros2_ws/src/coord_msgs/package.xml",
+      "sha256": "7daedc632ef9916e0b0945f6353a7070bbe958125a5753530abf3de45f4ffb76"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/coord_ros/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/coord_ros/agent_node.py",
+      "sha256": "6b9a71aa755ac9fc14ca622b8a490d12e157a7d8f15a1a4800453305cb150b3a"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/coord_ros/bridge.py",
+      "sha256": "98c1de939f3c2e8aef47efe13cacee337a0f9cf6e2f50a041224fec0513cdbd2"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/coord_ros/hw_adapter_node.py",
+      "sha256": "f0c01220f7359cd06f9da93d32bb1fa2d6b6a590f316ca7a8a94fada24e71afe"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/coord_ros/relay_node.py",
+      "sha256": "a15eb2a7a26480d2537cec67fc5bf18b4372664fba4a54c4019dc7a5f33bf58e"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/coord_ros/sim_env_node.py",
+      "sha256": "e81b2bd39e2301e3ae042874cc0e9c55d0622f7acf75d599ff15ab7f33f3535d"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/launch/hil.launch.py",
+      "sha256": "f11f9c8087a6cd32119c593a606429509d89d1f761b4e1550bce57b9009db561"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/launch/sim.launch.py",
+      "sha256": "063bda466b8c909f09ab2c1ec580f1504c8e44a598f546fcc2d1710fe38b9c7f"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/package.xml",
+      "sha256": "bbf44f9a7b3938d353ab748f8e0bae8f0a64a459fa692dca8b49f9a276e3c692"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/resource/coord_ros",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/setup.cfg",
+      "sha256": "52b074cc7deb39f18bd6bb845bb66c7be9119e6da0be3fbd1e5caad0fc13f98e"
+    },
+    {
+      "path": "ros2_ws/src/coord_ros/setup.py",
+      "sha256": "0fe901fb837759fc3577a753b477e1a204a1f6aad00526aede69eff2668f3d2c"
+    },
+    {
+      "path": "ros2_ws/tools/hw_probe.py",
+      "sha256": "ce57fcea5e304c9e62a2fe88cc736611881c3dd062bd31ad0012da9bd7d78289"
+    },
+    {
+      "path": "ros2_ws/tools/ros_test.sh",
+      "sha256": "96986bb6224dabbbbda5a95fac5ce536d77c56f900f677222bdafa238a456906"
+    },
+    {
+      "path": "tests/test_acceptance.py",
+      "sha256": "72f5271bc5f537bdc521c78b7681d4b1fe5ce03e3905527fa7c8cc01540bb31d"
+    },
+    {
+      "path": "tests/test_cbf_nominal.py",
+      "sha256": "04bdb0967740f37159214422896638c49ea14d21ee01fdda19a9c82eb3e97fbe"
+    },
+    {
+      "path": "tests/test_channel.py",
+      "sha256": "51fb568573725e82c66b85267797bd7d4876a0e0bbec035ccd83316a8a23cf8d"
+    },
+    {
+      "path": "tests/test_config.py",
+      "sha256": "65714ed0b5da55553b2b4057c7faf4df47d7e824beaeeaef905ddc9cd8723120"
+    },
+    {
+      "path": "tests/test_hwid.py",
+      "sha256": "1dd03b278130ad76b3aaefddc2e4d6db89fff6a8b8cd1a72320c7be4f4b6a8f3"
+    },
+    {
+      "path": "tests/test_lockcheck.py",
+      "sha256": "e4f8b2a38013487ec25679022b83e4ec7c933b3691e901d220526b608c9df08f"
+    },
+    {
+      "path": "tests/test_margin_peer_table.py",
+      "sha256": "2d603e79c6f2d9ccb8df586812032021cff8a9b1069fa2b0669ad684cc7b30c9"
+    },
+    {
+      "path": "tests/test_messages.py",
+      "sha256": "88a9b5a7b467739ccea2ded9da3f8e14505e85512afab9d7d690cdf3614ed2ae"
+    },
+    {
+      "path": "tests/test_metrics.py",
+      "sha256": "d7ab1a7ef9ca8395011b874a11ef6cfac952d029692915f5fe38facd56776860"
+    },
+    {
+      "path": "tests/test_protocol.py",
+      "sha256": "08c0a471c5f052651f6ada4b192c0fd51683084ed00e0cf516d41d3aabf901eb"
+    },
+    {
+      "path": "tests/test_protocol_property.py",
+      "sha256": "f5b529ceb67d00a145d825c6f5e370ff22c637003c6353d55a33af06b5f2ebc8"
+    },
+    {
+      "path": "tests/test_regions_ordering.py",
+      "sha256": "145c4dc84e48af7ca528b4867994ec88afc70f12cf5c7b8bd6e69f15cda5a530"
+    },
+    {
+      "path": "tests/test_ros_bridge.py",
+      "sha256": "f85494206e0b232598a0b60ef37b664c6689a0caabf2d370f51d534e793a9421"
+    },
+    {
+      "path": "tests/test_sweep.py",
+      "sha256": "82cc43e8ed91691b5515058fab69f37f976546fd86cbbf51e76a348c438e3a0e"
+    },
+    {
+      "path": "tests/test_world.py",
+      "sha256": "7f287c59f663ef7072eac0fcdcc3fac6b81a773f88739dcacf54db592a3e862a"
+    },
+    {
+      "path": "tools/build_urdf.sh",
+      "sha256": "f37fe419656914fdcf93a6903a2fd0466d6bd32fff20b0c9d3b796b1ac94b6ce"
+    },
+    {
+      "path": "tools/viewer.html",
+      "sha256": "af8ba8c729183a6e0e356398e96edfcf51db6bf2a5b6679adb29be78f79d400f"
+    },
+    {
+      "path": "verification/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/lockcheck.py",
+      "sha256": "484db10dbfaa2ee155851832f77d46dd78620a08fc98d5c9f3830563ea2736d2"
+    }
+  ]
+}

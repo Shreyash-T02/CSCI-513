@@ -1,0 +1,327 @@
+diff --git a/README.md b/README.md
+index 389d788..094b0d6 100644
+--- a/README.md
++++ b/README.md
+@@ -58,8 +58,28 @@ What the M2 evidence shows (`tests/test_acceptance.py`, 20 seeds per case):
+   On intersection_4 the lock admits one car at a time, so this shows up only where
+   cars follow each other (intersection_N).
+ 
+-The stub CBF is a placeholder for the CBF teammate's filter; swapping it in means
+-replacing the body of `coord_core/cbf_api.py:cbf_filter`.
++The controls handoff is now available as the experimental `lane_qp` CBF backend.
++The existing `legacy` backend stays the default because the candidate still fails
++delayed-message completion checks; the original exclusion regression remains open. See
++[CBF integration](docs/CBF_INTEGRATION.md) for structure, reproducible comparisons,
++and the remaining work before ROS/hardware promotion.
++
++## GTSAM experiments
++
++[`gtsam_experiments/`](gtsam_experiments/README.md) is an isolated localization
++experiment with its own Python environment: a planar pose-graph demo, offline
++robot-bag tools, and a live JetAuto lidar/gyro odometry test using GTSAM iSAM2.
++Start with the [hardware guide](gtsam_experiments/HARDWARE.md) to run on ROS 2
++Humble. Generated outputs, local builds, and new recordings are gitignored.
++
++## MuJoCo environment experiments
++
++[`mujoco_experiments/`](mujoco_experiments/THREE_CAR.md) runs three simulated cars
++through corridor, intersection, sudden-braking and delayed-request scenes using
++our CBF, scheduler and message channel. The cars use Shaili's local URDF meshes
++as visuals over the planar test dynamics. It includes headless previews and a campus
++geometry importer. The real USC map and live Car 0 connection remain future work;
++the current layouts are synthetic and controller failures are recorded explicitly.
+ 
+ ## Robot descriptions
+ 
+diff --git a/config/params.yaml b/config/params.yaml
+index 7bf1372..6270ce5 100644
+--- a/config/params.yaml
++++ b/config/params.yaml
+@@ -3,6 +3,7 @@
+ rates:
+   control_rate_hz: 20
+   state_rate_hz: 20
++  odom_timeout_s: 0.3 # reject stale/future-dated own-state input at the ROS control boundary
+ vehicle:              # HIL robot: Nirmal's mecanum JetAuto. Measured values cite docs/HW_MEASUREMENTS.md
+   drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see INTERFACES.md §5
+   wheelbase: 0.195    # MEASURED: robot static TF, wheel axles 0.195 m apart (track 0.172 m)
+@@ -15,6 +16,8 @@ vehicle:              # HIL robot: Nirmal's mecanum JetAuto. Measured values cit
+ cbf:
+   d_min: 0.30
+   alpha: 1.0
++  backend: legacy    # lane_qp enables the controls-handoff integration; see docs/CBF_INTEGRATION.md
++  transfer_eps: 0.02 # provisional per-car model/pose error allowance, lane_qp only
+ network:
+   tau_max: 0.50       # peer UNKNOWN beyond this age
+   clock_eps: 0.005    # ε, measured on HIL
+diff --git a/coord_core/agent.py b/coord_core/agent.py
+index 20f4703..140fb35 100644
+--- a/coord_core/agent.py
++++ b/coord_core/agent.py
+@@ -53,6 +53,7 @@ class OwnState:
+     y: float
+     yaw: float
+     finished: bool = False
++    stamp: float | None = None
+ 
+ 
+ class Agent:
+@@ -110,7 +111,7 @@ class Agent:
+             self.last_state_t = t
+             gone = own.finished
+             outbox.append((CarState(
+-                car_id=self.car_id, seq=self.seq, stamp=t,
++                car_id=self.car_id, seq=self.seq, stamp=t if own.stamp is None else own.stamp,
+                 p=GONE if gone else (own.x, own.y),
+                 v=(0.0, 0.0) if gone else (own.v * math.cos(own.yaw), own.v * math.sin(own.yaw)),
+                 # Receivers use this in r(τ) as an acceleration-*magnitude* bound, so it
+@@ -139,4 +140,5 @@ class Agent:
+         if self.delay_steps:
+             self.in_flight.popleft()
+             self.in_flight.append(u[0])
+-        return u, outbox, {"lock": lock_status, "cbf": status.name, "min_h": diag["min_h"]}
++        return u, outbox, {"lock": lock_status, "cbf": status.name, "min_h": diag["min_h"],
++                           "cbf_details": diag}
+diff --git a/coord_core/cbf_api.py b/coord_core/cbf_api.py
+index 819eb25..299b29d 100644
+--- a/coord_core/cbf_api.py
++++ b/coord_core/cbf_api.py
+@@ -1,4 +1,4 @@
+-"""The cbf_filter contract (INTERFACES.md §3) and a stub implementation.
++"""The cbf_filter contract (INTERFACES.md §3) and selectable lane filters.
+ 
+ This is the only point where the concurrency layer and the CBF teammate's code meet.
+ The stub is a closed-form CBF on a double integrator along the path: one constraint per
+@@ -50,6 +50,7 @@ class PeerView:
+     path_id: int = -1
+     s: float = 0.0               # dead-reckoned arc length along path_id
+     s_meas: float = math.nan     # arc length the peer itself last measured and reported
++    accel_bound: float = 0.0     # peer acceleration-magnitude bound; not its braking guarantee
+ 
+     @property
+     def s_reported(self) -> float:
+@@ -147,7 +148,7 @@ def _stop_bound(ego: EgoState, stop_line: StopLine, params: Params) -> tuple[flo
+     return _brake_to_line(ego.v, room, a_brake, params.dt, slack=SAMPLING_BUFFER), h
+ 
+ 
+-def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
++def _legacy_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
+                stop_line: StopLine | None,
+                params: Params) -> tuple[tuple[float, float], CbfStatus, dict]:
+     """Minimally modify u_nom = (accel, steer) so every barrier stays non-negative.
+@@ -183,3 +184,15 @@ def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
+         u, status = u_nom, CbfStatus.OK
+     diag = {"min_h": min_h, "active": active, "solve_time_s": time.perf_counter() - t0}
+     return u, status, diag
++
++
++def cbf_filter(ego: EgoState, peers: list[PeerView], u_nom: tuple[float, float],
++               stop_line: StopLine | None,
++               params: Params) -> tuple[tuple[float, float], CbfStatus, dict]:
++    """Run the selected backend through the existing scheduler/control contract."""
++    if params.cbf.backend == "lane_qp":
++        from coord_core.cbf.lane import lane_filter
++        return lane_filter(ego, peers, u_nom, stop_line, params)
++    u, status, diag = _legacy_filter(ego, peers, u_nom, stop_line, params)
++    diag["backend"] = "legacy"
++    return u, status, diag
+diff --git a/coord_core/config.py b/coord_core/config.py
+index efcbdb9..0fe0742 100644
+--- a/coord_core/config.py
++++ b/coord_core/config.py
+@@ -8,6 +8,7 @@ Unknown keys raise `KeyError`, so a typo in a sweep grid cannot silently do noth
+ from __future__ import annotations
+ 
+ import dataclasses
++import math
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any, Mapping
+@@ -21,6 +22,7 @@ DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "params.yaml"
+ class Rates:
+     control_rate_hz: float
+     state_rate_hz: float
++    odom_timeout_s: float = 0.3
+ 
+ 
+ DRIVES = ("mecanum", "ackermann")
+@@ -43,6 +45,8 @@ class Vehicle:
+ class Cbf:
+     d_min: float
+     alpha: float
++    backend: str = "legacy"
++    transfer_eps: float = 0.02
+ 
+ 
+ @dataclass(frozen=True)
+@@ -117,4 +121,11 @@ def load_params(path: str | Path | None = None,
+     if sections["vehicle"].drive not in DRIVES:
+         raise ValueError(f"vehicle.drive must be one of {DRIVES}, "
+                          f"got {sections['vehicle'].drive!r}")
++    if sections["cbf"].backend not in ("legacy", "lane_qp"):
++        raise ValueError("cbf.backend must be 'legacy' or 'lane_qp'")
++    if not 0 <= sections["cbf"].transfer_eps < float("inf"):
++        raise ValueError("cbf.transfer_eps must be finite and nonnegative")
++    timeout = sections["rates"].odom_timeout_s
++    if not math.isfinite(timeout) or timeout <= 0:
++        raise ValueError("rates.odom_timeout_s must be finite and positive")
+     return Params(**sections)
+diff --git a/coord_core/peer_table.py b/coord_core/peer_table.py
+index 6d34df2..23ad6bb 100644
+--- a/coord_core/peer_table.py
++++ b/coord_core/peer_table.py
+@@ -56,9 +56,11 @@ class PeerTable:
+                 p, s = st.p, st.s
+             margin = r_tau(tau, st.a_max, math.hypot(*st.v), dead_reckon) if use_margin else 0.0
+             known = tau <= params.network.tau_max or not use_margin
++            if params.cbf.backend == "lane_qp" and st.stamp > t_now + params.network.clock_eps:
++                known = False
+             out.append(PeerView(car_id=cid, p=p, v=st.v, radius=st.radius, tau=tau,
+                                 margin=margin, known=known, path_id=st.path_id, s=s,
+-                                s_meas=st.s))
++                                s_meas=st.s, accel_bound=st.a_max))
+         return out
+ 
+     def contenders(self, region: Region, t_now: float, params: Params) -> list[PeerView]:
+diff --git a/docs/INTERFACES.md b/docs/INTERFACES.md
+index 969a9f7..a449dc0 100644
+--- a/docs/INTERFACES.md
++++ b/docs/INTERFACES.md
+@@ -67,6 +67,13 @@ A car only publishes to its outbox and only subscribes to its inbox. The network
+ 
+ ## 3. CBF contract (`coord_core/cbf_api.py`)
+ 
++Integration update (November 14): `cbf.backend` selects `legacy` (default) or the
++experimental `lane_qp` controls-handoff adapter. The signature below is preserved.
++`PeerView` additionally carries `accel_bound` from the state message, separately
++from assumed guaranteed braking. See [CBF_INTEGRATION.md](CBF_INTEGRATION.md)
++for current readiness failures and the lane/uncertainty contract. The stub
++description below refers to the retained legacy baseline.
++
+ ```python
+ @dataclass(frozen=True)
+ class EgoState:          # Σ2 state of this car, already predicted forward by t_act
+diff --git a/ros2_ws/src/coord_ros/coord_ros/agent_node.py b/ros2_ws/src/coord_ros/coord_ros/agent_node.py
+index c6ab559..a02648a 100644
+--- a/ros2_ws/src/coord_ros/coord_ros/agent_node.py
++++ b/ros2_ws/src/coord_ros/coord_ros/agent_node.py
+@@ -45,10 +45,12 @@ class CoordAgent(Node):
+         scenario = self.declare_parameter("scenario", "intersection_4").value
+         variant = self.declare_parameter("variant", "full").value
+         params_file = self.declare_parameter("params_file", "").value
++        cbf_backend = self.declare_parameter("cbf_backend", "").value
+         k_lat = self.declare_parameter("k_lat", 1.5).value
+         k_head = self.declare_parameter("k_head", 2.0).value
+ 
+-        self.p = load_params(params_file or None)
++        overrides = {"cbf.backend": cbf_backend} if cbf_backend else None
++        self.p = load_params(params_file or None, overrides=overrides)
+         sc = load_scenario(scenario)
+         spec = next(c for c in sc.cars if c.id == self.car_id)
+         agent = Agent(self.car_id, spec.path, sc.regions, self.p, variant, spec.v_des)
+@@ -71,7 +73,8 @@ class CoordAgent(Node):
+         self.pub_diag = self.create_publisher(AgentDiag, f"{ns}/diag", 10)
+         self.create_timer(self.p.dt, self.on_control, callback_group=control)
+         self.get_logger().info(f"car {self.car_id} on path {spec.path}, variant {variant}, "
+-                               f"t_act={self.p.vehicle.t_act}s, drive={self.p.vehicle.drive}")
++                               f"t_act={self.p.vehicle.t_act}s, drive={self.p.vehicle.drive}, "
++                               f"cbf={self.p.cbf.backend}")
+ 
+     def now(self) -> float:
+         return self.get_clock().now().nanoseconds * 1e-9
+@@ -79,7 +82,8 @@ class CoordAgent(Node):
+     def on_odom(self, m: Odometry) -> None:
+         q = m.pose.pose.orientation
+         self.runner.set_pose(m.pose.pose.position.x, m.pose.pose.position.y,
+-                             yaw_of_quat(q.x, q.y, q.z, q.w), m.twist.twist.linear.x)
++                             yaw_of_quat(q.x, q.y, q.z, q.w), m.twist.twist.linear.x,
++                             stamp=m.header.stamp.sec + m.header.stamp.nanosec * 1e-9)
+ 
+     def on_control(self) -> None:
+         t = self.now()
+diff --git a/ros2_ws/src/coord_ros/coord_ros/bridge.py b/ros2_ws/src/coord_ros/coord_ros/bridge.py
+index 1aee345..bcc8a8a 100644
+--- a/ros2_ws/src/coord_ros/coord_ros/bridge.py
++++ b/ros2_ws/src/coord_ros/coord_ros/bridge.py
+@@ -193,10 +193,11 @@ class AgentRunner:
+         with self._lock:
+             self._inbox.append(msg)
+ 
+-    def set_pose(self, x: float, y: float, yaw: float, v: float) -> OwnState:
++    def set_pose(self, x: float, y: float, yaw: float, v: float,
++                 stamp: float | None = None) -> OwnState:
+         s, e_lat, e_head = self.tracker.locate(x, y, yaw)
+         own = OwnState(self.agent.path_id, s, max(v, 0.0), x, y, yaw,
+-                       finished=s >= self.tracker.path.length)
++                       finished=s >= self.tracker.path.length, stamp=stamp)
+         with self._lock:
+             self._own = (own, e_lat, e_head)
+         return own
+@@ -212,6 +213,13 @@ class AgentRunner:
+             return None
+         own, e_lat, e_head = snap
+         self.last_own = own
++        if own.stamp is not None and (not math.isfinite(own.stamp)
++                or t - own.stamp > self.params.rates.odom_timeout_s
++                or own.stamp - t > self.params.network.clock_eps):
++            self.agent.in_flight = deque([0.0] * self.agent.delay_steps)
++            return DriveCommand(t, -self.params.vehicle.a_brake, 0.0, 0.0, 0.0, 0.0), [], {
++                "lock": {"fail_safe": True, "regions": {}},
++                "cbf": "STALE_ODOMETRY", "min_h": math.nan}
+         (a, _), outbox, diag = self.agent.step(t, own, inbox)
+         p = self.params
+         dt = p.dt
+diff --git a/ros2_ws/src/coord_ros/launch/sim.launch.py b/ros2_ws/src/coord_ros/launch/sim.launch.py
+index 0d14f02..7c2aae5 100644
+--- a/ros2_ws/src/coord_ros/launch/sim.launch.py
++++ b/ros2_ws/src/coord_ros/launch/sim.launch.py
+@@ -17,7 +17,7 @@ from launch_ros.actions import Node
+ from fastsim.scenarios import load_scenario
+ 
+ ARGS = {"scenario": "intersection_4", "variant": "full", "delay": "const:0", "loss": "none",
+-        "seed": "0", "params_file": "", "timeout_s": "90.0"}
++        "seed": "0", "params_file": "", "timeout_s": "90.0", "cbf_backend": ""}
+ 
+ 
+ def nodes(context):
+@@ -36,7 +36,8 @@ def nodes(context):
+     out += [Node(package="coord_ros", executable="coord_agent", name=f"coord_agent_{k}",
+                  output="screen",
+                  parameters=[{"car_id": k, "scenario": a["scenario"], "variant": a["variant"],
+-                              "params_file": a["params_file"], "use_sim_time": True}])
++                              "params_file": a["params_file"], "cbf_backend": a["cbf_backend"],
++                              "use_sim_time": True}])
+             for k in ids]
+     return out
+ 
+diff --git a/tests/test_ros_bridge.py b/tests/test_ros_bridge.py
+index 50490d8..6e8cd3d 100644
+--- a/tests/test_ros_bridge.py
++++ b/tests/test_ros_bridge.py
+@@ -128,6 +128,26 @@ def test_tick_before_odom_keeps_inbox():
+     assert any(isinstance(m, CarState) for m, _ in outbox)
+ 
+ 
++@pytest.mark.parametrize("stamp", [0., 2., float("nan")])
++def test_stale_or_future_odom_stops_without_rebroadcasting(stamp):
++    r, _ = _runner()
++    r.set_pose(-6., -.4, .1, .3, stamp=stamp)
++    cmd, outbox, diag = r.tick(1.)
++    assert (cmd.speed, cmd.lateral_speed, cmd.yaw_rate) == (0., 0., 0.)
++    assert not outbox and diag["cbf"] == "STALE_ODOMETRY"
++    assert all(a == 0 for a in r.agent.in_flight)
++    r.set_pose(-6., -.4, 0., 0., stamp=1.05)
++    assert r.tick(1.05)[2]["cbf"] != "STALE_ODOMETRY"
++
++
++def test_broadcast_preserves_measurement_timestamp():
++    r, _ = _runner()
++    r.set_pose(-6., -.4, 0., .3, stamp=1.)
++    _, outbox, _ = r.tick(1.1)
++    states = [m for m, _ in outbox if isinstance(m, CarState)]
++    assert states and states[0].stamp == 1.
++
++
+ def test_concurrent_pushes_are_all_consumed():
+     r, _ = _runner()
+     r.set_pose(-6.0, -0.4, 0.0, 0.5)

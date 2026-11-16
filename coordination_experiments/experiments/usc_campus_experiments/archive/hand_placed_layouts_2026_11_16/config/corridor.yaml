@@ -1,0 +1,121 @@
+name: corridor
+duration: 180.0
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  junction_center:
+  - -206.75
+  - -133.45
+  route_yaw_deg: -28
+  route_status: hand-placed experimental routes on mapped Downey Way; not surveyed
+    traffic lanes
+paths:
+- id: 0
+  points:
+  - - -215.001685
+    - -129.798672
+  - - -210.145473
+    - -132.380765
+  - - -209.222253
+    - -132.13548
+  - - -204.277747
+    - -134.76452
+  - - -203.96484
+    - -135.667066
+  - - -199.108628
+    - -138.24916
+- id: 1
+  points:
+  - - -198.498315
+    - -137.101328
+  - - -203.354527
+    - -134.519235
+  - - -204.277747
+    - -134.76452
+  - - -209.222253
+    - -132.13548
+  - - -209.53516
+    - -131.232934
+  - - -214.391372
+    - -128.65084
+- id: 2
+  points:
+  - - -215.001685
+    - -129.798672
+  - - -210.145473
+    - -132.380765
+  - - -209.222253
+    - -132.13548
+  - - -204.277747
+    - -134.76452
+  - - -203.96484
+    - -135.667066
+  - - -202.198945
+    - -136.60601
+regions:
+- id: 0
+  box:
+  - -209.828042
+  - -135.308288
+  - -203.671958
+  - -131.591712
+  stop_offset: 0.5
+cars:
+- id: 0
+  path: 0
+  s0: 2.0
+  v_des: 0.35
+- id: 1
+  path: 1
+  s0: 2.0
+  v_des: 0.35
+- id: 2
+  path: 2
+  s0: 0.5
+  v_des: 0.35
+network:
+  delay: const:0
+  loss: none
+view:
+  extent: 14
+  centre:
+  - -206.75
+  - -133.45
+  - 0
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+scenario_description: Controlled bottleneck on the campus road using artificial collidable
+  walls; not a claim that this narrow corridor exists on campus.
+fixtures:
+- name: fixture_north_wall
+  position:
+  - -206.186634
+  - -132.390463
+  - 0.35
+  half_size:
+  - 2.5
+  - 0.6
+  - 0.35
+  yaw_deg: -28.0
+  provenance: artificial experiment fixture, not surveyed campus geometry
+- name: fixture_south_wall
+  position:
+  - -207.313366
+  - -134.509537
+  - 0.35
+  half_size:
+  - 2.5
+  - 0.6
+  - 0.35
+  yaw_deg: -28.0
+  provenance: artificial experiment fixture, not surveyed campus geometry

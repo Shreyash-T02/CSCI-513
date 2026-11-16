@@ -1,0 +1,126 @@
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+network:
+  delay: const:0
+  loss: none
+name: merge
+duration: 180.0
+map_site:
+  label: Footpath junction near Bing Theatre and Annenberg
+  center: &id001
+  - -28.8
+  - 61.1
+  - 0
+  extent: 32
+  road_indices:
+  - 187
+  - 192
+  status: mapped acute-angle pedestrian-path junction suitable for robot merging
+  evidence: Shared source vertex at [-28.8, 61.1], joining source lines 449 and 454;
+    not an automobile on-ramp.
+  source_roads:
+  - index: 187
+    source_line: 449
+    kind: footway
+    model_width_m: 2.5
+    points:
+    - - 42.5
+      - -39.1
+    - - 42.6
+      - -33.4
+    - - 34.1
+      - -25.4
+    - - 25.0
+      - -12.3
+    - - 22.1
+      - 6.6
+    - - 15.7
+      - 24.1
+    - - 5.3
+      - 38.2
+    - - -8.8
+      - 50.3
+    - - -28.8
+      - 61.1
+    - - -73.4
+      - 78.0
+    - - -96.1
+      - 89.5
+  - index: 192
+    source_line: 454
+    kind: footway
+    model_width_m: 2.5
+    points:
+    - - -18.5
+      - 67.6
+    - - -28.8
+      - 61.1
+  source_sha256: eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b
+  source_file: assets/map/source/usc_osm.txt
+  map_units: metres; no campus or robot rescaling applied
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  route_status: clipped source centerlines / within-road lane offsets; no new road
+    geometry
+paths:
+- id: 0
+  points:
+  - - -20.00094602
+    - 56.34851085
+  - - -28.8
+    - 61.1
+  - - -34.41070407
+    - 63.22602912
+- id: 1
+  points:
+  - - -18.5
+    - 67.6
+  - - -28.8
+    - 61.1
+  - - -31.60535204
+    - 62.16301456
+- id: 2
+  points:
+  - - -20.00094602
+    - 56.34851085
+  - - -28.8
+    - 61.1
+  - - -33.00802805
+    - 62.69452184
+cars:
+- id: 0
+  path: 0
+  s0: 3.0
+  v_des: 0.35
+- id: 1
+  path: 1
+  s0: 0.5
+  v_des: 0.35
+- id: 2
+  path: 2
+  s0: 1.5
+  v_des: 0.35
+regions:
+- id: 0
+  box:
+  - -30.8
+  - 59.1
+  - -26.8
+  - 63.1
+  stop_offset: 0.5
+view:
+  centre: *id001
+  extent: 14
+arrival_design: Staggered requests; expected grant order 0, 2, 1. Shared outgoing
+  path, no invented parking branches.

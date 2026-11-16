@@ -1,0 +1,130 @@
+<!--
+  Hiwonder JetAuto (non-Pro) MJCF, converted from Hiwonder's official jetauto_description URDF
+  (github.com/Hiwonder/JetAuto, src/jetauto_simulations/jetauto_description; MACHINE_TYPE=JetAuto,
+  LIDAR_TYPE=A1, depth camera on).
+  Drive: planar joints base_x/base_y/base_yaw (world frame) with velocity actuators, same idea as the
+  Gazebo planar_move plugin Hiwonder uses. Wheels are visual-only hinges spun via mecanum IK.
+  Lidar: site 'lidar_sim_frame' is the scan origin. MuJoCo rangefinders can't skip the robot's own
+  chassis mesh (it wraps the lidar), so the 2D scan is ray-cast in jetauto_sim.py (collision geoms
+  only, own robot ignored, 360 beams, 0.15-12 m, same as Hiwonder's Gazebo config).
+  Frames from the URDF (imu, lidar_frame, depth_cam_frame, base_footprint) are kept as sites.
+-->
+<mujoco model="jetauto">
+  <compiler angle="radian" meshdir="assets" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" />
+  <default>
+    <default class="jetauto">
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" density="0" />
+      </default>
+      <default class="collision">
+        <geom group="3" rgba="0.5 0.5 0.5 0.3" density="0" />
+      </default>
+      <default class="wheel">
+        <joint type="hinge" damping="0.001" armature="0.0001" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <mesh name="back_shell_link" file="back_shell_link.stl" />
+    <mesh name="base_link" file="base_link.stl" />
+    <mesh name="depth_camera_link" file="depth_camera_link.stl" />
+    <mesh name="depth_camera_link_collision" file="depth_camera_link_collision.stl" />
+    <mesh name="lidar_link" file="lidar_link.stl" />
+    <mesh name="mic_link" file="mic_link.stl" />
+    <mesh name="screen_link" file="screen_link.stl" />
+    <mesh name="screen_link_collision" file="screen_link_collision.stl" />
+    <mesh name="speaker_link" file="speaker_link.stl" />
+    <mesh name="wheel_left_back_link" file="wheel_left_back_link.stl" />
+    <mesh name="wheel_left_front_link" file="wheel_left_front_link.stl" />
+    <mesh name="wheel_right_back_link" file="wheel_right_back_link.stl" />
+    <mesh name="wheel_right_front_link" file="wheel_right_front_link.stl" />
+  </asset>
+  <worldbody>
+    <body name="jetauto" childclass="jetauto">
+      <joint name="base_x" type="slide" axis="1 0 0" damping="0" />
+      <joint name="base_y" type="slide" axis="0 1 0" damping="0" />
+      <joint name="base_yaw" type="hinge" axis="0 0 1" damping="0" />
+      <site name="base_footprint" size="0.005" group="4" />
+      <body name="base_link" pos="0 0 0.005">
+        <inertial pos="0 0 0" mass="1.6" fullinertia="0.00449233 0.0134502 0.0145645 0 0 0" />
+        <geom class="visual" mesh="base_link" rgba="0.4 0.9 0.4 1" />
+        <geom class="collision" name="base_collision" pos="0.0004 0 0.0868421" type="box" size="0.1485 0.0725 0.056275" />
+        <site name="imu" size="0.005" group="4" pos="0 0 0.111591" quat="0.707107 0 0 -0.707107" />
+        <body name="lidar_link" pos="0.0959394 -1.03974e-05 0.128396">
+          <inertial pos="-0.0157049 0.000340793 -0.0214732" mass="0.0522536" fullinertia="1.45429e-05 1.85619e-05 3.10574e-05 4.81937e-08 2.30575e-07 -1.2975e-08" />
+          <geom class="visual" mesh="lidar_link" rgba="0.1 0.1 0.1 1" />
+          <site name="lidar_sim_frame" size="0.005" group="4" />
+          <site name="lidar_frame" size="0.005" group="4" quat="0 0 0 1" />
+        </body>
+        <body name="screen_link" pos="-0.13449 0 0.082796" quat="0.707105 0 0 0.707108">
+          <inertial pos="0.000376224 -0.0104133 0.104077" mass="0.247926" fullinertia="0.000179152 0.000605839 0.000485524 -8.35582e-08 1.81545e-07 6.31092e-05" />
+          <geom class="visual" mesh="screen_link" rgba="0.1 0.1 0.1 1" />
+          <geom class="collision" name="screen_collision" type="mesh" mesh="screen_link_collision" />
+        </body>
+        <body name="depth_cam_link" pos="0.0288581 0 0.202093" quat="1 -6.57555e-05 0 0">
+          <joint name="joint1" type="hinge" axis="0 0 1" damping="0.05" armature="0.001" range="-2.09 2.09" />
+          <inertial pos="0.000254341 0.00268032 -0.00569075" mass="0.22798" fullinertia="4.84732e-05 0.00040882 0.000429553 8.29315e-09 -5.09526e-09 -1.3658e-07" />
+          <geom class="visual" mesh="depth_camera_link" rgba="0.1 0.1 0.1 1" quat="0.707388 0 0 0.706825" />
+          <geom class="collision" name="depth_cam_collision" quat="0.707388 0 0 0.706825" type="mesh" mesh="depth_camera_link_collision" />
+          <camera name="depth_camera" pos="0.025 0 0" xyaxes="0 -1 0 0 0 1" fovy="56.73" resolution="640 480" />
+          <site name="depth_cam_frame" size="0.005" group="4" quat="0.5 -0.5 0.5 -0.5" />
+        </body>
+        <body name="back_shell_link" pos="-0.076481 0 0.082796" quat="2.59734e-06 0.707105 0.707108 2.59736e-06">
+          <inertial pos="-1.22839e-05 0.00218575 -0.0500523" mass="0.0663479" fullinertia="5.65278e-05 4.33741e-05 6.86643e-05 -5.13394e-11 -4.07561e-11 -5.43059e-06" />
+          <geom class="visual" mesh="back_shell_link" rgba="0.1 0.1 0.1 1" />
+        </body>
+        <body name="wheel_right_front_link" pos="0.097397 -0.086125 0.04508" quat="0.499998 0.5 0.5 -0.500002">
+          <joint class="wheel" name="wheel_fr_joint" axis="0 0 -1" />
+          <inertial pos="0 0 0" mass="0.1" fullinertia="7.44949e-05 7.44949e-05 0.00012005 0 0 0" />
+          <geom class="visual" mesh="wheel_right_front_link" rgba="0.1 0.1 0.1 1" />
+          <geom class="collision" name="wheel_right_front_collision" pos="0 0 0.020835" type="cylinder" size="0.049 0.020835" contype="0" conaffinity="0" />
+        </body>
+        <body name="wheel_left_front_link" pos="0.097397 0.086125 0.04508" quat="0.499998 0.5 0.5 -0.500002">
+          <joint class="wheel" name="wheel_fl_joint" axis="0 0 -1" />
+          <inertial pos="0 0 0" mass="0.1" fullinertia="7.44949e-05 7.44949e-05 0.00012005 0 0 0" />
+          <geom class="visual" mesh="wheel_left_front_link" rgba="0.1 0.1 0.1 1" />
+          <geom class="collision" name="wheel_left_front_collision" pos="0 0 -0.020835" type="cylinder" size="0.049 0.020835" contype="0" conaffinity="0" />
+        </body>
+        <body name="wheel_right_back_link" pos="-0.097397 -0.086125 0.04508" quat="0.499998 0.5 0.5 -0.500002">
+          <joint class="wheel" name="wheel_rr_joint" axis="0 0 -1" />
+          <inertial pos="0 0 0" mass="0.1" fullinertia="7.44949e-05 7.44949e-05 0.00012005 0 0 0" />
+          <geom class="visual" mesh="wheel_right_back_link" rgba="0.1 0.1 0.1 1" />
+          <geom class="collision" name="wheel_right_back_collision" pos="0 0 0.020835" type="cylinder" size="0.049 0.020835" contype="0" conaffinity="0" />
+        </body>
+        <body name="wheel_left_back_link" pos="-0.097397 0.086125 0.04508" quat="0.499998 0.5 0.5 -0.500002">
+          <joint class="wheel" name="wheel_rl_joint" axis="0 0 -1" />
+          <inertial pos="0 0 0" mass="0.1" fullinertia="7.44949e-05 7.44949e-05 0.00012005 0 0 0" />
+          <geom class="visual" mesh="wheel_left_back_link" rgba="0.1 0.1 0.1 1" />
+          <geom class="collision" name="wheel_left_back_collision" pos="0 0 -0.020835" type="cylinder" size="0.049 0.020835" contype="0" conaffinity="0" />
+        </body>
+        <body name="mic_link" pos="-0.079228 -1.5532e-05 0.15861" quat="0.707105 0 0 0.707108">
+          <inertial pos="7.37973e-07 0.000380767 -0.00107436" mass="0.0234233" fullinertia="1.59706e-05 2.23653e-05 3.74624e-05 -5.64325e-11 8.96027e-11 6.01205e-08" />
+          <geom class="visual" mesh="mic_link" rgba="0.1 0.1 0.1 1" />
+        </body>
+        <body name="speaker_link" pos="-0.130293 0 0.0549589">
+          <geom class="visual" mesh="speaker_link" rgba="0.1 0.1 0.1 1" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="vx" joint="base_x" kv="200" ctrlrange="-1 1" forcerange="-100 100" />
+    <velocity name="vy" joint="base_y" kv="200" ctrlrange="-1 1" forcerange="-100 100" />
+    <velocity name="wz" joint="base_yaw" kv="20" ctrlrange="-3 3" forcerange="-20 20" />
+    <velocity name="wheel_fl" joint="wheel_fl_joint" kv="0.05" ctrlrange="-40 40" />
+    <velocity name="wheel_fr" joint="wheel_fr_joint" kv="0.05" ctrlrange="-40 40" />
+    <velocity name="wheel_rl" joint="wheel_rl_joint" kv="0.05" ctrlrange="-40 40" />
+    <velocity name="wheel_rr" joint="wheel_rr_joint" kv="0.05" ctrlrange="-40 40" />
+    <position name="camera_pan" joint="joint1" kp="5" kv="0.2" ctrlrange="-2.09 2.09" />
+  </actuator>
+  <contact>
+    <exclude body1="screen_link" body2="depth_cam_link" />
+  </contact>
+  <sensor>
+    <gyro name="imu_gyro" site="imu" />
+    <accelerometer name="imu_accel" site="imu" />
+    <framequat name="imu_quat" objtype="site" objname="imu" />
+    <framepos name="base_pos" objtype="site" objname="base_footprint" />
+  </sensor>
+</mujoco>

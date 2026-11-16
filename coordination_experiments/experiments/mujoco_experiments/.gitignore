@@ -1,0 +1,5 @@
+.venv/
+data/
+results/
+scenes/generated/
+__pycache__/

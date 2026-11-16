@@ -1,0 +1,71 @@
+name: delay_window
+duration: 180.0
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  junction_center:
+  - -206.75
+  - -133.45
+  route_yaw_deg: -28
+  route_status: hand-placed experimental lanes; not surveyed
+paths:
+- id: 0
+  points:
+  - - -215.837685
+    - -129.240906
+  - - -198.178733
+    - -138.630337
+- id: 1
+  points:
+  - - -210.959094
+    - -142.537685
+  - - -201.569663
+    - -124.878733
+- id: 2
+  points:
+  - - -197.662315
+    - -137.659094
+  - - -215.321267
+    - -128.269663
+regions:
+- id: 0
+  box:
+  - -208.75
+  - -135.45
+  - -204.75
+  - -131.45
+  stop_offset: 0.5
+cars:
+- id: 0
+  path: 0
+  s0: 4.5
+  v_des: 0.35
+- id: 1
+  path: 1
+  s0: 4.49
+  v_des: 0.35
+- id: 2
+  path: 2
+  s0: 4.48
+  v_des: 0.35
+network:
+  delay: const:0.15
+  loss: none
+view:
+  extent: 14
+  centre:
+  - -206.75
+  - -133.45
+  - 0
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0

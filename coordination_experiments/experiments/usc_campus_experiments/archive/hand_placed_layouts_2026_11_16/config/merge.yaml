@@ -1,0 +1,86 @@
+name: merge
+duration: 180.0
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  junction_center:
+  - -206.75
+  - -133.45
+  route_yaw_deg: -28
+  route_status: hand-placed experimental routes on mapped Downey Way; not surveyed
+    traffic lanes
+paths:
+- id: 0
+  points:
+  - - -215.579476
+    - -128.755284
+  - - -197.920524
+    - -138.144716
+- id: 1
+  points:
+  - - -216.33063
+    - -130.168001
+  - - -211.032945
+    - -132.98483
+  - - -207.632948
+    - -132.980528
+  - - -203.21821
+    - -135.327886
+  - - -201.132733
+    - -137.795838
+  - - -200.249785
+    - -138.26531
+- id: 2
+  points:
+  - - -215.579476
+    - -128.755284
+  - - -202.511852
+    - -135.703464
+  - - -199.299643
+    - -136.052341
+  - - -198.416695
+    - -136.521813
+regions:
+- id: 0
+  box:
+  - -210.45063
+  - -135.302039
+  - -205.190843
+  - -131.365376
+  stop_offset: 0.5
+cars:
+- id: 0
+  path: 0
+  s0: 2.0
+  v_des: 0.35
+- id: 1
+  path: 1
+  s0: 1.0
+  v_des: 0.35
+- id: 2
+  path: 2
+  s0: 0.5
+  v_des: 0.35
+network:
+  delay: const:0
+  loss: none
+view:
+  extent: 14
+  centre:
+  - -206.75
+  - -133.45
+  - 0
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+scenario_description: Two cars on a main lane and one on an experimental side approach
+  merge, then use distinct downstream goals so parked cars do not obstruct completion.

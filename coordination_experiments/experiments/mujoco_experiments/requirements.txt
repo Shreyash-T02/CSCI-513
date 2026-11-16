@@ -1,0 +1,6 @@
+mujoco==3.17.0
+numpy==1.26.4
+pillow==12.3.0
+rosbags==0.10.11
+trimesh==4.12.2
+PyYAML==6.0.3

@@ -1,0 +1,782 @@
+{
+  "date": "2026-11-16",
+  "note": "These source-derived routes replace the archived invented layouts; do not combine their baselines.",
+  "runs": [
+    {
+      "scene": "intersection",
+      "map": "USC University Park, OSM + USGS 2023",
+      "mode": "all_simulated",
+      "robot_visual_model": "shaili",
+      "robot_visual_source": "assets/robot_shaili/urdf/jetacker.urdf.xacro",
+      "plant_model": "planar holonomic test dynamics; URDF inertia/steering not imported",
+      "car_ids": [
+        0,
+        1,
+        2
+      ],
+      "future_physical_car_id": 0,
+      "pointcloud_overlay": true,
+      "controller_runtime": "local frozen vendor snapshot",
+      "routes": "source-map centerlines / within-road lane offsets; no added roads",
+      "map_site": {
+        "label": "Watt Way and Downey Way junction",
+        "center": [
+          -206.7,
+          -133.8,
+          0
+        ],
+        "extent": 35,
+        "road_indices": [
+          10,
+          36,
+          169
+        ],
+        "stop_sign_ids": [
+          "stop_sign_1",
+          "stop_sign_2",
+          "stop_sign_3",
+          "stop_sign_4"
+        ],
+        "status": "mapped junction suitable for intersection and delayed-request demonstrations",
+        "evidence": "Intersecting source centerlines and four named stop signs in the supplied map.",
+        "source_roads": [
+          {
+            "index": 10,
+            "source_line": 272,
+            "kind": "cycleway",
+            "model_width_m": 2.5,
+            "points": [
+              [
+                -206.7,
+                -133.8
+              ],
+              [
+                -185.9,
+                -101.8
+              ],
+              [
+                -176.8,
+                -85.2
+              ],
+              [
+                -111.5,
+                41.3
+              ]
+            ]
+          },
+          {
+            "index": 36,
+            "source_line": 298,
+            "kind": "service",
+            "model_width_m": 5.0,
+            "points": [
+              [
+                -375.8,
+                -44.6
+              ],
+              [
+                -103.7,
+                -188.8
+              ]
+            ]
+          },
+          {
+            "index": 169,
+            "source_line": 431,
+            "kind": "service",
+            "model_width_m": 5.0,
+            "points": [
+              [
+                -298.0,
+                -307.6
+              ],
+              [
+                -290.7,
+                -291.1
+              ],
+              [
+                -253.8,
+                -220.7
+              ],
+              [
+                -206.7,
+                -133.8
+              ]
+            ]
+          }
+        ],
+        "source_sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b",
+        "source_file": "assets/map/source/usc_osm.txt",
+        "map_units": "metres; no campus or robot rescaling applied"
+      },
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "mapped_surface_violation_steps": 0,
+      "artificial_fixture_count": 0,
+      "artificial_fixtures": [],
+      "backend": "legacy",
+      "variant": "full",
+      "seed": 3,
+      "network_delay": "const:0",
+      "network_loss": "none",
+      "cbf_connected": true,
+      "scheduler_connected": true,
+      "hardware_connected": false,
+      "mujoco_version": "3.17.0",
+      "simulated_seconds": 93.36999999998757,
+      "wall_seconds": 36.48333233129233,
+      "min_body_gap_m": 2.0367899223309034,
+      "min_clearance_m": 1.7367899223309033,
+      "region_overlap_seconds": 0.0,
+      "finite_state": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "finished_at": {
+        "1": 56.65,
+        "0": 74.35000000000001,
+        "2": 91.7
+      },
+      "leader_speed_at_brake_mps": null,
+      "settled_seconds": 1.0000000000000007,
+      "first_request_times": {
+        "1": 13.200000000000001,
+        "0": 14.450000000000001,
+        "2": 14.5
+      },
+      "peer_ids_at_first_request": {
+        "1": [
+          0,
+          2
+        ],
+        "0": [
+          1,
+          2
+        ],
+        "2": [
+          0,
+          1
+        ]
+      },
+      "first_request_span_s": 1.299999999999999,
+      "max_lane_error_m": 0.04868890506337613,
+      "max_observed_acceleration_mps2": 1.1313708498984771,
+      "physical_contact_steps": 0,
+      "disc_overlap_episodes": 0,
+      "clearance_violation_episodes": 0,
+      "qp_infeasible_ticks": 20,
+      "cbf_reasons": {
+        "OK": 4538,
+        "ACTIVE": 1046,
+        "INFEASIBLE_FALLBACK": 20
+      },
+      "messages": {
+        "sent": 12076,
+        "dropped": 0,
+        "delivered": 12070
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "legacy",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    },
+    {
+      "scene": "delay_window",
+      "map": "USC University Park, OSM + USGS 2023",
+      "mode": "all_simulated",
+      "robot_visual_model": "shaili",
+      "robot_visual_source": "assets/robot_shaili/urdf/jetacker.urdf.xacro",
+      "plant_model": "planar holonomic test dynamics; URDF inertia/steering not imported",
+      "car_ids": [
+        0,
+        1,
+        2
+      ],
+      "future_physical_car_id": 0,
+      "pointcloud_overlay": true,
+      "controller_runtime": "local frozen vendor snapshot",
+      "routes": "source-map centerlines / within-road lane offsets; no added roads",
+      "map_site": {
+        "label": "Watt Way and Downey Way junction",
+        "center": [
+          -206.7,
+          -133.8,
+          0
+        ],
+        "extent": 35,
+        "road_indices": [
+          10,
+          36,
+          169
+        ],
+        "stop_sign_ids": [
+          "stop_sign_1",
+          "stop_sign_2",
+          "stop_sign_3",
+          "stop_sign_4"
+        ],
+        "status": "mapped junction suitable for intersection and delayed-request demonstrations",
+        "evidence": "Intersecting source centerlines and four named stop signs in the supplied map.",
+        "source_roads": [
+          {
+            "index": 10,
+            "source_line": 272,
+            "kind": "cycleway",
+            "model_width_m": 2.5,
+            "points": [
+              [
+                -206.7,
+                -133.8
+              ],
+              [
+                -185.9,
+                -101.8
+              ],
+              [
+                -176.8,
+                -85.2
+              ],
+              [
+                -111.5,
+                41.3
+              ]
+            ]
+          },
+          {
+            "index": 36,
+            "source_line": 298,
+            "kind": "service",
+            "model_width_m": 5.0,
+            "points": [
+              [
+                -375.8,
+                -44.6
+              ],
+              [
+                -103.7,
+                -188.8
+              ]
+            ]
+          },
+          {
+            "index": 169,
+            "source_line": 431,
+            "kind": "service",
+            "model_width_m": 5.0,
+            "points": [
+              [
+                -298.0,
+                -307.6
+              ],
+              [
+                -290.7,
+                -291.1
+              ],
+              [
+                -253.8,
+                -220.7
+              ],
+              [
+                -206.7,
+                -133.8
+              ]
+            ]
+          }
+        ],
+        "source_sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b",
+        "source_file": "assets/map/source/usc_osm.txt",
+        "map_units": "metres; no campus or robot rescaling applied"
+      },
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "mapped_surface_violation_steps": 0,
+      "artificial_fixture_count": 0,
+      "artificial_fixtures": [],
+      "backend": "legacy",
+      "variant": "full",
+      "seed": 3,
+      "network_delay": "const:0.15",
+      "network_loss": "none",
+      "cbf_connected": true,
+      "scheduler_connected": true,
+      "hardware_connected": false,
+      "mujoco_version": "3.17.0",
+      "simulated_seconds": 83.01999999999698,
+      "wall_seconds": 32.987406907603145,
+      "min_body_gap_m": 1.5035390499814802,
+      "min_clearance_m": 1.2035390499814802,
+      "region_overlap_seconds": 0.0,
+      "finite_state": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "finished_at": {
+        "0": 44.550000000000004,
+        "1": 63.550000000000004,
+        "2": 81.35000000000001
+      },
+      "leader_speed_at_brake_mps": null,
+      "settled_seconds": 1.0000000000000007,
+      "first_request_times": {
+        "0": 2.65,
+        "1": 2.65,
+        "2": 2.7
+      },
+      "peer_ids_at_first_request": {
+        "0": [
+          1,
+          2
+        ],
+        "1": [
+          0,
+          2
+        ],
+        "2": [
+          0,
+          1
+        ]
+      },
+      "first_request_span_s": 0.050000000000000266,
+      "max_lane_error_m": 0.049870151824012374,
+      "max_observed_acceleration_mps2": 1.1313708498984771,
+      "physical_contact_steps": 0,
+      "disc_overlap_episodes": 0,
+      "clearance_violation_episodes": 0,
+      "qp_infeasible_ticks": 25,
+      "cbf_reasons": {
+        "OK": 3899,
+        "ACTIVE": 1059,
+        "INFEASIBLE_FALLBACK": 25
+      },
+      "messages": {
+        "sent": 10855,
+        "dropped": 0,
+        "delivered": 10837
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "legacy",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    },
+    {
+      "scene": "hard_brake",
+      "map": "USC University Park, OSM + USGS 2023",
+      "mode": "all_simulated",
+      "robot_visual_model": "shaili",
+      "robot_visual_source": "assets/robot_shaili/urdf/jetacker.urdf.xacro",
+      "plant_model": "planar holonomic test dynamics; URDF inertia/steering not imported",
+      "car_ids": [
+        0,
+        1,
+        2
+      ],
+      "future_physical_car_id": 0,
+      "pointcloud_overlay": true,
+      "controller_runtime": "local frozen vendor snapshot",
+      "routes": "source-map centerlines / within-road lane offsets; no added roads",
+      "map_site": {
+        "label": "Downey Way straight section",
+        "center": [
+          -287.5,
+          -91.4,
+          0
+        ],
+        "extent": 32,
+        "road_indices": [
+          36
+        ],
+        "status": "mapped straight road suitable for following and braking demonstrations",
+        "evidence": "Existing straight service-road segment, source line 298; no new side approach.",
+        "source_roads": [
+          {
+            "index": 36,
+            "source_line": 298,
+            "kind": "service",
+            "model_width_m": 5.0,
+            "points": [
+              [
+                -375.8,
+                -44.6
+              ],
+              [
+                -103.7,
+                -188.8
+              ]
+            ]
+          }
+        ],
+        "source_sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b",
+        "source_file": "assets/map/source/usc_osm.txt",
+        "map_units": "metres; no campus or robot rescaling applied"
+      },
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "mapped_surface_violation_steps": 0,
+      "artificial_fixture_count": 0,
+      "artificial_fixtures": [],
+      "backend": "legacy",
+      "variant": "full",
+      "seed": 3,
+      "network_delay": "const:0",
+      "network_loss": "none",
+      "cbf_connected": true,
+      "scheduler_connected": true,
+      "hardware_connected": false,
+      "mujoco_version": "3.17.0",
+      "simulated_seconds": 12.105000000000492,
+      "wall_seconds": 7.831344359088689,
+      "min_body_gap_m": 0.24450972197728837,
+      "min_clearance_m": -0.055490278022711614,
+      "region_overlap_seconds": 0.0,
+      "finite_state": true,
+      "safety_pass": false,
+      "objective_pass": true,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "pass": false,
+      "finished_car_ids": [],
+      "finished_at": {},
+      "leader_speed_at_brake_mps": 0.3499743770340039,
+      "settled_seconds": 1.0000000000000007,
+      "first_request_times": {},
+      "peer_ids_at_first_request": {},
+      "first_request_span_s": null,
+      "max_lane_error_m": 0.012709735512684173,
+      "max_observed_acceleration_mps2": 1.1313708498984771,
+      "physical_contact_steps": 0,
+      "disc_overlap_episodes": 0,
+      "clearance_violation_episodes": 2,
+      "qp_infeasible_ticks": 31,
+      "cbf_reasons": {
+        "OK": 575,
+        "ACTIVE": 123,
+        "INFEASIBLE_FALLBACK": 31
+      },
+      "messages": {
+        "sent": 1458,
+        "dropped": 0,
+        "delivered": 1452
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "legacy",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    },
+    {
+      "scene": "merge",
+      "map": "USC University Park, OSM + USGS 2023",
+      "mode": "all_simulated",
+      "robot_visual_model": "shaili",
+      "robot_visual_source": "assets/robot_shaili/urdf/jetacker.urdf.xacro",
+      "plant_model": "planar holonomic test dynamics; URDF inertia/steering not imported",
+      "car_ids": [
+        0,
+        1,
+        2
+      ],
+      "future_physical_car_id": 0,
+      "pointcloud_overlay": true,
+      "controller_runtime": "local frozen vendor snapshot",
+      "routes": "source-map centerlines / within-road lane offsets; no added roads",
+      "map_site": {
+        "label": "Footpath junction near Bing Theatre and Annenberg",
+        "center": [
+          -28.8,
+          61.1,
+          0
+        ],
+        "extent": 32,
+        "road_indices": [
+          187,
+          192
+        ],
+        "status": "mapped acute-angle pedestrian-path junction suitable for robot merging",
+        "evidence": "Shared source vertex at [-28.8, 61.1], joining source lines 449 and 454; not an automobile on-ramp.",
+        "source_roads": [
+          {
+            "index": 187,
+            "source_line": 449,
+            "kind": "footway",
+            "model_width_m": 2.5,
+            "points": [
+              [
+                42.5,
+                -39.1
+              ],
+              [
+                42.6,
+                -33.4
+              ],
+              [
+                34.1,
+                -25.4
+              ],
+              [
+                25.0,
+                -12.3
+              ],
+              [
+                22.1,
+                6.6
+              ],
+              [
+                15.7,
+                24.1
+              ],
+              [
+                5.3,
+                38.2
+              ],
+              [
+                -8.8,
+                50.3
+              ],
+              [
+                -28.8,
+                61.1
+              ],
+              [
+                -73.4,
+                78.0
+              ],
+              [
+                -96.1,
+                89.5
+              ]
+            ]
+          },
+          {
+            "index": 192,
+            "source_line": 454,
+            "kind": "footway",
+            "model_width_m": 2.5,
+            "points": [
+              [
+                -18.5,
+                67.6
+              ],
+              [
+                -28.8,
+                61.1
+              ]
+            ]
+          }
+        ],
+        "source_sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b",
+        "source_file": "assets/map/source/usc_osm.txt",
+        "map_units": "metres; no campus or robot rescaling applied"
+      },
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "mapped_surface_violation_steps": 0,
+      "artificial_fixture_count": 0,
+      "artificial_fixtures": [],
+      "backend": "legacy",
+      "variant": "full",
+      "seed": 3,
+      "network_delay": "const:0",
+      "network_loss": "none",
+      "cbf_connected": true,
+      "scheduler_connected": true,
+      "hardware_connected": false,
+      "mujoco_version": "3.17.0",
+      "simulated_seconds": 61.89500000001321,
+      "wall_seconds": 24.98108372511342,
+      "min_body_gap_m": 1.0983738479588627,
+      "min_clearance_m": 0.7983738479588627,
+      "region_overlap_seconds": 0.0,
+      "finite_state": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "finished_at": {
+        "0": 37.800000000000004,
+        "2": 48.75,
+        "1": 60.2
+      },
+      "leader_speed_at_brake_mps": null,
+      "settled_seconds": 1.0000000000000007,
+      "first_request_times": {
+        "0": 7.0,
+        "2": 11.3,
+        "1": 20.1
+      },
+      "peer_ids_at_first_request": {
+        "0": [
+          1,
+          2
+        ],
+        "2": [
+          0,
+          1
+        ],
+        "1": [
+          0,
+          2
+        ]
+      },
+      "first_request_span_s": 13.100000000000001,
+      "max_lane_error_m": 0.20312426117722665,
+      "max_observed_acceleration_mps2": 1.1313708498984771,
+      "physical_contact_steps": 0,
+      "disc_overlap_episodes": 0,
+      "clearance_violation_episodes": 0,
+      "qp_infeasible_ticks": 23,
+      "cbf_reasons": {
+        "OK": 3147,
+        "ACTIVE": 544,
+        "INFEASIBLE_FALLBACK": 23
+      },
+      "messages": {
+        "sent": 8000,
+        "dropped": 0,
+        "delivered": 7994
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "legacy",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    }
+  ]
+}

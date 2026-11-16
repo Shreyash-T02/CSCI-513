@@ -1,0 +1,87 @@
+# Campus demonstrations on existing map features
+
+Use the supplied USC road/path geometry at its current scale. No invented roads,
+ramps, parking branches or corridor walls belong in these demonstrations.
+The source map, robot assets and complete PLY/LAZ files are included locally.
+All cars are simulated; no hardware publisher exists here.
+
+Start with the parent project's [location report and atlas](../../docs/REAL_MAP_LOCATIONS.md).
+
+## Actual locations
+
+| Planned experiment | Map location |
+|---|---|
+| Intersection and delayed requests | Watt Way / Downey Way junction |
+| Following / sudden braking | Existing straight Downey Way section |
+| Robot path merge | Existing footpath junction near Bing Theatre / Annenberg |
+| Single-lane corridor | Unverified; inspect the narrow path near SSL / Powell Hall as a candidate only |
+
+The corridor candidate is not an active simulation. The represented 1.3 m path
+width does not, by itself, force two 0.4 m robots to move single-file. We do not
+add walls or rescale the vehicles to manufacture the result.
+
+## View a real map location
+
+From this subsystem folder, using the parent environment:
+
+```bash
+../../.venv/bin/python run.py --mode sites --site intersection --pointcloud --viewer
+../../.venv/bin/python run.py --mode sites --site merge --pointcloud --viewer
+../../.venv/bin/python run.py --mode sites --site corridor_candidate --pointcloud --viewer
+```
+
+These commands show the supplied map centered on the chosen site. Use `--render`
+instead of `--viewer` for a headless PNG and source-evidence JSON. Drag to rotate
+and scroll to zoom. The full map and raw clouds are retained; overlay geoms are
+visual only and do not become collision obstacles.
+
+## Run source-derived routes
+
+```bash
+../../.venv/bin/python run.py --scene intersection --backend legacy --pointcloud --viewer
+../../.venv/bin/python run.py --scene delay_window --backend legacy --pointcloud --viewer
+../../.venv/bin/python run.py --scene hard_brake --backend lane_qp --pointcloud --viewer
+../../.venv/bin/python run.py --scene merge --backend legacy --pointcloud --viewer
+```
+
+Current scene definitions trace road/path segments back to the supplied source
+extract. The opposite directions on Downey Way use positions within its mapped
+width. The merge follows an actual shared source vertex and the same existing
+outgoing path. Distinct longitudinal goals and staggered requests are explicit
+experiment timing/placement, not added roads.
+
+In addition to contacts, pairwise clearance and region occupancy, the evaluator
+checks that each car remains within the represented road/path surface. Source
+widths are model data, not surveyed calibration. A short/incomplete or failed
+run exits 1 and still saves its evidence. Legacy braking still misses clearance;
+previous passing invented-layout results do not establish success here.
+
+Generated XML, CSV, summaries, replay positions and PNGs are saved under
+`results/<backend>/<scene>/`. The previous invented-layout configurations are
+quarantined in `archive/hand_placed_layouts_2026_11_16/`, with old runs under
+`results/archive/`. They are historical inputs, not approved campus demos.
+
+## Clouds and checks
+
+```bash
+../../.venv/bin/python run.py --mode inspect --crop -222 -149 -191 -118
+../../.venv/bin/python run.py --mode check_routes --scene merge
+../../.venv/bin/python -m unittest discover -s tests -v
+../../.venv/bin/python tools/map_site_report.py
+../../.venv/bin/python tools/find_natural_bottlenecks.py
+```
+
+The PLY has 2,600,180 points; the preserved compressed LAZ header reports
+9,916,053 points. Inspection reads the PLY and LAZ header; LAZ decompression
+requires a suitable external reader. The map overlay is a separate reduced
+visual representation. `config/map_sites.yaml` records selected sites and the
+source hash; `tools/build_map_routes.py` regenerates active routes from source
+segments. There are 13 campus integration checks.
+
+The parent project supplies a unified setup and command interface. This subsystem
+also retains its earlier local environment/dependency snapshot. Supplier assets
+and attribution remain in `assets/map/README.md`: OpenStreetMap contributors
+(ODbL), USC Facilities Planning & Management, and USGS 3DEP LiDAR. Shaili's
+JetAcker visuals remain on a provisional planar plant, not calibrated vehicle
+or localization dynamics. The source map flattens terrain and approximates
+buildings/trees; a map location match is not physical-campus validation.

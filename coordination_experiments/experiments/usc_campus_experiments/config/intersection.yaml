@@ -1,0 +1,125 @@
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+network:
+  delay: const:0
+  loss: none
+name: intersection
+duration: 180.0
+map_site:
+  label: Watt Way and Downey Way junction
+  center: &id001
+  - -206.7
+  - -133.8
+  - 0
+  extent: 35
+  road_indices:
+  - 10
+  - 36
+  - 169
+  stop_sign_ids:
+  - stop_sign_1
+  - stop_sign_2
+  - stop_sign_3
+  - stop_sign_4
+  status: mapped junction suitable for intersection and delayed-request demonstrations
+  evidence: Intersecting source centerlines and four named stop signs in the supplied
+    map.
+  source_roads:
+  - index: 10
+    source_line: 272
+    kind: cycleway
+    model_width_m: 2.5
+    points:
+    - - -206.7
+      - -133.8
+    - - -185.9
+      - -101.8
+    - - -176.8
+      - -85.2
+    - - -111.5
+      - 41.3
+  - index: 36
+    source_line: 298
+    kind: service
+    model_width_m: 5.0
+    points:
+    - - -375.8
+      - -44.6
+    - - -103.7
+      - -188.8
+  - index: 169
+    source_line: 431
+    kind: service
+    model_width_m: 5.0
+    points:
+    - - -298.0
+      - -307.6
+    - - -290.7
+      - -291.1
+    - - -253.8
+      - -220.7
+    - - -206.7
+      - -133.8
+  source_sha256: eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b
+  source_file: assets/map/source/usc_osm.txt
+  map_units: metres; no campus or robot rescaling applied
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  route_status: clipped source centerlines / within-road lane offsets; no new road
+    geometry
+paths:
+- id: 0
+  points:
+  - - -216.12122952
+    - -130.22188116
+  - - -198.44942218
+    - -139.58709475
+- id: 1
+  points:
+  - - -210.3661523
+    - -143.18732269
+  - - -206.7
+    - -133.8
+  - - -200.72608923
+    - -125.75618156
+- id: 2
+  points:
+  - - -197.27877048
+    - -137.37811884
+  - - -214.95057782
+    - -128.01290525
+cars:
+- id: 0
+  path: 0
+  s0: 0.5
+  v_des: 0.35
+- id: 1
+  path: 1
+  s0: 0.49
+  v_des: 0.35
+- id: 2
+  path: 2
+  s0: 0.48
+  v_des: 0.35
+regions:
+- id: 0
+  box:
+  - -209.2
+  - -136.3
+  - -204.2
+  - -131.3
+  stop_offset: 0.5
+view:
+  centre: *id001
+  extent: 14

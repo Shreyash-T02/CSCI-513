@@ -1,0 +1,115 @@
+{
+  "comparisons": [
+    {
+      "backend": "legacy",
+      "scene": "corridor",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 5043,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": true,
+      "comparison_scope": "complete physical/scheduler metrics"
+    },
+    {
+      "backend": "legacy",
+      "scene": "intersection",
+      "pass": true,
+      "summary_differences": {
+        "pass": [
+          false,
+          true
+        ],
+        "objective_pass": [
+          false,
+          true
+        ],
+        "finished_car_ids": [
+          [],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "simulated_seconds": [
+          24.44499999999942,
+          51.37000000000783
+        ]
+      },
+      "shared_trajectory_rows": 1467,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": true,
+      "recorded_pass_after_migration": true,
+      "comparison_scope": "identical trajectory through the end of the shorter saved run"
+    },
+    {
+      "backend": "legacy",
+      "scene": "hard_brake",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 729,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": false,
+      "comparison_scope": "complete physical/scheduler metrics"
+    },
+    {
+      "backend": "legacy",
+      "scene": "delay_window",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 2772,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": true,
+      "comparison_scope": "complete physical/scheduler metrics"
+    },
+    {
+      "backend": "lane_qp",
+      "scene": "corridor",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 5175,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": true,
+      "comparison_scope": "complete physical/scheduler metrics"
+    },
+    {
+      "backend": "lane_qp",
+      "scene": "intersection",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 6000,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": false,
+      "comparison_scope": "complete physical/scheduler metrics"
+    },
+    {
+      "backend": "lane_qp",
+      "scene": "hard_brake",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 858,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": true,
+      "comparison_scope": "complete physical/scheduler metrics"
+    },
+    {
+      "backend": "lane_qp",
+      "scene": "delay_window",
+      "pass": true,
+      "summary_differences": {},
+      "shared_trajectory_rows": 6000,
+      "shared_trajectory_identical": true,
+      "baseline_run_shorter": false,
+      "recorded_pass_after_migration": false,
+      "comparison_scope": "complete physical/scheduler metrics"
+    }
+  ],
+  "pass": true,
+  "note": "Seven complete summaries match exactly. The saved legacy intersection baseline ended at 24.445 s; its entire saved control trajectory matches the migrated full run prefix. Known failed experiment verdicts remain failures."
+}
