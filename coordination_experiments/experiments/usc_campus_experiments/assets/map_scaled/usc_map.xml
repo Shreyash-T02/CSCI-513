@@ -1,0 +1,36 @@
+<!--
+  USC University Park campus: clean map, no vehicles.
+    usc_campus.xml             buildings (OSM footprints + LiDAR heights, USC codes/names, roof name plates),
+                               roads/paths/lawns, 47 stop signs
+    usc_trees.xml              4,521 trees from the LiDAR (collidable trunks, visual canopies)
+    usc_pointcloud_overlay.xml optional LiDAR point-cloud overlay (see usc_map_pointcloud.xml)
+  Frame: local ENU metres, +x east, +y north, z up, origin lat 34.0216 lon -118.2855. Ground is the z = 0 plane.
+  Viewer tips: Rendering > Label > "Site" shows building names; geom group 3 shows the building collision pieces.
+  Add your own cars: see example_jetauto.xml.
+-->
+<mujoco model="usc_map">
+  <include file="usc_campus.xml"/>
+  <include file="usc_trees.xml"/>
+
+  <option timestep="0.002" integrator="implicitfast"/>
+  <size memory="256M"/>
+  <statistic center="-205 -132 0" extent="60"/>
+  <visual>
+    <headlight diffuse="0.5 0.5 0.5" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <map znear="0.002" zfar="2000" haze="0.15"/>
+    <quality shadowsize="0"/>
+    <global azimuth="150" elevation="-35" offwidth="1920" offheight="1080"/>
+    <rgba haze="0.75 0.82 0.9 1"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.55 0.72 0.9" rgb2="0.9 0.93 0.97" width="512" height="3072"/>
+  </asset>
+
+  <worldbody>
+    <light directional="true" pos="0 0 100" dir="0.3 0.2 -1" diffuse="0.7 0.7 0.65" castshadow="false"/>
+    <geom name="ground" type="plane" size="700 700 0.1" rgba="0.62 0.6 0.56 1"/>
+    <camera name="campus_overview" pos="0 -700 650" xyaxes="1 0 0 0 0.68 0.73" fovy="60"/>
+    <camera name="watt_downey_4way_stop" pos="-235 -160 25" xyaxes="0.7 -0.71 0 0.45 0.45 0.77" fovy="50"/>
+  </worldbody>
+</mujoco>

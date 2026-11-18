@@ -1,0 +1,267 @@
+id,code,name,x_m,y_m,height_m,source
+B001,OHE,Olin Hall of Engineering,-381.9,-114.2,24.6,osm+usc_fpm
+B002,HAR,"May Ormerod Harris Hall, Quinn Wing & Fisher Gallery",-167.2,-308.1,20.9,osm+usc_fpm
+B003,GER,Ethel Percy Andrus Gerontology Center,-480.2,-159.0,16.9,osm+usc_fpm
+B004,,Icon Plaza,359.0,-322.2,22.4,osm
+B005,PED,Physical Education Building,-88.5,-27.2,18.3,osm+usc_fpm
+B006,UGB,University Gardens Building,469.4,-192.0,11.1,osm+usc_fpm
+B007,URC,University Religious Center,66.5,195.0,15.4,osm+usc_fpm
+B008,MHP,Seeley Wintersmith Mudd Memorial Hall (of Philosophy),-118.0,-320.2,26.6,osm+usc_fpm
+B009,DMC,John Medicine Crow Center for Public and International Affairs,151.5,-55.2,11.3,osm+usc_fpm
+B010,ZHS,James H. Zumberge Hall of Science,-79.8,-257.3,21.0,osm+usc_fpm
+B011,DCC,Davidson Continuing Education Center,457.4,17.5,13.4,osm+usc_fpm
+B012,EVK/HRH/BSR,Elisabeth Von Kleinsmid Memorial Residence Hall,353.8,-44.5,23.9,osm+usc_fpm
+B013,DML,Edward L. Doheny Jr. Memorial Library,169.4,-160.8,19.2,osm+usc_fpm
+B014,STU,Gwynn Wilson Student Union,-24.9,-154.2,18.7,osm+usc_fpm
+B015,TRH,Troy Hall,330.0,421.7,15.5,osm+usc_fpm
+B016,,,481.3,453.2,11.6,osm
+B017,,,197.2,352.1,10.0,osm
+B018,,University Gateway,490.2,129.3,26.3,osm
+B019,,,267.5,331.2,5.1,osm
+B020,,,438.6,338.0,9.4,osm
+B021,,McMorrow Residential College,96.3,286.4,23.7,osm
+B022,LAW,Elvon & Mabel Musick Law Building (Center),89.9,-316.5,18.9,osm+usc_fpm
+B023,HOH,H. Leslie Hoffman Hall of Business Administration,30.1,-304.5,35.7,osm+usc_fpm
+B024,HER,Heritage Hall,-127.9,98.2,11.4,osm+usc_fpm
+B025,,North Parking Structure,-356.2,-435.7,14.7,osm
+B026,BFC,Ronald H Bloom Family Football Performance Center,-387.9,123.0,18.1,osm+usc_fpm
+B027,BHE,Biegler Hall of Engineering,-280.3,-117.4,23.6,osm+usc_fpm
+B028,BRI,Bridge Memorial Hall,-32.4,-301.3,20.2,osm+usc_fpm
+B029,JHH,John Hubbard Hall (Formerly SAS),115.5,-224.9,16.1,osm+usc_fpm
+B030,AHF,Allan Hancock Foundation,64.2,-225.5,16.7,osm+usc_fpm
+B031,TGF,Town & Gown,124.4,-281.9,13.9,osm+usc_fpm
+B032,KDC,Glorya Kaufman International Dance Center,24.2,216.9,21.4,osm+usc_fpm
+B033,ALM,Widney Alumni House,245.2,-230.4,12.8,osm+usc_fpm
+B034,SKS,Steven & Kathryn Sample Hall,-68.2,-184.3,24.6,osm+usc_fpm
+B035,KSH,University Club at King Stoops Hall,218.4,112.9,10.8,osm+usc_fpm
+B036,TCC,Ronald Tutor Campus Center,-94.8,-160.6,24.4,osm+usc_fpm
+B037,HSH,Hazel & Stanley Hall Financial Services Building,-156.4,-144.4,15.6,osm+usc_fpm
+B038,ACC,Elaine & Kenneth Leventhal School of Accounting,-8.9,-268.7,18.4,osm+usc_fpm
+B039,VPD,Verna & Peter Dauterive Hall,167.6,-306.3,26.6,osm+usc_fpm
+B040,JMC,John McKay Center,-183.9,157.8,15.5,osm+usc_fpm
+B041,,Century Apartments 2,-435.2,459.2,19.1,osm
+B042,OCW/CEM/LJS,Harold E. and Lillian M. Moulton Organic Chemistry Wing,-95.4,-212.9,12.9,osm+usc_fpm
+B043,AHN,Dosan Ahn Chang Ho Family House,131.8,153.9,8.5,osm+usc_fpm
+B044,MUS,Albert S. Raubenheimer Music Faculty Memorial Building,40.4,147.5,18.9,osm+usc_fpm
+B045,ASC,Annenberg School for Communication,-80.6,56.1,22.8,osm+usc_fpm
+B046,,Parkside Arts and Humanities Residential College,-422.8,-317.0,17.9,osm
+B047,BIT,Bing Theatre,-55.6,95.2,22.8,osm+usc_fpm
+B048,ADM,George Finley Bovard Administration Building & Kenneth Norris Jr. Auditorium,-6.0,-69.9,21.5,osm+usc_fpm
+B049,CAS,College Academic Services Building,164.6,77.7,8.9,osm+usc_fpm
+B050,CLH,College House,86.4,171.3,8.3,osm+usc_fpm
+B051,DRB,Corwin D. Denney Research Center,-519.1,-20.7,14.2,osm+usc_fpm
+B052,ESH,Roger and Michele Dedeaux Engemann Student Health Center,-320.0,399.2,25.0,osm+usc_fpm
+B053,FIG,Figueroa Building,357.4,-188.0,18.6,osm+usc_fpm
+B054,SSC,Frank R. Seaver Science Center,-347.8,-198.7,33.1,osm+usc_fpm
+B055,GEC/GAP,Galen Event Center,516.8,-72.6,29.8,osm+usc_fpm
+B056,GFS,"Grace Ford Salvatori Hall of Letters, Arts & Sciences",-244.7,-26.5,15.4,osm+usc_fpm
+B057,HNB,Hedco Neurosciences Building,-220.0,-95.3,26.2,osm+usc_fpm
+B058,EEB,Hughes Aircraft Electrical Engineering Center,-421.7,-209.0,26.1,osm+usc_fpm
+B059,IRC,Internationally Themed Residential College,-510.6,-310.1,18.6,osm+usc_fpm
+B060,RRI,Ray R. Irani Hall,-436.3,68.4,22.1,osm+usc_fpm
+B061,,Jefferson Building,-157.0,331.4,20.4,osm
+B062,JWS,John Williams Scoring Stage,-8.1,132.9,7.3,osm+usc_fpm
+B063,JEP,Joint Educational Project House,141.7,143.3,10.5,osm+usc_fpm
+B064,KAP,Kaprielian Hall,-509.6,90.0,18.8,osm+usc_fpm
+B065,NCT,Eileen L. Norris Cinema Theatre,32.2,49.3,16.9,osm+usc_fpm
+B066,LVL,Thomas & Dorothy Leavey Library,253.4,12.9,24.4,osm+usc_fpm
+B067,LRC,General William Lyon University Center,-285.8,316.1,20.1,osm+usc_fpm
+B068,MRF,Montgomery Ross Fisher Building (School of Social Work),273.7,82.2,14.3,osm+usc_fpm
+B069,BMH,Mrs. Willis H. Booth Ferris Rehearsal Hall,73.9,129.5,15.3,osm+usc_fpm
+B070,PCE/HED,Jerry & Nancy Neely Petroleum & Chemical Engineering Building,-335.9,-148.2,20.8,osm+usc_fpm
+B071,PSA,Downey Way Structure,-450.7,-60.9,20.4,osm+usc_fpm
+B072,PSB,Jefferson Boulevard Structure,-363.5,353.9,12.8,osm+usc_fpm
+B073,PSD,Royal Street Structure,346.3,62.0,19.3,osm+usc_fpm
+B074,EPS,Figueroa Street Structure,436.1,-306.0,23.1,osm+usc_fpm
+B075,PSX,McCarthy Way Structure,311.5,-128.9,20.7,osm+usc_fpm
+B076,PKS,Parkside Apartments I,-460.4,-243.7,23.5,osm+usc_fpm
+B077,JKP,Jane Hoffman Popovich & J. Kristoffer Popovich Hall,232.6,-313.7,17.9,osm+usc_fpm
+B078,PHE,Charles Lee Powell Hall,-307.4,-267.2,25.3,osm+usc_fpm
+B079,UHR/USH,USC Restaurant,418.8,-226.5,33.6,osm+usc_fpm
+B080,WAH/MBC,Ray & Nadine Watt Hall of Architecture & Fine Arts,-232.2,-271.8,18.3,osm+usc_fpm
+B081,RTH,Ronald Tutor Hall of Engineering,-406.7,-164.9,28.5,osm+usc_fpm
+B082,SAL,Henry Salvatori Computer Science Center,-369.8,-232.7,16.9,osm+usc_fpm
+B083,SCD,Scene Dock Theatre,-534.4,-114.5,11.3,osm+usc_fpm
+B084,,School of Cinematic Arts - SCA,-68.6,179.7,24.7,osm
+B085,SCC,School of Cinematic Arts-Building C,-149.8,205.8,16.0,osm+usc_fpm
+B086,SCE,School of Cinematic Arts-Building E,-82.0,154.5,15.5,osm+usc_fpm
+B087,SCI,School of Cinematic Arts Building I,-188.8,257.3,19.9,osm+usc_fpm
+B088,SCX,School of Cinematic Arts-Building D,-117.9,173.5,14.6,osm+usc_fpm
+B089,SCB,School of Cinematic Arts-Building B,-144.7,245.6,18.4,osm+usc_fpm
+B090,SGM/DNI,Seeley G. Mudd Building,-308.1,3.4,51.3,osm+usc_fpm
+B091,SOS,Social Sciences Building,160.2,-2.0,7.5,osm+usc_fpm
+B092,SWC,Social Work Center,312.2,92.3,12.8,osm+usc_fpm
+B093,LHI,Donald P. & Katherine B. Loker Hydrocarbon Institute,-216.3,-207.8,12.4,osm+usc_fpm
+B094,STO,Stonier Hall,-132.5,-144.1,15.9,osm+usc_fpm
+B095,THH,Mark Taper Hall of Humanities,78.6,38.3,18.6,osm+usc_fpm
+B096,TTL,Technical Theatre Laboratory,-516.6,-124.5,8.6,osm+usc_fpm
+B097,TMC,The Music Complex,-31.8,127.8,11.2,osm+usc_fpm
+B098,BKS,Pertusati University Bookstore,-95.9,-99.9,24.7,osm+usc_fpm
+B099,DAB,Dick Wolf Drama Center,111.7,174.7,19.4,osm+usc_fpm
+B100,RHM,Virginia Ramo Hall of Music,26.2,117.4,12.4,osm+usc_fpm
+B101,VHE,Vivian Hall of Engineering,-268.8,-185.2,37.3,osm+usc_fpm
+B102,WPH,Waite Phillips Hall of Education,154.5,39.3,47.5,osm+usc_fpm
+B103,ANN,Wallis Annenberg Hall,-142.3,-85.7,24.1,osm+usc_fpm
+B104,DEN,Eileen & Kenneth T. Norris Dental Science Center,-93.9,274.9,22.1,osm+usc_fpm
+B105,CTF,Colich Track & Field Center,-305.2,47.9,13.0,osm+usc_fpm
+B106,CTV/AES,Carson Television Center,-5.9,153.1,10.6,osm+usc_fpm
+B107,,McAlister Academic Resource Center,-164.4,85.3,6.1,osm
+B108,PSO,Flower Street Structure,314.8,-425.1,19.6,osm+usc_fpm
+B109,ACX,Ahmanson Center for Biological Research Animal Section,-134.6,-259.3,26.4,osm+usc_fpm
+B110,,,-443.8,366.3,4.8,osm
+B111,,,-261.1,-269.4,5.9,osm
+B112,,,-147.1,144.3,6.8,osm
+B113,RGL,Ralph and Goldy Lewis Hall,173.6,-251.6,16.1,osm+usc_fpm
+B114,,,-460.1,205.2,6.4,osm
+B115,,,462.8,6.8,23.2,osm
+B116,,,-122.4,-234.0,3.6,osm
+B117,,,-272.8,-288.1,5.3,osm
+B118,,,411.1,-286.8,3.4,osm
+B119,,,-205.8,-252.7,3.0,osm
+B120,,,-457.3,189.7,3.1,osm
+B121,,,-512.9,310.0,4.2,osm
+B122,,,-165.3,-188.1,3.0,osm
+B123,,Uytengsu Aquatics Center,-332.0,290.1,12.2,osm
+B124,,,-480.0,243.3,3.0,osm
+B125,,,427.1,-73.6,12.5,osm
+B126,LTS,Katherine B. Loker Track Stadium,-268.7,118.1,8.6,osm+usc_fpm
+B127,,,-248.4,-242.4,5.4,osm
+B128,,,-414.3,174.2,6.3,osm
+B129,MTS,David X. Marks Tennis Stadium,-506.8,159.6,8.8,osm+usc_fpm
+B130,,,399.5,-389.4,8.1,osm
+B131,,,415.9,-447.9,22.7,osm
+B132,,,275.2,111.2,5.5,osm
+B133,KOH,Frank L. King Olympic Hall of Champions,-232.9,345.4,12.6,osm+usc_fpm
+B134,,Main Office,-141.4,450.6,12.7,osm
+B135,,Building B,-227.9,462.9,9.4,osm
+B136,,,-230.9,454.4,3.0,osm
+B137,,,-211.8,449.6,18.1,osm
+B138,,Jessie L. Terry Manor Apartments,-525.3,460.6,8.7,osm
+B139,,,553.3,-397.3,13.0,osm
+B140,,Dr. Theodore T. Alexander Science Center School,161.2,-418.6,11.7,osm
+B141,,Natural History Museum of Los Angeles County,-218.1,-450.6,10.9,osm
+B142,,,135.1,-444.0,11.5,osm
+B143,,,-320.9,-405.0,4.0,osm
+B144,,,221.9,449.8,11.5,osm
+B145,,,486.1,419.7,8.6,osm
+B146,,,251.9,228.0,8.9,osm
+B147,,,402.8,406.2,9.3,osm
+B148,,,540.5,368.9,9.5,osm
+B149,,,254.5,214.5,8.7,osm
+B150,,,532.1,394.2,5.8,osm
+B151,,,494.3,451.0,6.3,osm
+B152,,,509.2,338.9,4.8,osm
+B153,,,467.4,375.0,8.7,osm
+B154,,,422.4,406.6,9.0,osm
+B155,,,512.2,327.4,5.7,osm
+B156,,,429.9,458.7,9.6,osm
+B157,,,465.7,437.7,5.7,osm
+B158,,,447.2,463.4,7.2,osm
+B159,,,501.8,342.9,11.2,osm
+B160,,,507.0,455.3,8.9,osm
+B161,,,389.0,273.8,20.7,osm
+B162,,,497.6,335.0,7.9,osm
+B163,,,390.4,351.9,7.1,osm
+B164,,,527.4,326.3,7.7,osm
+B165,,,540.4,310.3,10.6,osm
+B166,,,393.6,394.5,10.8,osm
+B167,,,250.9,304.4,4.9,osm
+B168,,Shrine Auditorium,371.9,185.1,33.1,osm
+B169,,Our Saviors Parish & USC Caruso Catholic Center,216.2,368.3,14.7,osm
+B170,,,257.3,241.5,5.6,osm
+B171,,,452.1,461.0,3.7,osm
+B172,,,284.9,281.7,4.1,osm
+B173,,,296.0,302.9,5.8,osm
+B174,,,293.9,276.9,4.0,osm
+B175,,,460.5,447.4,5.6,osm
+B176,,,274.8,260.1,4.1,osm
+B177,,,298.7,324.0,4.6,osm
+B178,,,416.4,360.5,6.0,osm
+B179,,,271.1,245.3,4.0,osm
+B180,,,266.5,236.8,4.0,osm
+B181,,,266.1,208.5,7.7,osm
+B182,,,287.1,251.2,3.7,osm
+B183,,,311.2,321.0,13.3,osm
+B184,,,299.7,287.9,4.1,osm
+B185,ADX,Alpha Delta Chi House,381.3,362.7,7.4,osm+usc_fpm
+B186,,,477.9,406.4,12.4,osm
+B187,,,209.5,238.7,10.7,osm
+B188,,,387.7,386.2,6.3,osm
+B189,ADX,Alpha Delta Chi House,366.3,360.7,9.1,osm+usc_fpm
+B190,,,239.0,235.6,8.1,osm
+B191,,,399.0,375.7,4.9,osm
+B192,,,550.3,399.8,3.5,osm
+B193,,,450.7,363.1,5.7,osm
+B194,,,222.9,312.8,3.0,osm
+B195,,,532.2,412.8,8.4,osm
+B196,,,473.6,462.7,8.0,osm
+B197,,,503.3,431.1,6.7,osm
+B198,,,405.4,419.1,5.5,osm
+B199,,,512.0,357.3,9.7,osm
+B200,,,542.0,436.7,9.3,osm
+B201,,,459.8,399.6,5.8,osm
+B202,,,467.7,448.4,3.9,osm
+B203,,,542.3,269.6,9.4,osm
+B204,,,463.2,455.8,4.0,osm
+B205,,Wallis Annenberg Building for Science Learning and Innovation,135.3,-451.3,19.9,osm
+B206,,,-510.2,393.2,4.3,osm
+B207,,,-440.9,401.9,4.0,osm
+B208,,,-422.3,401.9,20.1,osm
+B209,,,-472.0,366.6,4.0,osm
+B210,,,-490.7,366.6,4.1,osm
+B211,,,-434.5,387.7,4.2,osm
+B212,TYL,John & Alice Tyler Building,380.0,-378.2,7.7,osm+usc_fpm
+B213,,,-471.2,357.8,4.0,osm
+B214,,,-452.2,366.3,4.9,osm
+B215,TYL,John & Alice Tyler Building,396.7,-372.2,8.6,osm+usc_fpm
+B216,,,-463.8,401.8,4.0,osm
+B217,,,-482.7,401.8,13.8,osm
+B218,,,-445.8,356.1,3.8,osm
+B219,,,-475.7,386.6,4.7,osm
+B220,,,-502.2,401.8,12.0,osm
+B221,,,-454.3,355.9,4.1,osm
+B222,PTD,Marianne & J.Douglas Pardee Tower,270.5,-177.3,27.9,osm+usc_fpm
+B223,JFF,Jill and Frank Fertitta Hall,284.0,-311.9,29.3,osm+usc_fpm
+B224,DMT,David X. Marks Tower,308.2,-205.2,27.9,osm+usc_fpm
+B225,MCC,McClintock Building,-203.3,383.2,9.6,osm+usc_fpm
+B226,RRB,Robert Glen Rapp Engineering Research Building,-187.1,-175.2,9.5,osm+usc_fpm
+B227,SSL,Seaver Science Library,-300.6,-223.8,15.0,osm+usc_fpm
+B228,SLH,John Stauffer Science Lecture Hall,-195.7,-225.1,19.6,osm+usc_fpm
+B229,SHS,John Stauffer Hall of Science,-128.6,-217.8,22.9,osm+usc_fpm
+B230,WTO,Webb Tower,-202.8,337.9,44.0,osm+usc_fpm
+B231,,,126.3,-44.9,51.6,osm
+B232,,,211.6,-261.2,24.1,osm
+B233,,,64.8,-190.4,13.4,osm
+B234,,Mail Stop and Card Services,268.1,-117.2,18.4,osm
+B235,,The Little Chapel of Silence,93.6,-257.8,22.6,osm
+B236,,Cowlings Residential College,54.2,456.9,22.6,osm
+B237,NBC,Shelly & Ofer Nemirovsky and David C. Bohnett Residential College,108.7,370.5,22.6,osm+usc_fpm
+B238,,Nemirovsky Residential College,129.0,301.9,18.9,osm
+B239,CIC,Jessie & Charles Cale and Ray Irani Residential College,-31.4,381.4,21.8,osm+usc_fpm
+B240,MHC,The Kathleen L. McCarthy Honors College,-0.3,438.8,22.6,osm+usc_fpm
+B241,,Honors Dining Hall,-47.9,459.6,10.5,osm
+B242,MCB,Michelson Center for Convergent Bioscience,-367.7,32.7,27.4,osm+usc_fpm
+B243,SHP,Shrine Parking Structure,473.7,243.0,17.5,osm+usc_fpm
+B244,,University of Southern California Hillel Foundation,193.2,326.4,20.7,osm
+B245,,SSCI Building,276.8,30.2,21.9,osm
+B246,CIC,Jessie & Charles Cale and Ray Irani Residential College,2.4,350.6,22.5,osm+usc_fpm
+B247,MRC,Priam Residential College,81.9,313.5,23.8,osm+usc_fpm
+B248,,,114.1,326.2,9.8,osm
+B249,IYH,USC Jimmy Iovine and Andre Young Hall,-262.5,-333.6,17.1,osm+usc_fpm
+B250,,,75.1,438.8,20.2,osm
+B251,,,248.0,-217.7,8.4,osm
+B252,,,-514.5,31.5,12.0,osm
+B253,,,-524.9,418.5,8.4,osm
+B254,,,217.6,-391.2,12.0,osm
+B255,SCS,USC School of Cinematic Arts Station,477.0,300.6,11.9,osm+usc_fpm
+B256,,,-81.1,456.2,3.4,osm
+B257,GCS,Dr. Allen and Charlotte Ginsburg Human-Centered Computation Hall,-473.1,34.6,25.4,osm+usc_fpm
+B258,,,544.2,46.5,15.9,osm
+B259,,,-512.9,281.6,3.9,osm
+B260,,Unmapped structure S1 (LiDAR),-387.9,169.1,6.0,lidar
+B261,DNI,Dornsife Neuroscience Imaging Center,-309.0,-30.5,12.0,lidar+usc_fpm
+B262,,Unmapped structure S3 (LiDAR),-304.6,-52.4,10.0,lidar
+B263,,Unmapped structure S4 (LiDAR),-294.0,-32.7,9.0,lidar
+B264,,Unmapped structure S5 (LiDAR),-76.0,214.9,8.0,lidar
+B265,,Unmapped structure S6 (LiDAR),102.9,190.1,10.0,lidar
+B266,,Unmapped structure S7 (LiDAR),506.0,-385.1,9.0,lidar

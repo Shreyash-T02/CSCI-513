@@ -8,10 +8,10 @@ from .runner import MuJoCoExperiment
 from .map_sites import surface_excess
 
 
-def check_routes(scene='intersection', spacing=.1):
-    scenario, extra = definition(scene)
+def check_routes(scene='intersection', spacing=.1, map_profile='full'):
+    scenario, extra = definition(scene, map_profile)
     params = load_params(ROOT / 'config/params.yaml')
-    exp = MuJoCoExperiment(scenario, extra, params, visual_model='primitive')
+    exp = MuJoCoExperiment(scenario, extra, params, visual_model='primitive', map_profile=map_profile)
     model, data = exp.model, exp.data
     reports = []
     for spec in scenario.cars:
@@ -37,7 +37,7 @@ def check_routes(scene='intersection', spacing=.1):
                         'path_length_m': path.length,
                         'max_mapped_surface_excess_m': outside,
                         'starts_before_request_horizon': before_requests})
-    return {'scene': scene, 'sample_spacing_m': spacing,
+    return {'scene': scene, 'map_profile': map_profile, 'sample_spacing_m': spacing,
             'scope': 'sampled bounding-cylinder contacts with static map; not a continuous clearance proof',
             'pass': all(not r['static_contacts'] and r['starts_before_request_horizon'] is not False
                         and r['max_mapped_surface_excess_m'] <= 1e-6 for r in reports),

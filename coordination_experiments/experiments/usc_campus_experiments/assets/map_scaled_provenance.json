@@ -1,0 +1,1320 @@
+{
+  "input_package": "usc_campus_map_scale_down/usc_campus_map",
+  "map_scale": 0.1,
+  "angle_units": "radians",
+  "robot_scaled": false,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "ad3078709b233daebe8da09c7fd872b8684d726af5ac0df838702f562e2556b8"
+    },
+    {
+      "path": "assets/back_shell_link.stl",
+      "sha256": "7689aab1c43be776dd7994e25728af880f51a74f1edd5971468ad889d758877e"
+    },
+    {
+      "path": "assets/base_link.stl",
+      "sha256": "85bcb6785925463d91c3baa4506e7b7d33d30c4c0b916605fc5ce4cab1d0cf9a"
+    },
+    {
+      "path": "assets/base_link_collision.stl",
+      "sha256": "48f23e0d83193edf165ed20cda7162663ef0a100bb9dbf0577360ecfac92452c"
+    },
+    {
+      "path": "assets/depth_camera_link.stl",
+      "sha256": "a5937131da248b55e9fb19185b0913834e326213f3bf019e900e8742840e8b14"
+    },
+    {
+      "path": "assets/depth_camera_link_collision.stl",
+      "sha256": "c9186716eb5a5adbfb9741bb41bcea624dae868c1cb5a1f1e811d0f9d7bfc1f5"
+    },
+    {
+      "path": "assets/lidar_link.stl",
+      "sha256": "37abc65c696ee8bc92b16498ddebb6b3763e1a25ebf38d80ce43db2867223050"
+    },
+    {
+      "path": "assets/mic_link.stl",
+      "sha256": "6033afecc6d7798628c3482355494c1988148e61b2b2f27c78dbdad09356950e"
+    },
+    {
+      "path": "assets/pointcloud/h00.msh",
+      "sha256": "f0567124c90de2c0ce61d0e0e17e505f39b8f793de722b761765932e404680c7"
+    },
+    {
+      "path": "assets/pointcloud/h03.msh",
+      "sha256": "c9709102374e6d66e55e39f3c00ba984772d1440ce76d783ff6c5389e16e3864"
+    },
+    {
+      "path": "assets/pointcloud/h06.msh",
+      "sha256": "145210f6fe7c5d95cea6eedba157870b69cf6066fb3d6122f3f0b58f50d6a47f"
+    },
+    {
+      "path": "assets/pointcloud/h10.msh",
+      "sha256": "6935b9dc100651f23c5ce468c806fb8e3c114402c87a65355cf20e6749087a13"
+    },
+    {
+      "path": "assets/pointcloud/h15.msh",
+      "sha256": "4a665e75dfc1f3cb1d9777bae01f76bcfe61cac1dd84d0941d0ca204c25f1ebd"
+    },
+    {
+      "path": "assets/pointcloud/h20.msh",
+      "sha256": "e63fec9ecaa82d0f8db7c4468baca865fd0f62a0dc2a7a7b8f1c52cecdec523a"
+    },
+    {
+      "path": "assets/pointcloud/h30.msh",
+      "sha256": "3a0a7abb093baba502738b4b559df1b6398a97220145e786ad1e61a7841b6eb5"
+    },
+    {
+      "path": "assets/pointcloud/h45.msh",
+      "sha256": "4c9ea3f87882f5d4aaecc4bd5d9f6e898f217299bc0c0831bf3b27440d094904"
+    },
+    {
+      "path": "assets/screen_link.stl",
+      "sha256": "f54fd043653df9fc4d94a79388d987ad071856bfe6fa61c7422dc9a976382057"
+    },
+    {
+      "path": "assets/screen_link_collision.stl",
+      "sha256": "3d8f990c68f9407267b5a7f6c2dfeebb5e73061df5983498ac007eb519505fdd"
+    },
+    {
+      "path": "assets/speaker_link.stl",
+      "sha256": "17d8a3dae83dbad3bfd6590c0a94c75bf25dfcb7bb86c6d5256923a5b2fe095c"
+    },
+    {
+      "path": "assets/usc/b001_ohe.obj",
+      "sha256": "a0e9c701c056c00232a301809135e04e99689c285b44bff95919187783f229e8"
+    },
+    {
+      "path": "assets/usc/b002_har.obj",
+      "sha256": "aa5c62bc0c4e1d4b348f385c18a7f0556012a6e5a27a89507e31e580ee7c0a28"
+    },
+    {
+      "path": "assets/usc/b003_ger.obj",
+      "sha256": "49a9540d94a46af7befddd3c65939fa4d26991a74bf8c327db47bb67f712c0c4"
+    },
+    {
+      "path": "assets/usc/b004_icon_plaza.obj",
+      "sha256": "48b5bb7b27f9b3c3ae83d01e4f0a452b15730de6399afd9b9483c780084d1259"
+    },
+    {
+      "path": "assets/usc/b005_ped.obj",
+      "sha256": "c510b05518ea8e40bd112569ed1cdbd44cb550ff979347e48703af8b563e2ca0"
+    },
+    {
+      "path": "assets/usc/b006_ugb.obj",
+      "sha256": "c91ec72be71fbbc60a0fee89fa63a9a2606f374bd3cc9227db7a3bd01e64a053"
+    },
+    {
+      "path": "assets/usc/b007_urc.obj",
+      "sha256": "83e2c3311f41e9ec48b6ccf2fb59fe918c33bc1d67b68c62d89a2e6ec05bbe02"
+    },
+    {
+      "path": "assets/usc/b008_mhp.obj",
+      "sha256": "248aa8be5ae902e22cc9f50277c70ae15cd43cd5bf2d452d015430c1f21ebe16"
+    },
+    {
+      "path": "assets/usc/b009_dmc.obj",
+      "sha256": "d26b577a97665f1c567143595d9c49909a44ff1e3550925b174ce78d104cff01"
+    },
+    {
+      "path": "assets/usc/b010_zhs.obj",
+      "sha256": "3c8569df02e4662613406666c2bb7ee6025fb68f28d9ed1c77f65c990ce5d382"
+    },
+    {
+      "path": "assets/usc/b011_dcc.obj",
+      "sha256": "a219fb3615a864303d5cce5fb43d6b544c853da19ca0e93b04e0a38406da9f38"
+    },
+    {
+      "path": "assets/usc/b012_evk_hrh_bsr.obj",
+      "sha256": "c075bd1d0f66dec7063484c9ccc76798bb44a974476919e63259067d5dc41875"
+    },
+    {
+      "path": "assets/usc/b013_dml.obj",
+      "sha256": "7f86ab66f3b15e13bacbf43c2ea2653e781a5bb5f12d74132b94ccbd78d6885e"
+    },
+    {
+      "path": "assets/usc/b014_stu.obj",
+      "sha256": "f43540bb91299dee7b1d9479f65a03ff0b0037d52fdc36b0ce4cfd72659475fa"
+    },
+    {
+      "path": "assets/usc/b015_trh.obj",
+      "sha256": "4422212a48d31e4a094f4b8396706c80de9055dbcd9a59477aed556ad2a8b40c"
+    },
+    {
+      "path": "assets/usc/b016_building.obj",
+      "sha256": "eaf5a3188d9323dd8a8f32b654f8fdc233648491743bf793e7935aba4a3497dd"
+    },
+    {
+      "path": "assets/usc/b017_building.obj",
+      "sha256": "00b30275072247065cefe1bc85103d1b890d9ab15a6df54cc3c7f0ea94f5dab0"
+    },
+    {
+      "path": "assets/usc/b018_university_gateway.obj",
+      "sha256": "1d3422d49f7930ca8df2bc0d83a9b399a7096f2ed46e4ec97b190059834fdc3a"
+    },
+    {
+      "path": "assets/usc/b019_building.obj",
+      "sha256": "9512605a1b14b56c53f95d5584e6ebdf445bdf5b6f3ca8a149b2a93e4e3415f6"
+    },
+    {
+      "path": "assets/usc/b020_building.obj",
+      "sha256": "11ed89a1baa95e37211dd256fff66bd5a03652c5a599fd1bf4e7efc80a6af995"
+    },
+    {
+      "path": "assets/usc/b021_mcmorrow_residential_college.obj",
+      "sha256": "254fa428e89bee4c234232be63bcb7f7853409b9c55224244f11fef9f54d811b"
+    },
+    {
+      "path": "assets/usc/b022_law.obj",
+      "sha256": "14e475ecdda8454eb71db71b176c21481110186175171fcb0692037a13818904"
+    },
+    {
+      "path": "assets/usc/b023_hoh.obj",
+      "sha256": "7a972059b1665bfbfdb6478c5ec329cbccf4958f6215744aaae337c42a8bc0ea"
+    },
+    {
+      "path": "assets/usc/b024_her.obj",
+      "sha256": "df5cd997b4fd432a659f8e5339fa954f3ef3b46da3d2d890901bb7b31c4049c7"
+    },
+    {
+      "path": "assets/usc/b025_north_parking_structure.obj",
+      "sha256": "4a6a7d8e185a2319272a021fd298a930eec1eadcb0db29a87a8678140b85ae31"
+    },
+    {
+      "path": "assets/usc/b026_bfc.obj",
+      "sha256": "5187e0429cf1a9e5184b8f0e0cea91f349ae2f1c60847d7f8e4e7975f43da6bd"
+    },
+    {
+      "path": "assets/usc/b027_bhe.obj",
+      "sha256": "d4174a1098983e0726f7ee2246a0ab7a9ea1c446f2ceab82585eeb521fdb7040"
+    },
+    {
+      "path": "assets/usc/b028_bri.obj",
+      "sha256": "36b2f1559bcda8cb9f585e85151d64955b472870fd3a3975b9056ddf829ed635"
+    },
+    {
+      "path": "assets/usc/b029_jhh.obj",
+      "sha256": "86054523c97a07a66f2e426763e902e35353e5835e69756bd37dda8d898fcd22"
+    },
+    {
+      "path": "assets/usc/b030_ahf.obj",
+      "sha256": "8dce6066115fabbda107ce05a14ba09252d1984df748f8b0f6cc348764db13c1"
+    },
+    {
+      "path": "assets/usc/b031_tgf.obj",
+      "sha256": "a18dde2e705900a476eff3c3e84de6ffe238c7dd944b86fd411b1331aa8ca5c9"
+    },
+    {
+      "path": "assets/usc/b032_kdc.obj",
+      "sha256": "0e238fbeb630c69a4d3a96974dec3c1a286289a391fb08366c80aca502a20aee"
+    },
+    {
+      "path": "assets/usc/b033_alm.obj",
+      "sha256": "02569b5b008843fbf140aef021deb1baaf1eea074120bb0eb12653ccf514755c"
+    },
+    {
+      "path": "assets/usc/b034_sks.obj",
+      "sha256": "6ba2b6d04bb93558be0bc2c281fcc5f932ce25413db197b3cc35f5480261edb2"
+    },
+    {
+      "path": "assets/usc/b035_ksh.obj",
+      "sha256": "296e48d214e37a6a551a8bdb4f40686d6a5f05ae5fe8dd9041e1f3df8bc514d7"
+    },
+    {
+      "path": "assets/usc/b036_tcc.obj",
+      "sha256": "b637e61a195ed3103d035dd62dce0710e16f7e2493ead2cd02ce4e18dfff7df6"
+    },
+    {
+      "path": "assets/usc/b037_hsh.obj",
+      "sha256": "2ed58628f8b91d4642025b924d7fce86f0267226146d4d6ab72c96d2f2af709e"
+    },
+    {
+      "path": "assets/usc/b038_acc.obj",
+      "sha256": "8ec8374e0396f46201383e9c05106214cadf28463b3c86ad106b344d14fe120b"
+    },
+    {
+      "path": "assets/usc/b039_vpd.obj",
+      "sha256": "871995fe90ada8fa930f9925692aa23f01f23c4bc0cd9cd9ad75cb0e6c91ff57"
+    },
+    {
+      "path": "assets/usc/b040_jmc.obj",
+      "sha256": "c3bc31259d719508411718eb2b47a61f42d5fcf85ba9170609159a28867793dc"
+    },
+    {
+      "path": "assets/usc/b041_century_apartments_2.obj",
+      "sha256": "cc17bcfa1115055c287992a199307fe43e46eb8991f1c2e465c06950bb1381ec"
+    },
+    {
+      "path": "assets/usc/b042_ocw_cem_ljs.obj",
+      "sha256": "0490016d0e7927e19f852f69e14b16d99396618ef610a6c1af9a307713f66992"
+    },
+    {
+      "path": "assets/usc/b043_ahn.obj",
+      "sha256": "f257396898c16a122b7fb341255c52f5f66d56d6fa9f44e902a11c5a4d203f81"
+    },
+    {
+      "path": "assets/usc/b044_mus.obj",
+      "sha256": "045084efcdcde54c0087e14eb3e8684831fc8f4df3ca5d63a0be46a0c79bc521"
+    },
+    {
+      "path": "assets/usc/b045_asc.obj",
+      "sha256": "369a51ee36f14e4c906a2144248da9a95092f8db64d640e1ed1ce823c37d9981"
+    },
+    {
+      "path": "assets/usc/b046_parkside_arts_and_humanities_residential_college.obj",
+      "sha256": "0082d1864fc1064a9e2ad055116f435cfbc9955974ff568c6049c3b3d37a1847"
+    },
+    {
+      "path": "assets/usc/b047_bit.obj",
+      "sha256": "0950fbac849b026df2e58b7073bd3fc4779b07ec590742585298a1efa0b51c9c"
+    },
+    {
+      "path": "assets/usc/b048_adm.obj",
+      "sha256": "a744321ba0149598cadc47f32652ad5ea07c013daf3bee00845b80caa8abb107"
+    },
+    {
+      "path": "assets/usc/b049_cas.obj",
+      "sha256": "051720a86bb123c17ced35546bc5953623e789282f99c6aaca4c683753f6337c"
+    },
+    {
+      "path": "assets/usc/b050_clh.obj",
+      "sha256": "9ddcc46f556fa39cf8373234665276d96960ee1d40659c560d52d984355c6677"
+    },
+    {
+      "path": "assets/usc/b051_drb.obj",
+      "sha256": "4063de95f3c0c59c75da5150341de7e7d340c18c129738665d40230e82763241"
+    },
+    {
+      "path": "assets/usc/b052_esh.obj",
+      "sha256": "95e2d3741547a9b484df03bd92fa4fd900845c5cba8913be684b4f04642619b1"
+    },
+    {
+      "path": "assets/usc/b053_fig.obj",
+      "sha256": "19c88e05fdb860cecc5931609bc1c712760357a79f6893b6ef6a31de6e3221ae"
+    },
+    {
+      "path": "assets/usc/b054_ssc.obj",
+      "sha256": "333fed015dfa8e54e1b2e553a48f96e086ad9e0ca6cba31b3ac5c725e887e8a5"
+    },
+    {
+      "path": "assets/usc/b055_gec_gap.obj",
+      "sha256": "c0171eec4f5462c4a487f1dfa31faf8bb2905d325bc202ee41b00888f218d15b"
+    },
+    {
+      "path": "assets/usc/b056_gfs.obj",
+      "sha256": "ab7f4ad8d3e2c6ff4119491c54fdda0305300014974851b870615f531c86fd47"
+    },
+    {
+      "path": "assets/usc/b057_hnb.obj",
+      "sha256": "9536e0049c9a91634d70578825197a5aecc901a2fed270f56c4dacce4bf90602"
+    },
+    {
+      "path": "assets/usc/b058_eeb.obj",
+      "sha256": "91bad7c22decf80a0df2b5f2937bdda2980a6384d261ae0e5b7ae064b108569b"
+    },
+    {
+      "path": "assets/usc/b059_irc.obj",
+      "sha256": "27e0afd64be7257b75e7d1514b07ef253c1eb5f4eb75d504c3ee0411a3d08bda"
+    },
+    {
+      "path": "assets/usc/b060_rri.obj",
+      "sha256": "c08ae33f2b60783ea4c43f2df9da9ea4a2a0992cc1c25f51bf016dc796b8fcd8"
+    },
+    {
+      "path": "assets/usc/b061_jefferson_building.obj",
+      "sha256": "c6c4ce43ac604c35a8265339efe67f7c4a10060bb01079149af5a4f86e1a78a3"
+    },
+    {
+      "path": "assets/usc/b062_jws.obj",
+      "sha256": "68c772301fb9cccd1fe1169e91d21dac66e62ed55182f61929c486cd3d2beb5d"
+    },
+    {
+      "path": "assets/usc/b063_jep.obj",
+      "sha256": "ca3853a29a6b62714bab8c2a364925e9b7149ed5ef75f7b6e616b7605ad313e4"
+    },
+    {
+      "path": "assets/usc/b064_kap.obj",
+      "sha256": "b8749468b676c41cd7f14b8e921ccd65b66e710bac9de48e34116e6a1b4624cf"
+    },
+    {
+      "path": "assets/usc/b065_nct.obj",
+      "sha256": "c913b1e6020179e44dbe77f2f00d735a4012f0203889a03931a7e76ace7a2c9e"
+    },
+    {
+      "path": "assets/usc/b066_lvl.obj",
+      "sha256": "5586559ac9a8e08c480922b22388ea71d59856834018083ebd28d5b48ae60e84"
+    },
+    {
+      "path": "assets/usc/b067_lrc.obj",
+      "sha256": "1fe217a362b274661f4e86e336f7f804730b77d37f9d680f43a92f8712f61138"
+    },
+    {
+      "path": "assets/usc/b068_mrf.obj",
+      "sha256": "2d99e2ff61e5b3579c15bf246e9cbec61cc04a8f489122de91d1dc3e0bfd3400"
+    },
+    {
+      "path": "assets/usc/b069_bmh.obj",
+      "sha256": "c3f043a518ec93d19477cb4c6ff2773ebfeb5fdf06073eb8045c6d8147d094c5"
+    },
+    {
+      "path": "assets/usc/b070_pce_hed.obj",
+      "sha256": "d67c0bbc3291164ed273039e839b6451cec2bbd0c7caec76b6671f65bfd2c3b2"
+    },
+    {
+      "path": "assets/usc/b071_psa.obj",
+      "sha256": "e0d28e76630a71ec5da9f4e878e8a0fe0a09b8363e32c534243fb43a616561b3"
+    },
+    {
+      "path": "assets/usc/b072_psb.obj",
+      "sha256": "877f6793c0b60586a326503a58aa94d4bc8a2ddbef4fea43d00fa011485985d4"
+    },
+    {
+      "path": "assets/usc/b073_psd.obj",
+      "sha256": "7c174fa85de18a87dbe40991d85448062a054fa9685342fe147c663dc0b39659"
+    },
+    {
+      "path": "assets/usc/b074_eps.obj",
+      "sha256": "c7e5fb9c27b80578306ec8995150bb0ae311ee15300a1b893bd158bcaff2d32f"
+    },
+    {
+      "path": "assets/usc/b075_psx.obj",
+      "sha256": "827a3b3dd95c06415e41d9e7f6859871827b7bc5f184eb70bd5356b96ab377f9"
+    },
+    {
+      "path": "assets/usc/b076_pks.obj",
+      "sha256": "f6cad0cb25e407a7fdbdafd4e838f606fef2b02a3a957ba191ee9db8b311c758"
+    },
+    {
+      "path": "assets/usc/b077_jkp.obj",
+      "sha256": "b6619311531207e62523985fc8f34f5b45221b34029245f0d725e3762d39799d"
+    },
+    {
+      "path": "assets/usc/b078_phe.obj",
+      "sha256": "9f00ec85acfdc9592a768b9853150fc2b792e4b3c63b7e82d5786460acf936c9"
+    },
+    {
+      "path": "assets/usc/b079_uhr_ush.obj",
+      "sha256": "c2f44e791bcb5137b3e305812479e982622e10ccafe8c6d66caf81e05eee0287"
+    },
+    {
+      "path": "assets/usc/b080_wah_mbc.obj",
+      "sha256": "b705bd6966fdce55be9cc1d921617fc8ecab7a1366071ebfa3a759e7d317e1c2"
+    },
+    {
+      "path": "assets/usc/b081_rth.obj",
+      "sha256": "02d28ee136694dfb44a3b61e4a912f68b0cfac3535fdcfa7aea56ce49f0a2de7"
+    },
+    {
+      "path": "assets/usc/b082_sal.obj",
+      "sha256": "d0b008abeaa61adc8968f28c7d7dee55888fc779b12128d07a0f5d1f69bec10e"
+    },
+    {
+      "path": "assets/usc/b083_scd.obj",
+      "sha256": "469eef8dcfe15985cc3de5919e119eddd13b364438aa7c88be3c5fa6349d79fd"
+    },
+    {
+      "path": "assets/usc/b084_school_of_cinematic_arts_sca.obj",
+      "sha256": "3c74af113ddfcd72c29abc8903415120e7dc4724d003a332d5a386966c3790a5"
+    },
+    {
+      "path": "assets/usc/b085_scc.obj",
+      "sha256": "b3d6a0e5be2394675fd5d930b795653051b3d891f5a846687e1c89ceee96b39b"
+    },
+    {
+      "path": "assets/usc/b086_sce.obj",
+      "sha256": "bfd234547e9cb3840d4e8ef1685760c7df4e5a71c257ab3c705115274032eea3"
+    },
+    {
+      "path": "assets/usc/b087_sci.obj",
+      "sha256": "f7bf954e94527a24cf8fa5f12bff726a3a84a07321f4db106a7181a630708f4b"
+    },
+    {
+      "path": "assets/usc/b088_scx.obj",
+      "sha256": "e674166317b5503dd1d2c21665f98723f54a6d75cf0f275ad4e3c60d0f313372"
+    },
+    {
+      "path": "assets/usc/b089_scb.obj",
+      "sha256": "5cec2d87721aef3f0c77b48f97d9c43c75c72f94fc42c2fd98b3c1bc0ca79b42"
+    },
+    {
+      "path": "assets/usc/b090_sgm_dni.obj",
+      "sha256": "504bed32011816ee9505937b0f0545f08d381114aa22f961448fd11ee4ee58ee"
+    },
+    {
+      "path": "assets/usc/b091_sos.obj",
+      "sha256": "24bf1bd11c2b643fe7f06fae931f3906fef218dc77e771ca9c79f450d1131b0a"
+    },
+    {
+      "path": "assets/usc/b092_swc.obj",
+      "sha256": "41f0d4500a49d4b14cb35f06948d0e96f5a363d38ab15d9fd6f843172a5184f0"
+    },
+    {
+      "path": "assets/usc/b093_lhi.obj",
+      "sha256": "20afa0c8967427630ad340c8ad38d9a441f48d79ed80f240375c1e33b1fb59db"
+    },
+    {
+      "path": "assets/usc/b094_sto.obj",
+      "sha256": "e58e9733b25ca420cbc3c42f7663bff09e8f78e33d8e7f5915beedb527ec3b6c"
+    },
+    {
+      "path": "assets/usc/b095_thh.obj",
+      "sha256": "65db9b796ef8205450b1084915f779ff3d23e9b9ad2389b072c47302da1fd504"
+    },
+    {
+      "path": "assets/usc/b096_ttl.obj",
+      "sha256": "60f79453ecc1ab92c366d642be1a9a95572b5cc015f607b10efcea89a29f0d82"
+    },
+    {
+      "path": "assets/usc/b097_tmc.obj",
+      "sha256": "be3c7be12455d6c6daea6fa4a27807ec2a8d2e7593a65ad902b15ff9c7127e51"
+    },
+    {
+      "path": "assets/usc/b098_bks.obj",
+      "sha256": "83c33d1268dc441ffdff1b24fc6cae5d730c5190da5a7a18b48bef1e74d6849b"
+    },
+    {
+      "path": "assets/usc/b099_dab.obj",
+      "sha256": "1267acf75a895d5f919c6eea3ef9f76610e8219db718adf5d8572b5b9995e5ad"
+    },
+    {
+      "path": "assets/usc/b100_rhm.obj",
+      "sha256": "3cf2d7c3ee8c5b6904c32dd4c4e5ccca767e96eff216b7364f3d0358c9d75c7c"
+    },
+    {
+      "path": "assets/usc/b101_vhe.obj",
+      "sha256": "e4fb779a35ed9f20ab76fa7c63ef2b3def2fc54636f19048c69c1d2acad8283b"
+    },
+    {
+      "path": "assets/usc/b102_wph.obj",
+      "sha256": "e0cb1baa0cec9758a7b18d590501aeb12e17418c891f08ceb4bad201ddcc7c5a"
+    },
+    {
+      "path": "assets/usc/b103_ann.obj",
+      "sha256": "28a611c58421d37e148fd6a2a62a3df4ec687b1df8fe1d3c34b21dab9824a1b0"
+    },
+    {
+      "path": "assets/usc/b104_den.obj",
+      "sha256": "c6f09ffaf1e20c42147a55877f07a0768049a1240a1db8556edf5f8b97d75336"
+    },
+    {
+      "path": "assets/usc/b105_ctf.obj",
+      "sha256": "c5cacdd4c873a09eb3a932926735640aae22118670ae752cd1bf8a079633278e"
+    },
+    {
+      "path": "assets/usc/b106_ctv_aes.obj",
+      "sha256": "3f1a0412b0f974c7fd8077f26fb61817657b3802b85c0f79d7ec8b58cf73b550"
+    },
+    {
+      "path": "assets/usc/b107_mcalister_academic_resource_center.obj",
+      "sha256": "6dc64fc4bf7b2145cf9c34c5aa3c4565b89930d6cf3a4e90542192b729933aca"
+    },
+    {
+      "path": "assets/usc/b108_pso.obj",
+      "sha256": "ab7ebb993672e2697218c66a7bc030fe1a45b32b62fe412926325cea36126f0b"
+    },
+    {
+      "path": "assets/usc/b109_acx.obj",
+      "sha256": "6613934ba4aa7523a583b0e6829a2bcf51b3c52621db435ea2fa368c96314602"
+    },
+    {
+      "path": "assets/usc/b110_building.obj",
+      "sha256": "7fc95144ba76cc8174b764c77e9e66d244b8c153dfc934cb675c277e498f68a2"
+    },
+    {
+      "path": "assets/usc/b111_building.obj",
+      "sha256": "64a74b35f58ad58633ccff4cfd0c03ba74902f4184e10197a657d60f6a8b7583"
+    },
+    {
+      "path": "assets/usc/b112_building.obj",
+      "sha256": "b62afa0ee634e2d3d4231722946141bd4b15095cc849050459f8527659b86ae7"
+    },
+    {
+      "path": "assets/usc/b113_rgl.obj",
+      "sha256": "d3867d9682aa89bd82273a7e969827a457be34da6c24e014574c32a7760a62b6"
+    },
+    {
+      "path": "assets/usc/b114_building.obj",
+      "sha256": "bb45ff6a2209319c638869f9a86cc29b5652952f3856277e980aa16fa5d3ca30"
+    },
+    {
+      "path": "assets/usc/b115_building.obj",
+      "sha256": "367707f909cb45e710bb42c78b33ec0018d40e9d30c328960c4d6c40d51f7a83"
+    },
+    {
+      "path": "assets/usc/b116_building.obj",
+      "sha256": "fbadabdb0a78871e995785a455f41132479ece59147cff92e1f9c84285c8bc3b"
+    },
+    {
+      "path": "assets/usc/b117_building.obj",
+      "sha256": "f463206f3259e4b8da7fb2cf09974783ff93a8b526f9bf92d78d9994c508694d"
+    },
+    {
+      "path": "assets/usc/b118_building.obj",
+      "sha256": "c54d458f96e0e6a57fb2f8317372a44f02d59d7f78ae472aee6deb70efbe1c06"
+    },
+    {
+      "path": "assets/usc/b119_building.obj",
+      "sha256": "290f9b74ee52fa744e38c98a2576d28d6c5f14484126f03d4ea8e3c064bf0d00"
+    },
+    {
+      "path": "assets/usc/b120_building.obj",
+      "sha256": "0bd267dec715513a8083fcb63f4ef1043f879089400fc95e8048ce6e0c2d1b67"
+    },
+    {
+      "path": "assets/usc/b121_building.obj",
+      "sha256": "27a03c66f22838597aa4eaf18365336d60bd25960dbb362510b7df4a69d748b0"
+    },
+    {
+      "path": "assets/usc/b122_building.obj",
+      "sha256": "bf84f4f67e65ab122c2b8a537f2bb6977fa9bb67064f04a397b1a69c3755aa09"
+    },
+    {
+      "path": "assets/usc/b123_uytengsu_aquatics_center.obj",
+      "sha256": "4c026b982918b57e74093c1169314b61a41b291f41a60d9a822440290e65b98b"
+    },
+    {
+      "path": "assets/usc/b124_building.obj",
+      "sha256": "37d5e456128c4313075ff0b4a025d4597753d8d1381aafb4eb89f746ead7bcf6"
+    },
+    {
+      "path": "assets/usc/b125_building.obj",
+      "sha256": "b2d15958801dd2a7e4ceea14a1f711a897c019478af659884bedabfba5f94ed5"
+    },
+    {
+      "path": "assets/usc/b126_lts.obj",
+      "sha256": "a2934871dcde9f6f400810dea1b6cb3a1b83529223c82c421de07d211eead063"
+    },
+    {
+      "path": "assets/usc/b127_building.obj",
+      "sha256": "07d8be7b7a6d4be2b0e7bc9027cca6a74a8e8bc68684c90150b3b1774bd34d00"
+    },
+    {
+      "path": "assets/usc/b128_building.obj",
+      "sha256": "5c406a6060cd9ad62950916ab747a774035ca89dbd603dd609791d1741d02b7d"
+    },
+    {
+      "path": "assets/usc/b129_mts.obj",
+      "sha256": "03b3937727792dc86d8ae9012f990750e9227ed6e95a6b27b85b80212c4c6eab"
+    },
+    {
+      "path": "assets/usc/b130_building.obj",
+      "sha256": "6195a0c2cf347b0a6f48db7eebb16d0cf81710a1cf3838b283b2f8668a450d97"
+    },
+    {
+      "path": "assets/usc/b131_building.obj",
+      "sha256": "aafb4eb70cfeb5db157f74592718a2a5e5c3f3760b4c7e132e9880ef0546ce21"
+    },
+    {
+      "path": "assets/usc/b132_building.obj",
+      "sha256": "584369182d721d681f5ac4ce24f0d47f0f25d03b55268d906eb8dae8900715a8"
+    },
+    {
+      "path": "assets/usc/b133_koh.obj",
+      "sha256": "803560a4f02143f953157f7945c3ce36028160e2f234415093cf5dae71e0b73e"
+    },
+    {
+      "path": "assets/usc/b134_main_office.obj",
+      "sha256": "25fed984bfafe390014d62c9f527dfba966eaea3e40ba6a06bbacd085fc6f7db"
+    },
+    {
+      "path": "assets/usc/b135_building_b.obj",
+      "sha256": "8a8a4a47148bdb1d94790a9ef81c7ffb119253e118a4211415309cbaaf5d363a"
+    },
+    {
+      "path": "assets/usc/b136_building.obj",
+      "sha256": "b81d9d8908e1f14ddc544194d1f1546d5ed4d758368e50dbe406011ac56522dd"
+    },
+    {
+      "path": "assets/usc/b137_building.obj",
+      "sha256": "d5d2ac5055f69099f27d36a6f6a4079f756e972e635a460167e5e6e37ee23951"
+    },
+    {
+      "path": "assets/usc/b138_jessie_l_terry_manor_apartments.obj",
+      "sha256": "de8bcc3f1e5bf629164dd9c2e03078a0dde68b5953ef5a98d3fc7b28a5752964"
+    },
+    {
+      "path": "assets/usc/b139_building.obj",
+      "sha256": "83c6e260e97c12e028c3aa9bc8a11d1e17f192892bcaf6e5b9eed4274e77e3f2"
+    },
+    {
+      "path": "assets/usc/b140_dr_theodore_t_alexander_science_center_school.obj",
+      "sha256": "f076b93c75866e240061382c79c4932f28d053e09643c217cf9ed22f4fc73aa3"
+    },
+    {
+      "path": "assets/usc/b141_natural_history_museum_of_los_angeles_county.obj",
+      "sha256": "7179f60e6678d6e95e5be8607a6f16ba6f7e582445811bb8878acfa6446662db"
+    },
+    {
+      "path": "assets/usc/b142_building.obj",
+      "sha256": "98098f7532ec8b0693547206c8459c6ec0881d095996e35965a951376b068355"
+    },
+    {
+      "path": "assets/usc/b143_building.obj",
+      "sha256": "e337b2a9697213f12e31eddceee21f900e8c26e8235ee9e1b4758c12f95e698d"
+    },
+    {
+      "path": "assets/usc/b144_building.obj",
+      "sha256": "d59197fc69c8cda2c9bb223b504d3e47ed1297f60e2a67b9e179c1d29476cf6d"
+    },
+    {
+      "path": "assets/usc/b145_building.obj",
+      "sha256": "a11597c9c49174c7c209de56b60964b6041a4e9b2eff0137b76e2e046da7e32a"
+    },
+    {
+      "path": "assets/usc/b146_building.obj",
+      "sha256": "f87dbe783c7cd1ee1bd77dccd9a839d323a5b37c7cb30fddbc6bec4b7ccc3853"
+    },
+    {
+      "path": "assets/usc/b147_building.obj",
+      "sha256": "a013a86ed71d5976ad974ce5a8b5ae4f9c2ac9a724873019ca5120d6ccacd5ed"
+    },
+    {
+      "path": "assets/usc/b148_building.obj",
+      "sha256": "64d3bd9aa76171f85128c9f634e8737ccce8e5a61b754df37fb9173f2192226f"
+    },
+    {
+      "path": "assets/usc/b149_building.obj",
+      "sha256": "9df2aa318f199af581eb89ec1dd372bdcbfd3671edb3f476e19eba300f3973c8"
+    },
+    {
+      "path": "assets/usc/b150_building.obj",
+      "sha256": "07fb8c534666a6ac8ce9f19e3543e2e60b49449c13e6d3dac2c1792c4d5321f1"
+    },
+    {
+      "path": "assets/usc/b151_building.obj",
+      "sha256": "360e526aad669deaedac7537cfcc6e5a87c5de5fc83cfb319f23de087b67b55e"
+    },
+    {
+      "path": "assets/usc/b152_building.obj",
+      "sha256": "7ae125510762a5ccbf3644db6f54d613d67c32c6c5a2c91fc26c32ebfa5e599b"
+    },
+    {
+      "path": "assets/usc/b153_building.obj",
+      "sha256": "544c8900c2e58e096351845dea60d204a702a537306e9aa393aba2865ddb97cf"
+    },
+    {
+      "path": "assets/usc/b154_building.obj",
+      "sha256": "c6d753438079a3a39bddf6340aeee275018bd9c0d86ea02a645ce621337de603"
+    },
+    {
+      "path": "assets/usc/b155_building.obj",
+      "sha256": "de3d2bfad52be258170675d8471dde947a3c7c434619f3315ba9c8f0b2f4d19f"
+    },
+    {
+      "path": "assets/usc/b156_building.obj",
+      "sha256": "6ceb40583976f570ebbfa6a9f4ef42ff11b42f522cece3b9414e38edb1c35c37"
+    },
+    {
+      "path": "assets/usc/b157_building.obj",
+      "sha256": "0aa97ae9e333f0f56e8ebbf9f5cb4066fd2d6613eadc2551d20f8aeb9b7c0eaa"
+    },
+    {
+      "path": "assets/usc/b158_building.obj",
+      "sha256": "85c503e099ff00bfbc2ccd94470067869507a7a1ea4c43bf33e7835da46f1e94"
+    },
+    {
+      "path": "assets/usc/b159_building.obj",
+      "sha256": "a8501a9b4c85fa71403748022d72c31e75660e3fd5cddf4615b771f280f2ff54"
+    },
+    {
+      "path": "assets/usc/b160_building.obj",
+      "sha256": "71eaa11978ca354340c1c18b71a750fd701be1edeab060c2741cf0ce29ba08a0"
+    },
+    {
+      "path": "assets/usc/b161_building.obj",
+      "sha256": "b18f6e7d958349f28592e63d51119f08cf23af3cc970b13d17ad0170195b8312"
+    },
+    {
+      "path": "assets/usc/b162_building.obj",
+      "sha256": "dae2561d2cd8ce23a43d18542154e464a2b059e598ce109ed1766293db80828c"
+    },
+    {
+      "path": "assets/usc/b163_building.obj",
+      "sha256": "308efad06b36d2746850ed7038bb61401f4f1fe2d539b033b887038208466f73"
+    },
+    {
+      "path": "assets/usc/b164_building.obj",
+      "sha256": "fdc8e1c7291a0c52fcd37f1662953f2a1c49546531766ef82935f2700613a296"
+    },
+    {
+      "path": "assets/usc/b165_building.obj",
+      "sha256": "a1ad2d8a1b733a1dfe61b7b097b6831438b54dfc2aa6424481da278de9323fa8"
+    },
+    {
+      "path": "assets/usc/b166_building.obj",
+      "sha256": "629af3c509dfc432f06e5efffe5b8792b8e5fed9f2bf34bf6afc479d4d3ad04b"
+    },
+    {
+      "path": "assets/usc/b167_building.obj",
+      "sha256": "62543c3b86c0210d8ea2958bc2cffce339eed08d3533182be59f11ac04f23d0c"
+    },
+    {
+      "path": "assets/usc/b168_shrine_auditorium.obj",
+      "sha256": "0aae8c9e8c6b2e269e5392ae3bc5b7b1d922354879edb61d430e90a3140b466b"
+    },
+    {
+      "path": "assets/usc/b169_our_saviors_parish_usc_caruso_catholic_center.obj",
+      "sha256": "d0756fdaf37f10278877a554cc6bd6f90bf02bb9b463e61a937c62ef4590ab37"
+    },
+    {
+      "path": "assets/usc/b170_building.obj",
+      "sha256": "e4b4b37cd854edc565a35fa77870cf396c4bda4c9edf848c7f10a0b76f5376d8"
+    },
+    {
+      "path": "assets/usc/b171_building.obj",
+      "sha256": "427b7bccd674fbba2e9bed863e02d39bedfde78d64914c81a2ebcd66b60eea75"
+    },
+    {
+      "path": "assets/usc/b172_building.obj",
+      "sha256": "63bf4a835dc2c968c6d3c8e10ea0cf4c29ca9560baee642c5bb143e77187ccd7"
+    },
+    {
+      "path": "assets/usc/b173_building.obj",
+      "sha256": "1e95d32444f2c7a8a0e33a2f732e670d206cc0cbad0d1f6a8ec7afd198d6427d"
+    },
+    {
+      "path": "assets/usc/b174_building.obj",
+      "sha256": "41ae603b0fd3a3c55e7c8ec80155351545cd4da0035494a2957312071d234508"
+    },
+    {
+      "path": "assets/usc/b175_building.obj",
+      "sha256": "c4248adb92093d38b92c4494eca7955a0c580c495bfe582317c065f107bfba80"
+    },
+    {
+      "path": "assets/usc/b176_building.obj",
+      "sha256": "eac9245673dc12c7eca2e72d8841541b9cb98fb41cc1fd79cce82396054f10c5"
+    },
+    {
+      "path": "assets/usc/b177_building.obj",
+      "sha256": "4ad866ac7182e710f78e2dbda68ed4fcb546120de1126f4f34972476962740ba"
+    },
+    {
+      "path": "assets/usc/b178_building.obj",
+      "sha256": "379cefba652bc05d8a27de2aaa08446652b77e38cd8b0abe1b52dddaec753f3a"
+    },
+    {
+      "path": "assets/usc/b179_building.obj",
+      "sha256": "8993ef8af46ba9a75094046c0ea6b1ccbd7f6f583507723db333bfe52f99d039"
+    },
+    {
+      "path": "assets/usc/b180_building.obj",
+      "sha256": "0c2a5796e7e8147ed5014484a75dc1eb8da037cfc72bc401616b83d237fe19e4"
+    },
+    {
+      "path": "assets/usc/b181_building.obj",
+      "sha256": "0cf18b24475a1c415ac3a6760587e81e83a55181d0fb9be0cbca8c857aee20e7"
+    },
+    {
+      "path": "assets/usc/b182_building.obj",
+      "sha256": "65455624c4ac3821a89e0ea1cc91ef0174eebbd65172321213e1c60fbf4ca964"
+    },
+    {
+      "path": "assets/usc/b183_building.obj",
+      "sha256": "59844c2f429132cf68bb439e7031d95586db76790776c450b2d961ed991ae1fb"
+    },
+    {
+      "path": "assets/usc/b184_building.obj",
+      "sha256": "da7a6cb77739d12035c6621390267f0f826bdc5ce3ef76974604f22a4e3e6c0f"
+    },
+    {
+      "path": "assets/usc/b185_adx.obj",
+      "sha256": "5e3d8d413fbfc17561115a09b58c074f0e7477b7aaf58396e1906ad66c51cf0b"
+    },
+    {
+      "path": "assets/usc/b186_building.obj",
+      "sha256": "4fb19737692b14b6584dd46da25e45a9fd75008f3fc675ccd8274e805eaba49e"
+    },
+    {
+      "path": "assets/usc/b187_building.obj",
+      "sha256": "e5037c6460027fbee1b5f3dc7b67de9f9d341df35af7f095bce7b5c1a2857933"
+    },
+    {
+      "path": "assets/usc/b188_building.obj",
+      "sha256": "cc9324fe39a4985c63a04cc0d31a3b10499beff073dff1fde118f04dc57d859c"
+    },
+    {
+      "path": "assets/usc/b189_adx.obj",
+      "sha256": "0ff1d87ff962de35fdd0046c10b6671b7e6d02dd164a14e8e277fa35251dca00"
+    },
+    {
+      "path": "assets/usc/b190_building.obj",
+      "sha256": "e875eecf2d4ed0c9402d025066d14fff65337f42043a537e6d54cc1d11401cbc"
+    },
+    {
+      "path": "assets/usc/b191_building.obj",
+      "sha256": "10efead10a9883701c2424f66f7f198cd836f6f94cd911c3d9032cdaf2110d16"
+    },
+    {
+      "path": "assets/usc/b192_building.obj",
+      "sha256": "90bf3cf7fee8f6b37d3c380624d79a36cfc9437e92b6b8ade03d80e6629868d5"
+    },
+    {
+      "path": "assets/usc/b193_building.obj",
+      "sha256": "605cefd3e578ad56a619d1f34930bbf2705d15a8d7e5e098e095463ce19860a9"
+    },
+    {
+      "path": "assets/usc/b194_building.obj",
+      "sha256": "47970c0ad4be7901f412fe39356aa5880b5ae407eef3265f1b5f3123f7ca9f16"
+    },
+    {
+      "path": "assets/usc/b195_building.obj",
+      "sha256": "c9df04aa1e18aa3ef6baef1b8632623a6bc9f2e585d1bfd6ea626ab982635a1a"
+    },
+    {
+      "path": "assets/usc/b196_building.obj",
+      "sha256": "86f4df2c80b4f59075ea73bc1af0d2ee96a227c7c9547ef433fa14cbb143633e"
+    },
+    {
+      "path": "assets/usc/b197_building.obj",
+      "sha256": "fa6fa0020e462edf31476860ef81ac40f0b1e369c0dcdc59988e9bfe8ca92560"
+    },
+    {
+      "path": "assets/usc/b198_building.obj",
+      "sha256": "6bea1315da3fc00eaa445a86b2ebecacb109c650e2332a29e198e1535a12b81c"
+    },
+    {
+      "path": "assets/usc/b199_building.obj",
+      "sha256": "dcc20f79da00d0f5bf67444529691621b95ab53801bdee1f7076169606c520c3"
+    },
+    {
+      "path": "assets/usc/b200_building.obj",
+      "sha256": "53b6f0511d57a813fa5f426b6ac5511ace5f50fd7560e3c33aba1f5e04662b9b"
+    },
+    {
+      "path": "assets/usc/b201_building.obj",
+      "sha256": "6d3b1c6664928da0241aed0986457a8a47e6d10a4edbacea159e06397c9e9933"
+    },
+    {
+      "path": "assets/usc/b202_building.obj",
+      "sha256": "b05384738f89b7ab56aac352c6cc1048f8584d6fef472c232bfd3eda243a9b3d"
+    },
+    {
+      "path": "assets/usc/b203_building.obj",
+      "sha256": "b0fdd88e6039190bd20f518795dba867d70838a00a3d3ded61c4da2cdaf9ddd9"
+    },
+    {
+      "path": "assets/usc/b204_building.obj",
+      "sha256": "b89ca22a6797cfe92f1270df300fe58c3cb633773b8640f06e1930be688cba11"
+    },
+    {
+      "path": "assets/usc/b205_wallis_annenberg_building_for_science_learning_and_inno.obj",
+      "sha256": "5f273d2631f0d4e173342fd88987f4fe389377772d126777ede743f6916afb19"
+    },
+    {
+      "path": "assets/usc/b206_building.obj",
+      "sha256": "01a011452a26341debe2b7ac9ac765d245e76ed137f4559df6064db96a3d5e7c"
+    },
+    {
+      "path": "assets/usc/b207_building.obj",
+      "sha256": "931cf54215e1be68a113b5cd808d9045e7ec4a3f3bff38ca1057a5da06a8a04e"
+    },
+    {
+      "path": "assets/usc/b208_building.obj",
+      "sha256": "dea6078f462c0c4a26c0a25b42b0546831ec6730f5a9de4da1711d2d7dc631f5"
+    },
+    {
+      "path": "assets/usc/b209_building.obj",
+      "sha256": "54603b710efdf003fc242c30e0410eb5b1fa6779c393b9bda3031ce39ce97c0e"
+    },
+    {
+      "path": "assets/usc/b210_building.obj",
+      "sha256": "196d6f2d0da77b9c9d1c072de2d8273201b4aaeca114b34f99df7b24f4103825"
+    },
+    {
+      "path": "assets/usc/b211_building.obj",
+      "sha256": "94c3b7d7e6cfd90d3a2937d58e45c7e526d49ab7a720d529cef1dc99af48a182"
+    },
+    {
+      "path": "assets/usc/b212_tyl.obj",
+      "sha256": "50d18f0c421896fb46b138cb79e27102fa56a0972d545225daefa93e8a37c0c4"
+    },
+    {
+      "path": "assets/usc/b213_building.obj",
+      "sha256": "a95b377bd74a66cb8231cfca36d39794dde50b6515eb553bfb2eef389928c0de"
+    },
+    {
+      "path": "assets/usc/b214_building.obj",
+      "sha256": "d620aa90f3b72da8d6d23a0f10c1d7b67af2a9128a28f3f1d07bb479b981d3a0"
+    },
+    {
+      "path": "assets/usc/b215_tyl.obj",
+      "sha256": "fad8ddd692941f8a5f0753f0ccefc51f0e01f983eaaa6f5a6757818829e2d6c5"
+    },
+    {
+      "path": "assets/usc/b216_building.obj",
+      "sha256": "90f118d40a952d0c544145e32d4df71b5084ebaafb52a599d4147e79dba08321"
+    },
+    {
+      "path": "assets/usc/b217_building.obj",
+      "sha256": "fa2858dc020e92a7e0112eadfe72330ee892d126fb09766e838dab2ec48d6fb6"
+    },
+    {
+      "path": "assets/usc/b218_building.obj",
+      "sha256": "cc4d41cc58bde59f22cd78ab22dd5d5989e13fd45ac88fd6a9f888eff4fadb89"
+    },
+    {
+      "path": "assets/usc/b219_building.obj",
+      "sha256": "93d3b3d76ec08e69db19571045b2d80b1a5d7c92cdfd5ad70807962a6d494a65"
+    },
+    {
+      "path": "assets/usc/b220_building.obj",
+      "sha256": "a3cb9298c723e4cdeac2535e68e73ef1295c0769d5c5a8d3142d9c59d2175c21"
+    },
+    {
+      "path": "assets/usc/b221_building.obj",
+      "sha256": "2668e6123b129256ca28678fe2d9d3b947b3dbb945edfc2effbdbbf10b8d2403"
+    },
+    {
+      "path": "assets/usc/b222_ptd.obj",
+      "sha256": "4a5fbc40aae5fb02abd2a6a87bbd120e00bb414e3bbd58300903daa9fb0ac0f8"
+    },
+    {
+      "path": "assets/usc/b223_jff.obj",
+      "sha256": "7526e3ff6abe7d1abf075432ec2396443cc14f6870e2940da507b679213779f8"
+    },
+    {
+      "path": "assets/usc/b224_dmt.obj",
+      "sha256": "34200d48b30ba8fbb86cd753020970f2cb2a2d613beb7ace8402457d41da6873"
+    },
+    {
+      "path": "assets/usc/b225_mcc.obj",
+      "sha256": "61e222ed6a1306e2f5de3faf6960895c292b7568836dc63a930f4d800a6f15f9"
+    },
+    {
+      "path": "assets/usc/b226_rrb.obj",
+      "sha256": "ba5dba7ab792898f9c57bec2790e2295d3d5eaf8fd59e0a2a7fcac355863eb52"
+    },
+    {
+      "path": "assets/usc/b227_ssl.obj",
+      "sha256": "eb3d560356ba482f438c1993759afdccfb50fa207f93d03d95e12d26d382ea33"
+    },
+    {
+      "path": "assets/usc/b228_slh.obj",
+      "sha256": "ca9c7fef26acd8ffd608f6d0a67642ea6408e9db7753ef502573a229623e170c"
+    },
+    {
+      "path": "assets/usc/b229_shs.obj",
+      "sha256": "f3b4168e462657510e0e27faed00382344b92524bff24bbc5a3aac5da6f94b41"
+    },
+    {
+      "path": "assets/usc/b230_wto.obj",
+      "sha256": "5bdca94822c456075c9e703542f9db8e7eadec79008ede03f69f2f3f1e01cf3e"
+    },
+    {
+      "path": "assets/usc/b231_building.obj",
+      "sha256": "5a203074dd855a8c1190c9de1ea050966c4e1865d7429e8f076971d1bd450f37"
+    },
+    {
+      "path": "assets/usc/b232_building.obj",
+      "sha256": "df1854f3c85c5eb3072effe66b65508ce8a3e971aa659b10220d0f242fac2af0"
+    },
+    {
+      "path": "assets/usc/b233_building.obj",
+      "sha256": "8b689e2407c6088358661a57a4db91e3178829fc01852289a5bc0441730106b1"
+    },
+    {
+      "path": "assets/usc/b234_mail_stop_and_card_services.obj",
+      "sha256": "2580baae1f463a97e45649a47c4c6c5d6b7bf62802021c6e0234907eed6f39cc"
+    },
+    {
+      "path": "assets/usc/b235_the_little_chapel_of_silence.obj",
+      "sha256": "622015d44c60e17915a623d209747e7d07e250a2a7d1e11b9d37ba6811a36409"
+    },
+    {
+      "path": "assets/usc/b236_cowlings_residential_college.obj",
+      "sha256": "606fe7155d1932175820952c60eab840edb31dd4b03647973e70da2dd6fda059"
+    },
+    {
+      "path": "assets/usc/b237_nbc.obj",
+      "sha256": "f67c1d2c4d88df3d8a85e974f6331c63f52babcaf69a3f5deaf95d431173d0bb"
+    },
+    {
+      "path": "assets/usc/b238_nemirovsky_residential_college.obj",
+      "sha256": "81ef90c5edb25b3b396ec061a314dacbc44c6a0c15b8381c5d12a8eccd304e30"
+    },
+    {
+      "path": "assets/usc/b239_cic.obj",
+      "sha256": "77d938f67f8b6d7c8bafbdfbb019d3684fec2010ed4567970301fde15f554744"
+    },
+    {
+      "path": "assets/usc/b240_mhc.obj",
+      "sha256": "3ba9b6bee0de17c587d64a270dde4af8b6cfb1f259e157e482fce6691a727cf1"
+    },
+    {
+      "path": "assets/usc/b241_honors_dining_hall.obj",
+      "sha256": "9525d9c61055c7831f56f58a8501208f1bb5e044d470c66724afcb37abdc77b1"
+    },
+    {
+      "path": "assets/usc/b242_mcb.obj",
+      "sha256": "a6177c1adc89bff1b9b1cedd1c80fb29f9993c26635a2795fa1385d1e77feb19"
+    },
+    {
+      "path": "assets/usc/b243_shp.obj",
+      "sha256": "1b965ccf09659ffd97e5521f8b7124c99b2983f5cee421e39a0e006294b112a6"
+    },
+    {
+      "path": "assets/usc/b244_university_of_southern_california_hillel_foundation.obj",
+      "sha256": "7be122172f9774dd804cd9c87faefef0e48067b06f76ff42dd7dc224eefa7217"
+    },
+    {
+      "path": "assets/usc/b245_ssci_building.obj",
+      "sha256": "836ea18037a031f93cc20a63e25e8ae76a52e363762e9e091e761c96bbaf6f75"
+    },
+    {
+      "path": "assets/usc/b246_cic.obj",
+      "sha256": "aca9886cea524001a2bc7bd70ae196944f640fa3f4693f72c7da3c7fc3b1cf3f"
+    },
+    {
+      "path": "assets/usc/b247_mrc.obj",
+      "sha256": "e4fc77f3fb8437b5732bca83d8c907a4ec740f96751e6e0e0537c94b5f9c29a7"
+    },
+    {
+      "path": "assets/usc/b248_building.obj",
+      "sha256": "b7f7b8e10d7f87ed02242f5630ba8e2e6422c66fc14d973b8db664956a9b5760"
+    },
+    {
+      "path": "assets/usc/b249_iyh.obj",
+      "sha256": "33466fc230e5885e211d52cc22540899b1beea9b9008355a24f655e90c57bf06"
+    },
+    {
+      "path": "assets/usc/b250_building.obj",
+      "sha256": "a9afd8df79338098edf62c443e7ce6ce91db5c891878a3d7b199d9a8fc509c3f"
+    },
+    {
+      "path": "assets/usc/b251_building.obj",
+      "sha256": "b359733eca09b1a0a93e8e7be48ae183bf7297bd393d14efca1c0fa6c06801d5"
+    },
+    {
+      "path": "assets/usc/b252_building.obj",
+      "sha256": "e08e7641db367701641c7684e0accba906ddd62f1cddf3eb394b0261c7b0365f"
+    },
+    {
+      "path": "assets/usc/b253_building.obj",
+      "sha256": "d2424418619295f8f445b11db38d2292e8a06162d0d7ab978a6e2419f34e0899"
+    },
+    {
+      "path": "assets/usc/b254_building.obj",
+      "sha256": "14794cd4f6d2054504a36c9190770ed69ed3bd85764d523925532ca8aec77460"
+    },
+    {
+      "path": "assets/usc/b255_scs.obj",
+      "sha256": "bc115b678ea576604522ae7bef5072c2e11703dc360e6f246b323ed21f389519"
+    },
+    {
+      "path": "assets/usc/b256_building.obj",
+      "sha256": "7935311ce42bcad0c32c0a6adc9f43c85898284ecbd8925ca1c7e257f5a1b083"
+    },
+    {
+      "path": "assets/usc/b257_gcs.obj",
+      "sha256": "436dd644faf0fc875c21ccb18e79b4aabd4ca9ed5990f4361c9d30bf9b432233"
+    },
+    {
+      "path": "assets/usc/b258_building.obj",
+      "sha256": "f721d4a457f9e7226e5e9deb0d1afb1f4760b9f3fcf75fb08ed8f2dddfc41de5"
+    },
+    {
+      "path": "assets/usc/b259_building.obj",
+      "sha256": "0dce79dffb756b4fc8df5a155fed7b8a27aee3deceaaa0d5c0c8a4ecdbeb0e0b"
+    },
+    {
+      "path": "assets/usc/b260_unmapped_structure_s1_lidar.obj",
+      "sha256": "056b7b7cd59617b78372f24c6659b85f811e3f6b1a7c0f3c7941d8c43c6b1cbd"
+    },
+    {
+      "path": "assets/usc/b261_dni.obj",
+      "sha256": "914f49bca50bfa99bdf61e1ce0d82319314527329fee4460b0f78b51382aab87"
+    },
+    {
+      "path": "assets/usc/b262_unmapped_structure_s3_lidar.obj",
+      "sha256": "c1eab2f6b7c5cab5c93e36ea65e31de27334041dc9d7714feade024f5b56a740"
+    },
+    {
+      "path": "assets/usc/b263_unmapped_structure_s4_lidar.obj",
+      "sha256": "d94e149be9b33c338f54ec1f590cf2b3427f14b8699d9ac6f68265e85a959661"
+    },
+    {
+      "path": "assets/usc/b264_unmapped_structure_s5_lidar.obj",
+      "sha256": "13ff52b9ee71367504f3ee96f0c012ba6bb8eafd71cb14b68facd3f6f37ed9a7"
+    },
+    {
+      "path": "assets/usc/b265_unmapped_structure_s6_lidar.obj",
+      "sha256": "502aa08ddda735840274d4f8d2da771a201adbed1b55ef3b3ed4cc66450e3693"
+    },
+    {
+      "path": "assets/usc/b266_unmapped_structure_s7_lidar.obj",
+      "sha256": "09b929ccc4487a8819e504581001da5db00cb8d93f7f1fd51942d775d8d447ac"
+    },
+    {
+      "path": "assets/usc/building_names_0.png",
+      "sha256": "26604eea3a73051fe4c200c77ecbda70f7ffea14bc8bf37908d3a6ac7640adec"
+    },
+    {
+      "path": "assets/usc/ground_grass.obj",
+      "sha256": "cc54e3005c373ff1b04f92f64eff55e3c25aa4ccb750674494781c833a17ecb5"
+    },
+    {
+      "path": "assets/usc/ground_parking.obj",
+      "sha256": "a784cf46c13c1218956e7d294b1f515a714dc8aa2aa6c7ab1319685dbe5baf12"
+    },
+    {
+      "path": "assets/usc/ground_path.obj",
+      "sha256": "ec405c551c3b7fbba187933c2cd0f227cad82a428712e827c1df4f690afefbfb"
+    },
+    {
+      "path": "assets/usc/ground_pitch.obj",
+      "sha256": "ea097ba19290c0104be3cf739580443c6e59c9edd811813dae3d937dd8254ad3"
+    },
+    {
+      "path": "assets/usc/ground_plaza.obj",
+      "sha256": "6c837e2b712b0ae966c8b69c6c9f1a8a9363bd70514b5715f7776eea89228c94"
+    },
+    {
+      "path": "assets/usc/ground_road.obj",
+      "sha256": "7d430ba387a74fba3b30b8d3088423eb57406161901f280dd313efe0a60eb673"
+    },
+    {
+      "path": "assets/usc/stop_sign.obj",
+      "sha256": "73396797de73bd8c4eb028f2d2a17fd1edff827c85d980bcbe32d756b7f1d0db"
+    },
+    {
+      "path": "assets/usc/stop_sign.png",
+      "sha256": "b04dea080d9bfff88681af4bbce4ee41d2b6f34d99fa5ca451753c69e61c09ff"
+    },
+    {
+      "path": "assets/wheel_left_back_link.stl",
+      "sha256": "f556f00d50f920370254174750529b600f188a6d511c4c68ffc168e5fec7839b"
+    },
+    {
+      "path": "assets/wheel_left_front_link.stl",
+      "sha256": "b9d595539ccf63cde543a8efb62d2595116b46ce08e62c36623c3f3b913d2070"
+    },
+    {
+      "path": "assets/wheel_right_back_link.stl",
+      "sha256": "0573fe0b0bb88cbbd757111d895f47d002e981a35c44e28b4e7e786bfc0ee231"
+    },
+    {
+      "path": "assets/wheel_right_front_link.stl",
+      "sha256": "922ffaf225297e80c4390d7182a5a1309e97dcd8e6200c912956cf6137ba58c3"
+    },
+    {
+      "path": "drive_usc.py",
+      "sha256": "ead83e0dcef45e257603114da6928885d76dcbd1a051988e49356c3a9ae2394e"
+    },
+    {
+      "path": "jetauto.xml",
+      "sha256": "3ec8a2f6681aa809dec2ea3e6ce5c980d865a45f4aa0db9f55018a8887379569"
+    },
+    {
+      "path": "jetauto_sim.py",
+      "sha256": "fbe64b54dbf284dae64548ef85c65578c3d9a9ec01bf2e66a981bcde2a8d97be"
+    },
+    {
+      "path": "scale_map.py",
+      "sha256": "5f2fe602155f2faf63818dbc698001385c43fe155e9d8f9adf4dbcb78eefbda4"
+    },
+    {
+      "path": "source/build_usc.py",
+      "sha256": "24d17f0f410a964a661c85c03ae915472148ed043f1e71945881701629981f04"
+    },
+    {
+      "path": "source/lidar_heights.json",
+      "sha256": "6a31e7a00066a8d5de2b8d6ac38b1c59c4e5d05f6d00f3e9e5badcf47556589d"
+    },
+    {
+      "path": "source/lidar_structures.txt",
+      "sha256": "9d56c4419c3c92f1fc5ba01197eba4bc77a8a2d3a916cdb98031847e991f5012"
+    },
+    {
+      "path": "source/make_map.py",
+      "sha256": "646c44fa1c0dc8628461f9c43048492cbf6931124b34a0c5472a3fe04bf4583b"
+    },
+    {
+      "path": "source/make_pointcloud_files.py",
+      "sha256": "8fefe5f135f7f054a6ab61a633bf392c16a65d60fad02cc72847d32d862fc020"
+    },
+    {
+      "path": "source/make_trees.py",
+      "sha256": "5ed578efdf725b066e045aef24e0354f6aef44fdf585a403d97f24ff779631b6"
+    },
+    {
+      "path": "source/process_lidar.py",
+      "sha256": "a6712ba3b72fcd4019d30c57b2edb77919928aed48c4b6189d4cce31f3c33c56"
+    },
+    {
+      "path": "source/stop_signs_osm.csv",
+      "sha256": "03503f6678202c25c4f1f41786787517240eaecface761af13ac2bcaeb343b16"
+    },
+    {
+      "path": "source/usc_fpm_buildings.geojson",
+      "sha256": "fd6acc566b4f1c100f55c9b81e6933407102b845a41e11b7ce173fcf4e4c34a2"
+    },
+    {
+      "path": "source/usc_osm.txt",
+      "sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b"
+    },
+    {
+      "path": "stop_signs.csv",
+      "sha256": "733aeee60713452fdeb2552ba72d7376d0c3869682f9be838579efbd9b11523c"
+    },
+    {
+      "path": "trees.csv",
+      "sha256": "eb2bf46abfee67f30c9854bd6858b844bcb25c700bb436b789d8a13a5598cc22"
+    },
+    {
+      "path": "usc_buildings.csv",
+      "sha256": "8a50b7d259c9fe766b150d943c97da9bb423200ac4e692997f4022848272fe22"
+    },
+    {
+      "path": "usc_campus.xml",
+      "sha256": "b831241bef1ce4aa715a3dd85df96d733a8f44c87348c5fc4350d75641f6d387"
+    },
+    {
+      "path": "usc_drive.xml",
+      "sha256": "22cc5aa08c5b97597cae766ca906d11e99710965d1f48dd98703b40d12d619f2"
+    },
+    {
+      "path": "usc_drive_1to10.xml",
+      "sha256": "15594daeeb6cb3ed0fc0ed1fe0aa06cdc75967a49f2ced23e4d473c27f1a8d18"
+    },
+    {
+      "path": "usc_drive_pointcloud.xml",
+      "sha256": "eb9727b39d2ab976f6736f156b3d245977056267409d6e8ee17c189981475b53"
+    },
+    {
+      "path": "usc_drive_pointcloud_1to10.xml",
+      "sha256": "af5b1a75f223ee33a002fb1dafbc137ab0819a81640fc07f80cbc3c1c374a755"
+    },
+    {
+      "path": "usc_map.xml",
+      "sha256": "460dd055ee433f8e91ecedf505edbb1e15451e53a49082ae51e588590fb02388"
+    },
+    {
+      "path": "usc_map_1to10.xml",
+      "sha256": "12c97421ad2b457337d827f2e12cafbf3301243dd1c87929672f35a3df1ec81a"
+    },
+    {
+      "path": "usc_map_labeled.png",
+      "sha256": "2e50581e6e99a6c4596b676110cef4b0098b9af5e7c9ad9ef5bd60269cdc55ab"
+    },
+    {
+      "path": "usc_map_pointcloud.xml",
+      "sha256": "49001e635a7cb8571f44d8632352a3e8d709246b298d7dcfff5c00c321022a2b"
+    },
+    {
+      "path": "usc_pointcloud_overlay.xml",
+      "sha256": "70987550ae96c4d48c3e8cb439796d8353e91f27991005f273cd1d14b1c1545d"
+    },
+    {
+      "path": "usc_pointcloud_overlay_1to10.xml",
+      "sha256": "4b547af04c6d938445d790d216ce3e72c9efd5994051a15d23fd0fb75728bccd"
+    },
+    {
+      "path": "usc_pointcloud_topdown.png",
+      "sha256": "0bbcaa407485fb1eddc85bab7206615cfa2f9ca6ad4e2751e2e79058274845f0"
+    },
+    {
+      "path": "usc_trees.xml",
+      "sha256": "b3e9b148837cebb9b09755f7782838e41b435dd920b42b3deeeb279263f4fbce"
+    }
+  ]
+}

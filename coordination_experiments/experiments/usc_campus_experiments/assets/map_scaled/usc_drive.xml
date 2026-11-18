@@ -1,0 +1,18 @@
+<!--
+  USC campus + one Hiwonder JetAuto ("car0_"), ready to drive with drive_usc.py.
+  Spawn: Downey Way, 7 m before the 4-way stop at Watt Way. Move it by editing the <frame> (metres, yaw in degrees).
+  More cars (real or ghost): copy the <frame> block with a new prefix, e.g. "ghost1_".
+  Needs MuJoCo >= 3.3 (for <model>/<attach>).
+-->
+<mujoco model="usc_drive">
+  <include file="usc_map.xml"/>
+  <statistic center="-216.7 -129.1 0.3" extent="4"/>
+  <asset>
+    <model name="jetauto" file="jetauto.xml"/>
+  </asset>
+  <worldbody>
+    <frame pos="-216.67 -129.06 0" euler="0 0 -28">
+      <attach model="jetauto" body="jetauto" prefix="car0_"/>
+    </frame>
+  </worldbody>
+</mujoco>

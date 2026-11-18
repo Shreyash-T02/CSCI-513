@@ -1,4 +1,12 @@
+For the newly supplied 1:10 campus use `--map scaled`; see
+[SCALED_MAP.md](SCALED_MAP.md) for supported runs, cloud coordinates and next steps.
+The original `--map full` remains the default.
+
 # Detailed usage reference
+
+The car demos now include fitted/context/follow camera presets, annotations and
+a live controller/evaluator panel. See [DEMONSTRATIONS.md](DEMONSTRATIONS.md) for
+keys and export options. These displays do not change control/physics behavior.
 
 Commands below run from the `coordination_experiments/` source folder.
 

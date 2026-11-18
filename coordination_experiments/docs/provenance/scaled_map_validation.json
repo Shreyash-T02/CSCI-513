@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-18",
+  "command": ".venv/bin/python run.py campus --map scaled --scene hard_brake --backend lane_qp --pointcloud --render",
+  "seed": 3,
+  "network_delay": "const:0",
+  "network_loss": "none",
+  "run": {
+    "scene": "hard_brake",
+    "backend": "lane_qp",
+    "map_profile": "scaled",
+    "map_scale": 0.1,
+    "pass": true,
+    "safety_pass": true,
+    "objective_pass": true,
+    "min_body_gap_m": 0.3714506455302091,
+    "min_clearance_m": 0.07145064553020913,
+    "physical_contact_steps": 0,
+    "pointcloud_overlay": true,
+    "leader_speed_at_brake_mps": 0.34997437703400186,
+    "settled_seconds": 1.0000000000000007,
+    "artificial_fixture_count": 0,
+    "mapped_surface_pass": true,
+    "max_mapped_surface_excess_m": 0.0
+  },
+  "route_check": {
+    "scene": "hard_brake",
+    "map_profile": "scaled",
+    "sample_spacing_m": 0.1,
+    "scope": "sampled bounding-cylinder contacts with static map; not a continuous clearance proof",
+    "pass": true,
+    "routes": [
+      {
+        "car_id": 0,
+        "samples": 201,
+        "static_contacts": [],
+        "path_length_m": 19.999999999999996,
+        "max_mapped_surface_excess_m": 0.0,
+        "starts_before_request_horizon": null
+      },
+      {
+        "car_id": 1,
+        "samples": 201,
+        "static_contacts": [],
+        "path_length_m": 19.999999999999996,
+        "max_mapped_surface_excess_m": 0.0,
+        "starts_before_request_horizon": null
+      },
+      {
+        "car_id": 2,
+        "samples": 201,
+        "static_contacts": [],
+        "path_length_m": 19.999999999999996,
+        "max_mapped_surface_excess_m": 0.0,
+        "starts_before_request_horizon": null
+      }
+    ]
+  },
+  "verification": {
+    "campus_tests_passed": 22,
+    "isolation_tests_passed": 4,
+    "supplier_files_byte_preserved": 328,
+    "headless_render_inspected": true,
+    "desktop_viewer_manually_tested": false
+  }
+}

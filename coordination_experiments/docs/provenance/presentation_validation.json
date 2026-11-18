@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-18",
+  "campus_tests_passed": 16,
+  "full_merge_control_rows_identical": 3714,
+  "physical_metrics_identical": true,
+  "candidate_braking_pass": true,
+  "gui_manual_tested": false,
+  "headless_frames_inspected": true
+}

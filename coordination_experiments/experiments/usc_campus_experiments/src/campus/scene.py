@@ -7,6 +7,7 @@ import yaml
 
 from fastsim.scenarios import load_scenario
 from . import SCENES, robot_visuals
+from .map_profiles import directory, scale_for
 
 ROOT = Path(__file__).resolve().parents[2]
 MAP = ROOT / 'assets/map'
@@ -17,10 +18,16 @@ def vector(values):
     return ' '.join(f'{float(x):.10g}' for x in values)
 
 
-def definition(name):
+def definition(name, map_profile='full'):
     if name not in SCENES:
         raise ValueError(f'Unknown campus scene: {name}')
-    path = ROOT / 'config' / f'{name}.yaml'
+    scale_for(map_profile)
+    if map_profile == 'scaled' and name != 'hard_brake':
+        raise ValueError(f'{name} has no validated 1:10 route yet. Use --map full for this experiment, '
+                         'or --map scaled --mode sites to inspect its mapped location. '
+                         'Robot footprint and safety bounds are unchanged.')
+    folder = ROOT / 'config' / 'scaled' if map_profile == 'scaled' else ROOT / 'config'
+    path = folder / f'{name}.yaml'
     return load_scenario(str(path)), yaml.safe_load(path.read_text())
 
 
@@ -38,25 +45,33 @@ def expand(path):
     return root
 
 
-def map_tree(pointcloud=False):
-    root = expand(MAP / ('usc_map_pointcloud.xml' if pointcloud else 'usc_map.xml'))
+def map_tree(pointcloud=False, map_profile='full'):
+    map_dir = directory(map_profile)
+    if map_profile == 'scaled':
+        root = expand(map_dir / 'usc_map_1to10.xml')
+        if pointcloud:
+            overlay = expand(map_dir / 'usc_pointcloud_overlay_1to10.xml')
+            for child in overlay:
+                root.append(child)
+    else:
+        root = expand(map_dir / ('usc_map_pointcloud.xml' if pointcloud else 'usc_map.xml'))
     # MuJoCo compiler directories apply to the whole composed model. Resolve them
     # at runtime, so moving this folder never requires editing imported assets.
     for compiler in root.findall('compiler'):
         root.remove(compiler)
-    ET.SubElement(root, 'compiler', angle='radian', meshdir=str(MAP / 'assets'),
-                  texturedir=str(MAP / 'assets'))
+    ET.SubElement(root, 'compiler', angle='radian', meshdir=str(map_dir / 'assets'),
+                  texturedir=str(map_dir / 'assets'))
     # Imported XML uses degrees for Euler rotations. Convert those before choosing
     # radians for the generated lane plants and URDF visuals.
     for node in root.iter():
-        if 'euler' in node.attrib:
+        if map_profile == 'full' and 'euler' in node.attrib:
             node.set('euler', vector(np.radians([float(x) for x in node.get('euler').split()])))
         # No angular joint/actuator ranges are present in the vehicle-free map.
     return root
 
 
-def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili', pointcloud=False, site=None):
-    root = map_tree(pointcloud)
+def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili', pointcloud=False, site=None, map_profile='full'):
+    root = map_tree(pointcloud, map_profile)
     if site is not None:
         root.find('statistic').set('center', vector(site['center']))
         root.find('statistic').set('extent', str(site['extent']))
@@ -66,6 +81,13 @@ def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili
         raise ValueError('Unknown robot visual model')
     if extra.get('fixtures'):
         raise ValueError('Campus demonstrations must use existing map geometry; artificial fixtures are not allowed')
+    # Separate decorative crowns from physical trunks for clear demo views.
+    # Source assets, collision masks, vertices and dynamics are unchanged.
+    for canopy in root.findall("./default/default[@class='tree_canopy']/geom"):
+        canopy.set('group', '5')
+    for geom in root.iter('geom'):
+        if geom.get('name', '').startswith('pc_h'):
+            geom.set('rgba', vector([*map(float, geom.get('rgba').split()[:3]), .22]))
     root.set('model', f'USC map-derived {scenario.name}')
     root.find('option').set('timestep', str(extra['plant']['timestep']))
     root.find('statistic').set('center', vector(extra['view']['centre']))

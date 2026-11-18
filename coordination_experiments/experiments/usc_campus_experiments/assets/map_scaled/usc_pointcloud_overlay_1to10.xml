@@ -1,0 +1,26 @@
+<!-- LiDAR overlay at 1:10 (scale_map.py). Visual only, geom group 1. -->
+<mujoco model="usc_pointcloud_1to10">
+  <compiler angle="radian" meshdir="assets"/>
+
+  <asset>
+    <mesh name="pc_h00" content_type="model/vnd.mujoco.msh" file="pointcloud/h00.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h03" content_type="model/vnd.mujoco.msh" file="pointcloud/h03.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h06" content_type="model/vnd.mujoco.msh" file="pointcloud/h06.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h10" content_type="model/vnd.mujoco.msh" file="pointcloud/h10.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h15" content_type="model/vnd.mujoco.msh" file="pointcloud/h15.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h20" content_type="model/vnd.mujoco.msh" file="pointcloud/h20.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h30" content_type="model/vnd.mujoco.msh" file="pointcloud/h30.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+    <mesh name="pc_h45" content_type="model/vnd.mujoco.msh" file="pointcloud/h45.msh" scale="0.1 0.1 0.1" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="pc_h00" pos="1.64313e-14 -1.86517e-14 -1.249e-15" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.19 0.07 0.23 1" density="0" mesh="pc_h00"/>
+    <geom name="pc_h03" pos="7.54952e-15 -3.01981e-14 -3.83027e-15" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.27 0.39 0.86 1" density="0" mesh="pc_h03"/>
+    <geom name="pc_h06" pos="-3.41949e-14 1.55431e-15 -7.21645e-15" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.13 0.67 0.86 1" density="0" mesh="pc_h06"/>
+    <geom name="pc_h10" pos="1.28786e-14 4.77396e-15 -9.76996e-15" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.18 0.87 0.54 1" density="0" mesh="pc_h10"/>
+    <geom name="pc_h15" pos="2.39808e-14 1.22125e-14 -1.39888e-14" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.64 0.99 0.24 1" density="0" mesh="pc_h15"/>
+    <geom name="pc_h20" pos="-5.68434e-14 1.88738e-15 -1.77636e-14" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.98 0.73 0.21 1" density="0" mesh="pc_h20"/>
+    <geom name="pc_h30" pos="-1.01252e-13 9.99201e-15 -2.84217e-14" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.94 0.35 0.13 1" density="0" mesh="pc_h30"/>
+    <geom name="pc_h45" pos="1.52767e-13 -4.88498e-15 -4.52971e-14" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.6 0.04 0.01 1" density="0" mesh="pc_h45"/>
+  </worldbody>
+</mujoco>

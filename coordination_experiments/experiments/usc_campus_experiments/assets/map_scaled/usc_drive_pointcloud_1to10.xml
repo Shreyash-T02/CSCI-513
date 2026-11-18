@@ -1,0 +1,5 @@
+<!-- usc_drive_1to10.xml + the LiDAR overlay (geom group 1, key "1" toggles it). -->
+<mujoco model="usc_drive_pointcloud_1to10">
+  <include file="usc_drive_1to10.xml"/>
+  <include file="usc_pointcloud_overlay_1to10.xml"/>
+</mujoco>

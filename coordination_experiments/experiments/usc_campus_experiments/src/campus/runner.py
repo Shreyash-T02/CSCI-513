@@ -11,6 +11,7 @@ import mujoco
 import numpy as np
 
 from .scene import build_model_xml
+from .map_profiles import scale_for
 from .map_sites import surface_segments, surface_excess
 from coord_core.agent import Agent, actuation_delay_steps
 from coord_core.messages import LockKind, LockMsg
@@ -19,17 +20,20 @@ from fastsim.channel import Channel
 
 
 class MuJoCoExperiment:
-    def __init__(self, scenario, extra, params, *, seed=0, delay='const:0', loss='none', variant='full', visual_model='shaili', pointcloud=False):
+    def __init__(self, scenario, extra, params, *, seed=0, delay='const:0', loss='none', variant='full', visual_model='shaili', pointcloud=False, map_profile='full'):
+        if not math.isclose(extra.get('map_site', {}).get('map_scale', 1.), scale_for(map_profile)):
+            raise ValueError('Route/map scale mismatch; load definition with the same map_profile')
         if [c.id for c in scenario.cars] != [0, 1, 2]:
             raise ValueError('The three-car runner requires exactly car IDs 0, 1, 2')
         self.scenario, self.extra, self.params = scenario, extra, params
         self.seed, self.delay, self.loss, self.variant = seed, delay, loss, variant
         self.visual_model = visual_model
         self.pointcloud = pointcloud
-        self._surface = surface_segments(extra.get('map_site', {}).get('road_indices', []))
+        self.map_profile = map_profile
+        self._surface = surface_segments(extra.get('map_site', {}).get('road_indices', []), map_profile)
         self.max_surface_excess = 0.
         self.surface_violation_steps = 0
-        self.xml = build_model_xml(scenario, extra, params, visual_model=visual_model, pointcloud=pointcloud)
+        self.xml = build_model_xml(scenario, extra, params, visual_model=visual_model, pointcloud=pointcloud, map_profile=map_profile)
         self.model = mujoco.MjModel.from_xml_string(self.xml)
         self.data = mujoco.MjData(self.model)
         ratio = params.dt / self.model.opt.timestep
@@ -226,6 +230,8 @@ class MuJoCoExperiment:
                 'plant_model': 'planar holonomic test dynamics; URDF inertia/steering not imported',
                 'car_ids': [0, 1, 2], 'future_physical_car_id': 0,
                 'pointcloud_overlay': self.pointcloud,
+                'map_profile': self.map_profile,
+                'map_scale': self.extra.get('map_site', {}).get('map_scale', 1.),
                 'controller_runtime': 'local frozen vendor snapshot',
                 'routes': 'source-map centerlines / within-road lane offsets; no added roads',
                 'map_site': self.extra.get('map_site'),

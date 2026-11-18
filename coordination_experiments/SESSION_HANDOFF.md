@@ -1,4 +1,39 @@
-# Resume point — November 16, 2026
+# Resume point — November 18, 2026
+
+## Latest work: scaled-map integration
+
+User supplied a 1:10 map and explicitly authorized integrating that scale.
+Copied complete package unchanged to campus assets/map_scaled, with provenance.
+`--map scaled` supports map/cloud/site inspection and a source-centerline
+20 m Downey hard_brake route. Full remains default. Vehicle footprint, speeds,
+uncertainty and safety parameters remain unchanged. Do not blindly scale full
+intersection/merge routes: 0.25 m paths cannot fit 0.4 m bounding cylinders.
+Those scaled experiments are explicitly unavailable until existing wider roads
+are selected and validated. See docs/SCALED_MAP.md for commands/results/next steps.
+Raw cloud files remain full-frame; scaled crops transform XYZ explicitly.
+Verified 22 campus tests + 4 isolation checks, source assets unchanged, and full
+scaled candidate braking PASS (0.3714506455 m body gap, no contacts).
+The user requested a local commit of the presentation and scaled-map changes.
+Pushing to GitHub requires a separate request.
+
+## Previous work: demonstration presentation
+
+Added fitted overhead/context/follow cameras, display-only car/goal/region labels,
+route arrows, a live scheduler/CBF/speed panel and final-result hold. F6 changes
+camera, F7 follows cars, F8 annotations, F9 cloud, F10 panel, Space pause. Generated
+demo visuals isolate decorative crowns in group 5 (hidden by default) and make
+the visual cloud translucent; physical geometry, map scale and controllers are
+unchanged. Use --solid-scenery to show crowns, --close-on-finish to auto-close.
+
+All 16 campus tests pass; three presentation tests include bit-identical moving
+trajectories/control logs. Full legacy merge matches all 3,714 prior control-log
+rows and physical metrics exactly. Candidate braking still passes. Headless EGL
+frames were inspected; live viewer interaction was adapter-tested, not manually
+exercised on a desktop. See docs/DEMONSTRATIONS.md and its preview PNG.
+
+The last published commit before this local update is 3c5aa1d.
+Do not automatically push new work. An unrelated untracked top-level
+mujoco_experiments/ was already present before this task; leave it alone.
 
 ## User requirement: use existing campus features
 
@@ -30,7 +65,7 @@ represented source road/path surfaces. No controller sees that ground truth.
 
 Seed-3 legacy runs on these revised routes: intersection, delayed requests and
 merge PASS. Legacy braking FAILS clearance (0.245 m versus required 0.300 m).
-All remain within represented surfaces; no contacts. All 13 campus checks pass,
+All remain within represented surfaces; no contacts. The current 16 campus checks pass,
 including candidate braking. Full candidate comparisons on the revised sites
 remain to be run; do not reuse old invented-layout baselines.
 

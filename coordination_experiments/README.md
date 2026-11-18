@@ -4,6 +4,10 @@ A self-contained workspace for the CSCI-513 connected-car project. All experimen
 code, controller snapshots, map assets and dependency pins live here; the team's
 original project files are unchanged. **All three cars are currently simulated.**
 
+The supplied **1:10 map is now selectable** with `--map scaled`, including the
+point-cloud overlay and a checked three-car braking route. See [scaled-map run
+commands and route limits](docs/SCALED_MAP.md). Original map remains the default.
+
 ## Completed
 
 - Integrated the supplied USC campus map, existing buildings/trees, point-cloud
@@ -17,6 +21,8 @@ original project files are unchanged. **All three cars are currently simulated.*
   CBF investigation tools and ROS source in isolated snapshots.
 - Added a unified launcher, reproducible setup, integration tests, source provenance
   and an annotated [map-location atlas](docs/figures/map_site_atlas.png).
+- Added fitted/context/follow cameras, labeled cars and routes, and a live
+  scheduler/CBF status panel. See the [demo controls and preview](docs/DEMONSTRATIONS.md).
 
 No artificial roads or walls are used in the active campus demos. Earlier invented
 layouts are archived. A genuine single-lane corridor remains unverified.
@@ -39,6 +45,11 @@ Inspect an existing map location, then run the merge demonstration:
 .venv/bin/python run.py campus --scene merge --backend legacy --pointcloud --viewer
 ```
 
+The car demo now opens with an overhead view and status panel. **F6** changes
+views, **F7** follows a car, **F8** toggles annotations, **F9** toggles the loaded
+cloud, **F10** toggles the panel, and **Space** pauses/resumes. The final result
+stays visible until you close the window (`--close-on-finish` opts out).
+
 Other active scenes: `intersection`, `delay_window`, `hard_brake`. Choose
 `--backend legacy` or experimental `--backend lane_qp`. Use `--render` instead
 of `--viewer` for headless EGL PNGs and logs. A desktop display is needed for the viewer.
@@ -56,14 +67,14 @@ ROS 1 sample prefixes remain local; they are not needed for the campus demos.
 
 ## Current results and next steps
 
-The latest campus suite has **13 passing checks**. Seed-3 map-derived legacy runs
+The latest campus suite has **16 passing checks**. Seed-3 map-derived legacy runs
 pass intersection, delayed requests and merge. Legacy braking still misses the
 0.300 m clearance requirement; controller stalls and the scheduler grant-expiry
 issue remain documented. Failed experiments retain their failed verdicts.
 
 Next:
 
-1. Review the existing-map demonstrations and make the camera views/labels clear.
+1. Review the new camera/status views on the desktop and finalize demonstration evidence.
 2. Run broader seed, network-delay and packet-loss comparisons at those locations.
 3. Find and verify a real single-lane passage without adding obstacles or changing scale.
 4. Resolve the CBF/scheduler failures, validate localization and dynamics, then

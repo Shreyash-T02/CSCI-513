@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import time
 
-from . import SCENES, SITE_IDS
+from . import SCENES, SITE_IDS, CAMERAS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -43,7 +43,8 @@ def save_preview(model, data, output, title, *, overview=False, site=None):
     options.geomgroup[4] = 1
     if overview:
         camera.lookat[:] = [0, 0, 0]
-        camera.distance, camera.azimuth, camera.elevation = 1800, 90, -88
+        from .map_profiles import model_scale
+        camera.distance, camera.azimuth, camera.elevation = 1800 * model_scale(model), 90, -88
     with mujoco.Renderer(model, height=720, width=1000, max_geom=max(20000, model.ngeom * 2)) as renderer:
         renderer.update_scene(data, camera=camera, scene_option=options)
         picture = Image.fromarray(renderer.render())
@@ -57,6 +58,8 @@ def save_preview(model, data, output, title, *, overview=False, site=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mode', choices=('map', 'pointcloud', 'three_car', 'inspect', 'check_routes', 'sites'), default='three_car')
+    parser.add_argument('--map', dest='map_profile', choices=('full', 'scaled'), default='full',
+                        help='full campus or supplied 1:10 campus; robot size is unchanged')
     parser.add_argument('--scene', choices=SCENES, default='intersection')
     parser.add_argument('--site', choices=SITE_IDS, default='intersection', help='existing map location for --mode sites')
     parser.add_argument('--backend', choices=('legacy', 'lane_qp'), default='legacy')
@@ -65,6 +68,11 @@ def main(argv=None):
     parser.add_argument('--viewer', action='store_true')
     parser.add_argument('--render', action='store_true', help='save headless PNG previews')
     parser.add_argument('--overview', action='store_true', help='use a whole-campus camera')
+    parser.add_argument('--camera', choices=CAMERAS, help='demo (default for cars), context, follow0/1/2, free or campus')
+    parser.add_argument('--hide-hud', action='store_true', help='hide the controller/evaluator dashboard')
+    parser.add_argument('--no-annotations', action='store_true', help='hide display-only car labels, arrows and goal markers')
+    parser.add_argument('--solid-scenery', action='store_true', help='show opaque tree crowns; physical trunks always remain')
+    parser.add_argument('--close-on-finish', action='store_true', help='close the live viewer when the run ends rather than holding its final result')
     parser.add_argument('--seconds', type=float)
     parser.add_argument('--seed', type=int, default=3)
     parser.add_argument('--delay')
@@ -73,23 +81,32 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=ROOT / 'results')
     parser.add_argument('--crop', nargs=4, type=float, metavar=('XMIN', 'YMIN', 'XMAX', 'YMAX'))
     args = parser.parse_args(argv)
+    from .map_profiles import scale_for
+    map_scale = scale_for(args.map_profile)
+    if args.map_profile != 'full':
+        args.out = args.out / args.map_profile
+    if args.map_profile == 'scaled' and args.mode in ('three_car', 'check_routes') and args.scene != 'hard_brake':
+        parser.error(f'{args.scene} has no validated 1:10 route yet. Use --map full, or '
+                     '--map scaled --mode sites to inspect the location. Vehicle and safety limits remain unchanged.')
     if args.seconds is not None and (not math.isfinite(args.seconds) or args.seconds <= 0):
         parser.error('--seconds must be finite and positive')
     if args.crop and args.mode != 'inspect':
         parser.error('--crop requires --mode inspect')
+    if args.camera and args.mode != 'three_car':
+        parser.error('--camera applies to three-car runs; use --overview for map/site views')
     if args.render and not args.viewer:
         os.environ.setdefault('MUJOCO_GL', 'egl')
     if args.mode == 'inspect':
         from .cloud import inspect, crop
-        report = inspect()
+        report = inspect(args.map_profile)
         if args.crop:
-            report['crop'] = crop(args.crop, args.out / 'junction_crop.ply')
+            report['crop'] = crop(args.crop, args.out / 'junction_crop.ply', scale=map_scale)
         write_json(args.out / 'pointcloud_inventory.json', report)
         print(json.dumps(report, indent=2))
         return 0
     if args.mode == 'check_routes':
         from .validation import check_routes
-        report = check_routes(args.scene)
+        report = check_routes(args.scene, map_profile=args.map_profile)
         write_json(args.out / f'{args.scene}_route_check.json', report)
         print(json.dumps(report, indent=2))
         return 0 if report['pass'] else 1
@@ -102,29 +119,71 @@ def main(argv=None):
     if args.mode == 'three_car':
         from coord_core.config import load_params
         from .runner import MuJoCoExperiment
-        scenario, extra = definition(args.scene)
+        from .presentation import Presentation, save_demo_frame
+        scenario, extra = definition(args.scene, args.map_profile)
         params = load_params(args.params, overrides={'cbf.backend': args.backend})
         network = extra['network']
         exp = MuJoCoExperiment(scenario, extra, params, seed=args.seed,
                               delay=args.delay or network['delay'], loss=args.loss or network['loss'],
-                              visual_model=args.robot_model, pointcloud=pointcloud)
+                              visual_model=args.robot_model, pointcloud=pointcloud, map_profile=args.map_profile)
         model, data, xml = exp.model, exp.data, exp.xml
+        camera_mode = 'campus' if args.overview else args.camera or 'demo'
+        display = {'camera': camera_mode, 'annotations': not args.no_annotations,
+                   'show_hud': not args.hide_hud, 'solid_scenery': args.solid_scenery}
+        write_json(output / 'presentation.json', {**display,
+                   'display_only': True, 'map_profile': args.map_profile, 'map_scale': map_scale, 'controller_changed': False,
+                   'live_keys': {'F6': 'camera presets', 'F7': 'follow next car',
+                                 'F8': 'annotations', 'F9': 'cloud', 'F10': 'panel', 'Space': 'pause'}})
         if args.render:
-            save_preview(model, data, output / 'start.png', 'USC map | ' + extra['map_site']['label'] + ' | three robots')
+            (output / 'controls.png').unlink(missing_ok=True)
+            save_demo_frame(exp, output / 'start.png', **display)
+        captured = False
+        def capture_controls(world):
+            nonlocal captured
+            if args.render and not captured and world.data.time > 1.:
+                states = [r['state'] for d in world.diags.values()
+                          for r in d.get('lock', {}).get('regions', {}).values()]
+                contention = 'WAITING_ACKS' in states and any(s in ('GRANTED', 'INSIDE') for s in states)
+                if contention or world._brake_speed is not None:
+                    save_demo_frame(world, output / 'controls.png', **display)
+                    captured = True
         duration = min(args.seconds, scenario.duration) if args.seconds is not None else None
         if args.viewer:
             import mujoco.viewer
-            with mujoco.viewer.launch_passive(model, data) as viewer:
-                configure_viewer(viewer, model, args.overview)
+            presenter = Presentation(exp, **display)
+            with mujoco.viewer.launch_passive(model, data, key_callback=presenter.key_callback,
+                                             show_left_ui=False, show_right_ui=False) as viewer:
                 started = time.monotonic()
+                next_frame = 0.
                 def sync(world):
+                    nonlocal started, next_frame
                     if not viewer.is_running():
                         return False
-                    viewer.sync()
+                    capture_controls(world)
+                    presenter.process_events()
+                    if presenter.paused:
+                        paused_at = time.monotonic()
+                        while presenter.paused and viewer.is_running():
+                            presenter.update_viewer(viewer)
+                            viewer.sync()
+                            time.sleep(.03)
+                        started += time.monotonic() - paused_at
+                        if not viewer.is_running():
+                            return False
+                    if world.data.time >= next_frame:
+                        presenter.update_viewer(viewer)
+                        viewer.sync()
+                        next_frame = world.data.time + 1/30
                     time.sleep(max(0., world.data.time - (time.monotonic() - started)))
                 summary = exp.run(duration=duration, on_step=sync)
+                while viewer.is_running() and not args.close_on_finish:
+                    presenter.update_viewer(viewer, summary=summary)
+                    viewer.sync()
+                    time.sleep(.03)
         else:
-            summary = exp.run(duration=duration)
+            summary = exp.run(duration=duration, on_step=capture_controls if args.render else None)
+        if args.render:
+            save_demo_frame(exp, output / 'preview.png', summary=summary, **display)
         write_json(output / 'summary.json', summary)
         with (output / 'trajectory.csv').open('w', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=list(exp.rows[0]))
@@ -143,9 +202,9 @@ def main(argv=None):
         site = None
         if args.mode == 'sites':
             from .map_sites import site_report
-            site = site_report(args.site)
+            site = site_report(args.site, args.map_profile)
             write_json(output / 'site.json', site)
-        xml = build_model_xml(pointcloud=pointcloud, site=site)
+        xml = build_model_xml(pointcloud=pointcloud, site=site, map_profile=args.map_profile)
         model = mujoco.MjModel.from_xml_string(xml)
         data = mujoco.MjData(model)
         mujoco.mj_forward(model, data)
@@ -157,10 +216,10 @@ def main(argv=None):
                     viewer.sync()
                     time.sleep(.02)
         title = f'USC map | {site["label"]}' if site else f'USC campus | {args.mode} | visual inspection'
-        print(json.dumps({'mode': args.mode, 'geoms': model.ngeom, 'pointcloud_overlay': pointcloud}))
+        print(json.dumps({'mode': args.mode, 'map_profile': args.map_profile, 'map_scale': map_scale, 'geoms': model.ngeom, 'pointcloud_overlay': pointcloud}))
         code = 0
     (output / 'scene.xml').write_text(xml + '\n')
-    if args.render:
+    if args.render and args.mode != 'three_car':
         save_preview(model, data, output / 'preview.png', title, overview=args.overview,
                      site=site if args.mode == 'sites' else None)
     print(f'Outputs: {output}')
@@ -169,7 +228,8 @@ def main(argv=None):
 
 def configure_viewer(viewer, model, overview=False, site=None):
     viewer.cam.lookat[:] = [0, 0, 0] if overview else model.stat.center
-    viewer.cam.distance = 1800 if overview else model.stat.extent * 2.3
+    from .map_profiles import model_scale
+    viewer.cam.distance = 1800 * model_scale(model) if overview else model.stat.extent * 2.3
     viewer.cam.azimuth, viewer.cam.elevation = (90, -88) if overview else (62, -65)
     if site is not None:
         viewer.cam.azimuth, viewer.cam.elevation = 90, -88

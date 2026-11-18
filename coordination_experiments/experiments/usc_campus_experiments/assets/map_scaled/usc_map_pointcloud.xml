@@ -1,0 +1,5 @@
+<!-- usc_map.xml plus the LiDAR point-cloud overlay (visual only, geom group 1). -->
+<mujoco model="usc_map_pointcloud">
+  <include file="usc_map.xml"/>
+  <include file="usc_pointcloud_overlay.xml"/>
+</mujoco>

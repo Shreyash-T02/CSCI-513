@@ -4,20 +4,22 @@ import hashlib
 
 import numpy as np
 import yaml
+from .map_profiles import scale_for
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'assets/map/source/usc_osm.txt'
 
 
-def roads():
+def roads(map_profile='full'):
+    scale = scale_for(map_profile)
     result = []
     for line, text in enumerate(SOURCE.read_text().splitlines(), 1):
         fields = text.split('|')
         if fields[0] != 'H':
             continue
         result.append({'index': len(result), 'source_line': line,
-                       'kind': fields[1], 'model_width_m': float(fields[2]),
-                       'points': [list(map(float, p.split(','))) for p in fields[3].split()]})
+                       'kind': fields[1], 'model_width_m': float(fields[2]) * scale,
+                       'points': [[float(v) * scale for v in p.split(',')] for p in fields[3].split()]})
     return result
 
 
@@ -28,19 +30,26 @@ def sites():
     return catalog['sites']
 
 
-def site_report(name):
+def site_report(name, map_profile='full'):
     site = dict(sites()[name])
-    all_roads = roads()
+    scale = scale_for(map_profile)
+    site['center'] = [float(v) * scale for v in site['center']]
+    site['extent'] *= scale
+    site['map_profile'] = map_profile
+    site['map_scale'] = scale
+    all_roads = roads(map_profile)
     site['source_roads'] = [all_roads[i] for i in site['road_indices']]
     site['source_sha256'] = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
     site['source_file'] = 'assets/map/source/usc_osm.txt'
-    site['map_units'] = 'metres; no campus or robot rescaling applied'
+    site['map_units'] = 'simulation metres; source coordinates multiplied by map_scale; robot unchanged'
+    if map_profile == 'scaled':
+        site['status'] = 'inspection only; original demonstration feasibility does not transfer to 1:10'
     return site
 
 
-def surface_segments(indices):
+def surface_segments(indices, map_profile='full'):
     segments = []
-    all_roads = roads()
+    all_roads = roads(map_profile)
     for i in indices:
         road = all_roads[i]
         for a, b in zip(road['points'], road['points'][1:]):

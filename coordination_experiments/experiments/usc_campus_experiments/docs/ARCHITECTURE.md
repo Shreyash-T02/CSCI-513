@@ -1,3 +1,8 @@
+Current scale selection and route availability: [SCALED_MAP.md](../../../docs/SCALED_MAP.md).
+`map_profiles.py` defines explicit SI coordinate profiles. Supplied scaled MJCF
+angles are already radians. Map metadata/road widths/cloud crops transform once;
+vehicle dimensions, dynamics and controller parameters do not scale.
+
 > Historical integration report: earlier hand-placed layouts are superseded.
 > Current map-derived locations and rules are in [REAL_MAP_LOCATIONS.md](../../../docs/REAL_MAP_LOCATIONS.md).
 

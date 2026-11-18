@@ -1,0 +1,18 @@
+<!--
+  USC campus at 1:10 + one Hiwonder JetAuto ("car0_"), real size. Spawn: Downey Way before the Watt Way 4-way stop.
+  Drive: mjpython drive_usc.py --scene usc_drive_1to10.xml   (macOS)
+  More cars: copy the <frame> with a new prefix. Positions are in scaled map metres; angles are in RADIANS
+  (the generated map sets compiler angle="radian"), e.g. euler="0 0 1.57" faces north.
+-->
+<mujoco model="usc_drive_1to10">
+  <include file="usc_map_1to10.xml"/>
+  <statistic center="-21.667 -12.906 0.2" extent="2"/>
+  <asset>
+    <model name="jetauto" file="jetauto.xml"/>
+  </asset>
+  <worldbody>
+    <frame pos="-21.667 -12.906 0" euler="0 0 -0.4887">
+      <attach model="jetauto" body="jetauto" prefix="car0_"/>
+    </frame>
+  </worldbody>
+</mujoco>

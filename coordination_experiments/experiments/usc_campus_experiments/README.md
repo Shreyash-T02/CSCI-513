@@ -1,3 +1,7 @@
+**New map:** `--map scaled` selects the supplied 1:10 campus. See
+[run commands and supported routes](../../docs/SCALED_MAP.md). Robot/safety dimensions
+are unchanged; use `--scene hard_brake` for a scaled three-car run.
+
 # Campus demonstrations on existing map features
 
 Use the supplied USC road/path geometry at its current scale. No invented roads,
@@ -36,6 +40,12 @@ and scroll to zoom. The full map and raw clouds are retained; overlay geoms are
 visual only and do not become collision obstacles.
 
 ## Run source-derived routes
+
+Car runs now default to a fitted overhead camera, floating car/goal labels,
+direction arrows and a live status panel. Use F6 to change view, F7 to follow
+a car, F8 for annotations, F9 for the loaded cloud, F10 for the panel, and Space
+to pause. The window holds the final verdict until closed. See
+[DEMONSTRATIONS.md](../../docs/DEMONSTRATIONS.md) for camera flags and exported frames.
 
 ```bash
 ../../.venv/bin/python run.py --scene intersection --backend legacy --pointcloud --viewer
@@ -76,7 +86,7 @@ The PLY has 2,600,180 points; the preserved compressed LAZ header reports
 requires a suitable external reader. The map overlay is a separate reduced
 visual representation. `config/map_sites.yaml` records selected sites and the
 source hash; `tools/build_map_routes.py` regenerates active routes from source
-segments. There are 13 campus integration checks.
+segments. There are 16 campus integration checks, including display/physics isolation.
 
 The parent project supplies a unified setup and command interface. This subsystem
 also retains its earlier local environment/dependency snapshot. Supplier assets

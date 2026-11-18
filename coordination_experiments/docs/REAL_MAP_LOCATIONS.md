@@ -1,5 +1,10 @@
 # Existing campus locations for the planned experiments
 
+November 18 presentation update: the same mapped demos now have fitted/follow
+cameras, car/goal labels, arrows and a live controller panel. The campus suite
+has 16 passing checks. See [DEMONSTRATIONS.md](DEMONSTRATIONS.md); no location,
+map scale, collision geometry or control behavior changed for those displays.
+
 The demonstrations must use features already present in the supplied USC map.
 No invented road branches, corridor walls or parking fanouts are used. The
 previous hand-placed layouts are archived rather than presented as realistic
