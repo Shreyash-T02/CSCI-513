@@ -22,6 +22,7 @@ class Car:
         self.inbox: list[LockMsg] = []
         self.known = True
         self.stop_line = None
+        self.v = 0.0                     # own speed, for the commit-point check
 
     def eta(self, region):
         return (self.eta_enter, self.eta_enter + 2.0)
@@ -43,7 +44,7 @@ def tick(t, cars, drop=lambda m: False):
         peers = [c.view() for c in cars if c is not car]
         inbox, car.inbox = car.inbox, []
         car.stop_line, out, _ = car.client.step(t, car.path_id, car.s, RADIUS, car.eta,
-                                                peers, inbox)
+                                                peers, inbox, v=car.v)
         outgoing += [(car.cid, m) for m in out]
     for src, m in outgoing:
         for car in cars:
@@ -209,3 +210,73 @@ def test_no_grant_before_discovery_when_cars_start_inside_the_approach_zone():
         t += dt
     assert granted_at.get(0) is not None and 1 not in granted_at   # earlier ETA goes first
     assert granted_at[0] >= P.network.tau_max - 1e-9                # only after discovery
+
+
+def stopping_distance(v):
+    """Distance a car at speed v covers before it can stop: actuation delay, then brake."""
+    return v * P.vehicle.t_act + v * v / (2.0 * P.vehicle.a_brake)
+
+
+def test_granted_car_past_its_commit_point_keeps_the_grant_after_the_lease():
+    """Regression (CBF reference encounter, intersection_N seed 1): car 2's lease ran out
+    at 16.55 s while the CBF held it 0.03 m short of the region at 0.164 m/s. It could no
+    longer stop outside (0.30 s actuation delay), gave the grant back, car 3 was granted
+    and car 2 rolled in anyway. A GRANTED car that cannot stop before the region is
+    committed: its lease must not expire and nobody else may be granted."""
+    a, b = Car(0, s=3.0, eta_enter=1.0), Car(1, s=3.0, eta_enter=2.0)
+    t = run([a, b], 0.0, D + 0.1)
+    assert a.state is G and b.state is W
+    lease = a.client.locks[0].lease_until
+    a.v = 0.164
+    a.s = REGION.s_enter(0) - RADIUS - 0.03
+    assert not REGION.inside(0, a.s, RADIUS)                  # still physically outside
+    assert a.s + stopping_distance(a.v) >= REGION.s_enter(0) - RADIUS   # cannot stop
+    sent = []
+    while t < lease + 3.0:
+        sent += [m for src, m in tick(t, [a, b]) if src == a.cid]
+        t += 0.05
+    assert a.state in (G, I)
+    assert not any(m.kind is LockKind.RELEASE for m in sent)
+    assert b.state is W and b.stop_line is not None
+    a.s = 7.3                                                 # a clears the region
+    b.eta_enter = t + 1.0                                     # b's ETA as of now
+    run([a, b], t, t + 0.3)
+    assert a.state is LockState.RELEASED and b.state is G
+
+
+def test_granted_car_that_can_still_stop_gives_the_grant_back_when_the_lease_ends():
+    a, b = Car(0, s=3.0, eta_enter=1.0), Car(1, s=3.0, eta_enter=2.0)
+    t = run([a, b], 0.0, D + 0.1)
+    assert a.state is G
+    lease = a.client.locks[0].lease_until
+    a.v = 0.05
+    a.s = REGION.s_enter(0) - RADIUS - 0.05
+    assert a.s + stopping_distance(a.v) < REGION.s_enter(0) - RADIUS
+    run([a, b], t, lease + 1.0)
+    assert a.state is W and a.stop_line is not None
+    assert b.state is G
+
+
+def test_occupied_uses_the_peers_reported_position_not_dead_reckoning():
+    """A peer that reports being inside blocks the grant even if dead reckoning has
+    already carried it past the exit (and even if it ACKed)."""
+    a = Car(0, s=3.0, eta_enter=1.0)
+    _, out, _ = a.client.step(0.0, a.path_id, a.s, RADIUS, a.eta, [], [])
+    epoch = a.client.locks[0].epoch
+    ack = LockMsg(LockKind.ACK, region=0, from_id=1, to_id=0, epoch=epoch, stamp=0.05)
+    inside_peer = PeerView(car_id=1, p=(0.0, 0.0), v=(0.0, 0.5), radius=RADIUS, tau=0.3,
+                           margin=0.0, known=True, path_id=1, s=7.5, s_meas=6.0)
+    _, _, status = a.client.step(0.05, a.path_id, a.s, RADIUS, a.eta, [inside_peer], [ack])
+    t = 0.05
+    while t < D + 0.5:
+        t += 0.05
+        _, _, status = a.client.step(t, a.path_id, a.s, RADIUS, a.eta, [inside_peer], [])
+    assert a.state is W
+    assert status["regions"][0]["missing"] == []
+    assert status["regions"][0]["occupied"] == [1]
+    # And the other way round: dead reckoning into the region does not block a peer
+    # that still reports itself outside.
+    outside_peer = PeerView(car_id=1, p=(0.0, 0.0), v=(0.0, 0.5), radius=RADIUS, tau=0.3,
+                            margin=0.0, known=True, path_id=1, s=5.2, s_meas=4.7)
+    a.client.step(t + 0.05, a.path_id, a.s, RADIUS, a.eta, [outside_peer], [])
+    assert a.state is G

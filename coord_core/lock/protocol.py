@@ -19,14 +19,17 @@ Rules, all local:
   deferred until the receiver releases.
 - GRANTED needs: an ACK for the current epoch from every contender (every peer on a path
   through the region that has not fully left it), no contender UNKNOWN (fail-safe), no
-  peer's last-known footprint inside the region, and a request outstanding for at least
-  the discovery time tau_max + 1/state_rate_hz. Under the delivery bound (every message
+  peer's last-reported (not dead-reckoned) footprint inside the region, and a request
+  outstanding for at least the discovery time tau_max + 1/state_rate_hz. Under the delivery bound (every message
   arrives within tau_max), any live contender has been heard by then. Without this, two
   cars that start inside the approach zone both see an empty peer table and both grant.
 - Messages from an older epoch than the highest seen from that sender are dropped
   (fencing), so a late ACK or REQUEST cannot create a second holder.
-- A GRANTED car whose lease runs out before it enters gives the grant back (RELEASE plus
-  its deferred ACKs) and requests again with a new epoch.
+- A GRANTED car that can no longer stop outside the region (s + v*t_act + v^2/(2*a_brake)
+  >= s_enter - radius: commands in flight, then braking) is committed and treated as
+  INSIDE: no lease expiry until it reports having passed.
+- A GRANTED car whose lease runs out before it enters, and that can still stop outside,
+  gives the grant back (RELEASE plus its deferred ACKs) and requests again with a new epoch.
 
 `step` performs no I/O: it consumes the inbox, updates the replica and returns the stop
 line and the messages to send.
@@ -112,6 +115,15 @@ class LockClient:
             rl.acked[requester] = (epoch, eta_enter)
         rl.deferred.clear()
 
+    def _committed(self, region: Region, path_id: int, s: float, v: float,
+                   radius: float) -> bool:
+        """True once the car can no longer stop with its footprint outside the region:
+        commands already in flight run for t_act, then it brakes at a_brake."""
+        veh = self.params.vehicle
+        v = max(v, 0.0)
+        reach = s + v * veh.t_act + v * v / (2.0 * veh.a_brake)
+        return reach >= region.s_enter(path_id) - radius
+
     def _contending(self, rl: _RegionLock) -> bool:
         return rl.state in (LockState.WAITING_ACKS, LockState.GRANTED, LockState.INSIDE)
 
@@ -161,11 +173,13 @@ class LockClient:
 
     def step(self, t: float, path_id: int, s: float, radius: float, eta: EtaFn,
              peers: list[PeerView],
-             inbox: Iterable[LockMsg]) -> tuple[StopLine | None, list[LockMsg], dict]:
+             inbox: Iterable[LockMsg], v: float = 0.0
+             ) -> tuple[StopLine | None, list[LockMsg], dict]:
         """Advance the lock replica by one control cycle.
 
         `eta(region)` gives this car's current (eta_enter, eta_exit) for a region; it is
-        only read when a new epoch starts or a grant is issued.
+        only read when a new epoch starts or a grant is issued. `v` is this car's own
+        speed, used to decide whether a GRANTED car is already committed to entering.
         """
         p = self.params
         out: list[LockMsg] = []
@@ -208,8 +222,10 @@ class LockClient:
                     rl.last_send = t
                 missing = sorted(c for c in set(contenders) | unseen if c not in rl.acks)
                 unknown = sorted({c for c, pv in contenders.items() if not pv.known} | unseen)
+                # Reported, not dead-reckoned: extrapolation can carry a peer that is
+                # still inside past s_exit (or a peer stopped at its line into the region).
                 occupied = sorted(c for c, pv in contenders.items()
-                                  if region.inside(pv.path_id, pv.s, pv.radius))
+                                  if region.inside(pv.path_id, pv.s_reported, pv.radius))
                 blocked_unknown = bool(unknown) and p.lock.fail_safe_on_unknown
                 discovering = t - rl.requested_at < self.discovery - 1e-9
                 rl.waiting_on = {"missing": missing, "unknown": unknown,
@@ -222,7 +238,11 @@ class LockClient:
                     rl.waiting_on = {}
 
             if rl.state is LockState.GRANTED:
-                if region.inside(path_id, s, radius):
+                if region.inside(path_id, s, radius) or self._committed(
+                        region, path_id, s, v, radius):
+                    # Physically in, or past the point where it can still stop outside:
+                    # either way the car will occupy the region, so hold it like INSIDE
+                    # (no lease expiry) until it reports having passed.
                     rl.state = LockState.INSIDE
                 elif t > rl.lease_until:
                     # Lease ran out before we got in: give it back, ask again.
