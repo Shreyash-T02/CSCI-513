@@ -61,6 +61,51 @@ needs an existing clear pinch in this map, a better-resolved map of a real
 passage, or another verifiable campus location. Until then, show the candidate
 as a location review, not a successful single-lane experiment.
 
+### Corridor options probed (Nov 19)
+
+`find_natural_bottlenecks.py --spacing 0.25` checks 155,051 samples and finds 92
+apparent pinches, of which 2 pass the contact check. Row 562 (-55.4, 80.5) is a
+dead-end notch in the Bing Theatre footprint and is rejected. The other two
+options were probed with `tools/probe_corridor.py`, which casts left/right
+`mj_ray`s (groups 0 and 3, z = 0.05, 0.13 and 0.30 m) along the source centerline:
+
+**Option A: footway row 359 at (370.92, 287.55), near Jefferson Blvd.**
+On the right, the west facade of building B161 sits 0.77–0.85 m from the
+centerline for the whole s ∈ [-3, 3] m. B161 is an unnamed OSM building, 20.7 m
+tall, collision piece `b161_building_c1054`, which matches the footprint OBJ
+edge. On the left there is no wall. The pinch comes from one mapped tree trunk,
+`tree_2620`, radius 0.23 m, centered 0.39 m left of the line. Clear width is
+under 1.10 m only for s ∈ [0, 0.4] m, with a minimum of 0.977 m at s = 0.2.
+The represented footway is 2.5 m wide, so a 0.63 m channel remains on the other
+side of the trunk, and a 0.4 m robot fits there. This is a point obstacle in the
+middle of the footway rather than a single-lane gate. It is about 0.5 m long and
+depends on the accuracy of one OSM tree position.
+
+**Option B: footway row 321 at (-332.6, -253.5), near SSL / Powell.**
+No collidable geometry lies within 8 m of the line, apart from two trees at
+1.6 m and 4 m. The 1.3 m width exists only as the source `model_width_m`, so
+only the evaluator's surface check enforces it, and the controllers never see
+it. Inside that width, robot centers can sit at most 0.9 m apart laterally.
+
+**Which r(τ) the inter-robot CBF uses.** For known peers (τ ≤ `tau_max`),
+`PeerTable.views` calls `r_tau(τ, a, |v|, dead_reckon=True)`, which gives
+a τ²/2 with a = 3.7 m/s². Each agent advertises
+`max(a_max, a_brake, a_bound)` (`agent.py:119`). The `v_max·τ + a τ²/2` form
+(`unknown_peer_margin`) applies only to peers older than `tau_max` in the legacy
+backend; lane_qp brakes for those instead. Option B becomes single-file once
+the required center gap exceeds 0.9 m:
+
+| Gap model | r(τ) needed | τ needed | Constant one-way delay (fresh to 50 ms stale) |
+|---|---:|---:|---:|
+| 2r + d_min only | 0.20 m | 0.329 s | 0.324–0.274 s |
+| legacy (+0.02 m sampling buffer) | 0.18 m | 0.312 s | 0.307–0.257 s |
+| lane_qp (+0.02 buffer, +2×0.02 transfer_eps) | 0.14 m | 0.275 s | 0.270–0.220 s |
+
+The earlier ~0.22 s estimate used the `v_max·τ` term, which does not apply to
+known peers. Neither option has two collidable walls. Option B is the cleaner
+single-lane story if a represented-surface boundary is acceptable. Option A
+is a physical pinch only when routes are restricted to the wall side of the tree.
+
 ## Current run evidence
 
 Source-derived routes, seed 3, legacy backend, cloud overlay enabled:
@@ -107,5 +152,6 @@ Rebuild the source-derived routes or review atlas deliberately:
 .venv/bin/python experiments/usc_campus_experiments/tools/build_map_routes.py
 .venv/bin/python experiments/usc_campus_experiments/tools/map_site_report.py
 .venv/bin/python experiments/usc_campus_experiments/tools/find_natural_bottlenecks.py
+.venv/bin/python experiments/usc_campus_experiments/tools/probe_corridor.py --line 359 --center 370.92 287.55
 .venv/bin/python run.py test campus
 ```
