@@ -44,9 +44,10 @@ Run the relevant subsystem suite, then broader checks if interfaces changed:
 .venv/bin/python run.py test isolation
 ```
 
-Preserve known failed experiment verdicts and the strict expected-failure
-scheduler reproducer. A test suite passing is not evidence that a recorded
-stall/braking issue disappeared. Store the scenario, config, seed, network
+Preserve known failed experiment verdicts. The former CBF-02 expected-failure
+scheduler reproducer is now a normal passing test after the November 19 lock
+fix; retain its original reference-controller stimulus. A test suite passing is
+not evidence that the separate CBF-01 stall/braking issue disappeared. Store the scenario, config, seed, network
 profile and measured physical outcomes with each comparison.
 
 ## Updating dependencies or upstream

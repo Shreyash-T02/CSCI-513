@@ -196,3 +196,34 @@ selects `mecanum` (JetAuto) or `ackermann` (JetAcker), so switching robots is on
 
 What we give the hardware owner: the message definitions above, and the measured latency
 distribution (p50/p95/p99/max) with the chosen `tau_max`.
+
+
+## Standalone update — November 19, 2026: grant commitment
+
+`LockClient.step(..., v=own.v)` accepts the measured nonnegative lane speed.
+The agent passes it explicitly in both local runtimes. The default zero remains
+for scripted legacy callers; any physical integration must supply current speed.
+Do not pass the CBF's state predicted to command-application time here.
+
+A GRANTED car becomes logically INSIDE when physically inside or when its stopping
+envelope reaches `s_enter - radius`. Logical INSIDE includes commitment before
+physical entry; it holds permission through lease expiry until the reported rear
+of the car passes the region exit. Stop-line enforcement is otherwise unchanged.
+
+For T = max(t_act, round(t_act/dt)*dt), the stopping reach is:
+
+```text
+s + v*T + 0.5*a_max*T*T + (v + a_max*T)^2 / (2*a_brake)
+```
+
+This allows all queued commands to accelerate at the configured commanded bound
+through T and then brakes at the guaranteed bound. It deliberately does not cap
+the envelope at v_max, so it may commit early. Adding only the quadratic delay
+distance would omit the increased braking speed. The assumptions are the existing
+forward lane dynamics, bounded commanded acceleration and configured delay and
+braking capability; this is not a new calibration or hardware guarantee.
+
+Before granting, occupancy uses each peer's `s_reported`; extrapolated position
+cannot establish that a car left. Every epoch also waits for discovery for
+`tau_max + 1/state_rate_hz`. This delivery-bound assumption does not establish
+safety under an unbounded partition. No uncertainty or clearance bound changed.

@@ -8,7 +8,8 @@ behaviour of the actual `coord_core.lock.protocol.LockClient` objects in a small
 - Every lock message (REQUEST / ACK / RELEASE) is delivered after a nondeterministic
   delay of 0..D steps (so any reordering within D), or lost while the loss budget K lasts.
 - CarState is delivered one step late and never lost (a stated assumption: it keeps the
-  state space finite; the randomized property test covers lossy state).
+  state space finite; the randomized property test covers lossy state). At step 0 no
+  state has arrived yet, so every car starts with an empty peer table.
 - A car holding a grant may be held up (as the CBF can stop it for a peer) for up to S
   steps in total, chosen nondeterministically. That makes leases expire, which exercises
   RELEASE / re-request with a new epoch and therefore the epoch fencing.
@@ -48,7 +49,7 @@ class World:
     clients: list[LockClient]
     flight: list[tuple[int, int, object]]          # (deliver_step, dst, LockMsg)
     loss_left: int
-    prev_s: list[float] = field(default_factory=list)   # CarState is one step late
+    prev_s: list[float] | None = None    # CarState is one step late; None = nothing yet
     stall_left: int = 0
 
 
@@ -62,15 +63,19 @@ def _key(w: World) -> tuple:
         return (rl.state.value, rl.epoch, round(rl.eta_enter, 6), frozenset(rl.acks),
                 round(rl.last_send, 6) if math.isfinite(rl.last_send) else None,
                 round(rl.lease_until, 6) if math.isfinite(rl.lease_until) else None,
+                round(rl.requested_at, 6) if math.isfinite(rl.requested_at) else None,
                 rl.release_resends, tuple(sorted(rl.deferred.items())),
                 tuple(sorted(rl.acked.items())), tuple(sorted(rl.max_epoch.items())))
     flight = tuple(sorted((d, dst, m.kind.value, m.from_id, m.to_id, m.epoch)
                           for d, dst, m in w.flight))
-    return (w.t_step, tuple(round(x, 6) for x in w.s), tuple(round(x, 6) for x in w.prev_s),
+    prev = None if w.prev_s is None else tuple(round(x, 6) for x in w.prev_s)
+    return (w.t_step, tuple(round(x, 6) for x in w.s), prev,
             tuple(lock_key(c) for c in w.clients), flight, w.loss_left, w.stall_left)
 
 
 def _views(w: World, i: int, n: int) -> list[PeerView]:
+    if w.prev_s is None:
+        return []
     out = []
     for j in range(n):
         if j == i:
@@ -89,7 +94,7 @@ def check(n_cars: int = 2, max_delay: int = 1, loss: int = 1, horizon: int = 60,
     region = Region(0, {i: (S_ENTER, S_EXIT) for i in range(n_cars)}, stop_offset=STOP_OFFSET)
     s0 = list(offsets or [0.3 + 0.1 * i for i in range(n_cars)])
     start = World(0, s0, [LockClient(i, [region], p) for i in range(n_cars)], [], loss,
-                  list(s0), stalls)
+                  None, stalls)
     seen: set = set()
     stack = [start]
     stats = {"states": 0, "complete_runs": 0, "max_flight": 0}

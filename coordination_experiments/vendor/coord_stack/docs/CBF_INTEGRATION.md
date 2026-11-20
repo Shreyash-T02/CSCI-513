@@ -4,6 +4,21 @@ The controls handoff is integrated as the experimental `lane_qp` backend.
 The existing `legacy` backend remains the default. **Do not enable `lane_qp`
 on hardware: the delayed-message comparison fails the readiness gate.**
 
+## November 19 update: CBF-02 scheduler integration
+
+Selected discovery-time changes from stage2 (`801e3cf`) and the grant fix
+(`774c700`, fix/granted-commit-point) are integrated in the standalone copies.
+The parent team files remain unchanged. We extend the upstream commitment
+check to include positive acceleration throughout the command delay and braking
+from the resulting speed; see INTERFACES.md. Occupancy uses reported position.
+The former strict-xfail reference-encounter regression is now a normal test.
+
+Seed 1 intersection_N, lognormal:0.1,0.3 delay and ge:0.006,0.3 loss:
+reference mutex overlap falls from 100.35 s to zero, with zero clearance
+violations/collisions. Zero cars finish both before and after. The corrected
+encounter model also has zero overlap but still deadlocks: CBF-01 is open.
+This change fixes admission, not the CBF completion model.
+
 ## Layout and ownership
 
 | Location | Responsibility |
@@ -124,12 +139,10 @@ testing remain unverified.
    the velocity uncertainty and shared-responsibility assumptions against the
    lane model; do not lower measured bounds just to pass. Require all comparison
    cases to complete without sacrificing clearance or exclusion.
-2. **CBF-02: protect the stopping envelope at grant expiry (scheduler owner).**
-   Audit commands already in flight when a grant is withdrawn before entry.
-   In the reference replay, another grant is issued before the first car's late
-   entry. A permission flag alone cannot establish that a car can still stop
-   outside. Preserve the reference regression until the owner resolves it, then
-   rerun protocol/property/exhaustive lock checks.
+2. **CBF-02: resolved for the recorded regression (November 19).**
+   Discovery wait, reported occupancy and conservative commitment are applied.
+   The original reference replay remains a normal regression. Retain the
+   stopping-envelope and delivery assumptions; see INTERFACES.md.
 3. **CBF-03: broaden validation before promotion.** Add sustained losses, clock
    steps, missing own-state data, and more seeds to the comparison. Reproduce
    through ROS simulation in Humble. Verify zero-command faults, recovery,

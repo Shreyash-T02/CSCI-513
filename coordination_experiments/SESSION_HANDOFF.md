@@ -1,6 +1,21 @@
-# Resume point — November 18, 2026
+# Resume point — November 19, 2026
 
-## Latest work: scaled-map integration
+## Latest work: scheduler commitment and discovery
+
+Applied selected stage2 discovery change (801e3cf) and fix/granted-commit-point
+(774c700) to both isolated core runtimes, preserving own-state timestamps.
+Extended stopping reach for positive commands in flight, including increased
+braking speed; params and safety bounds unchanged. Parent team files unchanged.
+Former reference-encounter xfail is a normal passing regression. Seed 1 mutex
+overlap is now 0 (was 100.35 s); still deadlocks with zero cars finished, CBF-01
+remains open. See docs/GRANT_FIX.md for assumptions, commands and validation.
+Controller suite 431 passed plus targeted protocol 16, campus 23, synthetic 16,
+isolation 4; all three documented larger lock bounds pass. Full campus legacy
+intersection/delay/merge and scaled candidate braking remain PASS.
+User authorized committing and publishing these scheduler changes to
+origin/shreyash-dev, together with the preceding scaled-map/presentation commit.
+
+## Previous work: scaled-map integration
 
 User supplied a 1:10 map and explicitly authorized integrating that scale.
 Copied complete package unchanged to campus assets/map_scaled, with provenance.
@@ -13,8 +28,8 @@ are selected and validated. See docs/SCALED_MAP.md for commands/results/next ste
 Raw cloud files remain full-frame; scaled crops transform XYZ explicitly.
 Verified 22 campus tests + 4 isolation checks, source assets unchanged, and full
 scaled candidate braking PASS (0.3714506455 m body gap, no contacts).
-The user requested a local commit of the presentation and scaled-map changes.
-Pushing to GitHub requires a separate request.
+Scaled-map/presentation changes were committed as 3e48343; the user has now
+authorized publishing this commit together with the scheduler update.
 
 ## Previous work: demonstration presentation
 

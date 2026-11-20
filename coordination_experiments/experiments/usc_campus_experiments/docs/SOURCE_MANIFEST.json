@@ -1794,8 +1794,8 @@
     },
     {
       "path": "vendor/coord_core/agent.py",
-      "bytes": 6439,
-      "sha256": "07ec8d46630cfe38d8dbb91698995d30334374a061c674d9302ae6636047f053"
+      "bytes": 6464,
+      "sha256": "e263c33f6bbb6ac0a146e9291aa7bd7b0ae564457dfe5fa71cfc80a05d4146d1"
     },
     {
       "path": "vendor/coord_core/cbf/SOURCE.md",
@@ -1840,8 +1840,8 @@
     },
     {
       "path": "vendor/coord_core/lock/protocol.py",
-      "bytes": 11778,
-      "sha256": "c140b9995aace4c94b9e9a67859c25c8e932699e69fb8b17c39b9c41739881fc"
+      "bytes": 14366,
+      "sha256": "776468384d2b92044c9d6ce770c7a89059b0ab8904cb121d0ee755bc991ea018"
     },
     {
       "path": "vendor/coord_core/lock/regions.py",
@@ -1905,5 +1905,17 @@
   "adapted_sources": {
     "src/campus/runner.py": "mujoco_experiments/coord_runner.py",
     "src/campus/robot_visuals.py": "mujoco_experiments/urdf_visuals.py"
-  }
+  },
+  "runtime_updates": [
+    {
+      "date": "2026-11-19",
+      "source_fix_commit": "774c7002177af084d9b0954f041a7971558242b7",
+      "discovery_commit": "801e3cf",
+      "files": [
+        "vendor/coord_core/agent.py",
+        "vendor/coord_core/lock/protocol.py"
+      ],
+      "adaptation": "Worst-case positive acceleration through actuation delay plus braking from increased speed; physical own speed passed to lock."
+    }
+  ]
 }

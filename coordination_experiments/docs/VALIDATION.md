@@ -1,3 +1,8 @@
+Current scheduler update: [GRANT_FIX.md](GRANT_FIX.md) records the November 19
+fix, zero mutex overlap in the seed 1 replay, passing regression/lock checks,
+and the still-open completion issue. The former expected-failure regression is
+now a normal passing test. The report below preserves the migration baseline.
+
 # Consolidation validation — November 15, 2026
 
 This report concerns relocation, runtime isolation and preservation of existing

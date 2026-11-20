@@ -1,0 +1,214 @@
+{
+  "date": "2026-11-19",
+  "upstream_fix": "774c7002177af084d9b0954f041a7971558242b7",
+  "discovery_commit": "801e3cfa5763fb94f6538d1c09f7aa99a76a01cc",
+  "integration": "selected changes into both standalone vendors; no parent merge",
+  "adaptation": "positive acceleration during delay plus braking at resulting speed; uncapped conservative envelope",
+  "params_unchanged": true,
+  "tests": {
+    "full_controller_passed": 431,
+    "subsequent_protocol_passed": 16,
+    "campus_passed": 23,
+    "synthetic_passed": 16,
+    "isolation_passed": 4
+  },
+  "counterfactual": {
+    "test_positive_commands_in_flight_commit_even_when_displacement_only_check_would_release": "fails with upstream constant-speed envelope",
+    "test_stopped_car_can_be_committed_by_pending_positive_acceleration": "fails with upstream constant-speed envelope"
+  },
+  "seed_1_replays": {
+    "before": {
+      "scenario": "intersection_N",
+      "seed": 1,
+      "delay": "lognormal:0.1,0.3",
+      "loss": "ge:0.006,0.3",
+      "encounter_model": "reference",
+      "metrics": {
+        "scenario": "intersection_N",
+        "variant": "full",
+        "seed": 1,
+        "min_h": 0.06559626763148624,
+        "violations": 0,
+        "collisions": 0,
+        "mutex_violations": 100.35000000000001,
+        "deadlock": true,
+        "max_wait": 107.80000000000001,
+        "all_finished": false,
+        "n_finished": 0,
+        "time_to_clear": null,
+        "mean_speed": 0.04616002082264213,
+        "cars_per_minute": 0.0,
+        "qp_infeasible_count": 13998,
+        "fail_safe_stops": 50,
+        "msgs_sent": 173301,
+        "msgs_dropped": 3607,
+        "msgs_delivered": 169477,
+        "delay_p50": 0.09975560458070853,
+        "delay_p95": 0.2994039730437065
+      }
+    },
+    "after_reference": {
+      "scenario": "intersection_N",
+      "seed": 1,
+      "delay": "lognormal:0.1,0.3",
+      "loss": "ge:0.006,0.3",
+      "encounter_model": "reference",
+      "metrics": {
+        "scenario": "intersection_N",
+        "variant": "full",
+        "seed": 1,
+        "min_h": 0.06559625694199073,
+        "violations": 0,
+        "collisions": 0,
+        "mutex_violations": 0.0,
+        "deadlock": true,
+        "max_wait": 108.45,
+        "all_finished": false,
+        "n_finished": 0,
+        "time_to_clear": null,
+        "mean_speed": 0.045888043210951066,
+        "cars_per_minute": 0.0,
+        "qp_infeasible_count": 13968,
+        "fail_safe_stops": 52,
+        "msgs_sent": 173323,
+        "msgs_dropped": 3528,
+        "msgs_delivered": 169577,
+        "delay_p50": 0.09973097048019781,
+        "delay_p95": 0.29951362350018923
+      }
+    },
+    "after_current": {
+      "scenario": "intersection_N",
+      "seed": 1,
+      "delay": "lognormal:0.1,0.3",
+      "loss": "ge:0.006,0.3",
+      "encounter_model": "corrected",
+      "metrics": {
+        "scenario": "intersection_N",
+        "variant": "full",
+        "seed": 1,
+        "min_h": 0.06559626585710115,
+        "violations": 0,
+        "collisions": 0,
+        "mutex_violations": 0.0,
+        "deadlock": true,
+        "max_wait": 109.10000000000001,
+        "all_finished": false,
+        "n_finished": 0,
+        "time_to_clear": null,
+        "mean_speed": 0.04618520862946818,
+        "cars_per_minute": 0.0,
+        "qp_infeasible_count": 13791,
+        "fail_safe_stops": 56,
+        "msgs_sent": 173336,
+        "msgs_dropped": 3671,
+        "msgs_delivered": 169454,
+        "delay_p50": 0.09973645608644022,
+        "delay_p95": 0.2993275829215084
+      }
+    }
+  },
+  "lockcheck": [
+    {
+      "cars": 2,
+      "delay_steps": 3,
+      "loss_budget": 2,
+      "stalls": 0,
+      "states": 137235,
+      "complete_runs": 414,
+      "max_flight": 6,
+      "seconds": 31.6
+    },
+    {
+      "cars": 2,
+      "delay_steps": 2,
+      "loss_budget": 2,
+      "stalls": 8,
+      "states": 168363,
+      "complete_runs": 1128,
+      "max_flight": 5,
+      "seconds": 30.7
+    },
+    {
+      "cars": 3,
+      "delay_steps": 1,
+      "loss_budget": 1,
+      "stalls": 0,
+      "states": 82781,
+      "complete_runs": 8,
+      "max_flight": 9,
+      "seconds": 157.5
+    }
+  ],
+  "campus_comparisons": [
+    {
+      "scene": "intersection",
+      "backend": "legacy",
+      "map_profile": "full",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "min_clearance_m": 1.7367899223309033,
+      "physical_contact_steps": 0,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "first_request_span_s": 1.299999999999999,
+      "pointcloud_overlay": true
+    },
+    {
+      "scene": "delay_window",
+      "backend": "legacy",
+      "map_profile": "full",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "min_clearance_m": 1.2035390499814802,
+      "physical_contact_steps": 0,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "first_request_span_s": 0.050000000000000266,
+      "pointcloud_overlay": true
+    },
+    {
+      "scene": "merge",
+      "backend": "legacy",
+      "map_profile": "full",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "min_clearance_m": 0.7983738479588627,
+      "physical_contact_steps": 0,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "first_request_span_s": 13.100000000000001,
+      "pointcloud_overlay": true
+    },
+    {
+      "scene": "hard_brake",
+      "backend": "lane_qp",
+      "map_profile": "scaled",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "min_clearance_m": 0.07145064553020913,
+      "physical_contact_steps": 0,
+      "finished_car_ids": [],
+      "first_request_span_s": null,
+      "pointcloud_overlay": true
+    }
+  ],
+  "limitations": [
+    "CBF-01 remains open: seed 1 deadlocks before and after",
+    "560-run upstream degradation sweep not independently repeated",
+    "No ROS runtime or physical robot validation in this update"
+  ]
+}

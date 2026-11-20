@@ -128,10 +128,9 @@ def test_integrated_scheduler_and_cbf_complete_without_delay(scenario):
     assert not metrics["deadlock"]
 
 
-@pytest.mark.xfail(strict=True, reason="CBF-02: pre-fix encounter row reproduces exclusion; see CBF_INTEGRATION.md")
 def test_delayed_queued_cars_retain_region_exclusion(monkeypatch):
     from coord_core.cbf.barriers import encounter_row
-    # Freeze the original controller stimulus while the scheduler owner investigates.
+    # Freeze the original controller stimulus to retain the original scheduler regression.
     monkeypatch.setattr("coord_core.cbf.lane.robust_encounter_row", encounter_row)
     metrics = compute(run_once(load_scenario("intersection_N"), P, seed=1,
                                delay="lognormal:0.1,0.3", loss="ge:0.006,0.3"))

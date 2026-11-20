@@ -8,6 +8,10 @@ The supplied **1:10 map is now selectable** with `--map scaled`, including the
 point-cloud overlay and a checked three-car braking route. See [scaled-map run
 commands and route limits](docs/SCALED_MAP.md). Original map remains the default.
 
+November 19: integrated scheduler discovery/commitment fixes in both isolated
+runtimes; the seed 1 mutex regression now passes. The separate CBF completion
+issue remains open. See [grant-fix validation](docs/GRANT_FIX.md).
+
 ## Completed
 
 - Integrated the supplied USC campus map, existing buildings/trees, point-cloud

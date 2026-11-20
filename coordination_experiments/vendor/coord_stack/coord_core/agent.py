@@ -103,7 +103,8 @@ class Agent:
         lock_status: dict = {"fail_safe": False, "regions": {}}
         if self.lock is not None:
             stop_line, msgs, lock_status = self.lock.step(
-                t, self.path_id, own.s, self.radius, self._eta(own, t), views, lock_msgs)
+                t, self.path_id, own.s, self.radius, self._eta(own, t), views, lock_msgs,
+                v=own.v)
             outbox += [(m, m.to_id) for m in msgs]
 
         if t - self.last_state_t >= 1.0 / p.rates.state_rate_hz - 1e-9:
