@@ -18,8 +18,8 @@
     },
     {
       "path": "SESSION_HANDOFF.md",
-      "bytes": 7426,
-      "sha256": "622922571b6c28b5881004e22f91d757c16dc08593ace8535c8269b2682ee347"
+      "bytes": 7553,
+      "sha256": "d58dfa4e4808dafa725fc4f3184ee0d253349df42a7f5f089ccb92a98e049073"
     },
     {
       "path": "pyproject.toml",
@@ -433,8 +433,8 @@
     },
     {
       "path": "docs/REAL_MAP_LOCATIONS.md",
-      "bytes": 6491,
-      "sha256": "cafd84f9faf437cecc5b39ed2f6e195f5eda2497e418f3eec95326a9c5653140"
+      "bytes": 9376,
+      "sha256": "3085991bfbcad271e8a99a4e2396b7519b8f693312969fdd2364bf8a75a05c2c"
     },
     {
       "path": "docs/SCALED_MAP.md",
@@ -4390,6 +4390,11 @@
       "path": "experiments/usc_campus_experiments/tools/package.py",
       "bytes": 1059,
       "sha256": "bb48a1aff54c5da78de203aa2ca6a81101e0e0c66c4cc3a693d5fc9482a76996"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/tools/probe_corridor.py",
+      "bytes": 5396,
+      "sha256": "b0db97f137188b2091a9dad8ccfcb06c75c6db87e828d3cfc369aa74b5aed15b"
     },
     {
       "path": "experiments/usc_campus_experiments/tools/verify_sources.py",

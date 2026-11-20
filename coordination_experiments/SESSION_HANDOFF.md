@@ -14,6 +14,8 @@ isolation 4; all three documented larger lock bounds pass. Full campus legacy
 intersection/delay/merge and scaled candidate braking remain PASS.
 User authorized committing and publishing these scheduler changes to
 origin/shreyash-dev, together with the preceding scaled-map/presentation commit.
+Publication also preserves remote commit 7691560 (corridor ray probes and
+margin notes), merged without rewriting its history.
 
 ## Previous work: scaled-map integration
 
