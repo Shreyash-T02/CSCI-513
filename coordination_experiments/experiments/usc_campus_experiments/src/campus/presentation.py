@@ -12,7 +12,7 @@ from queue import SimpleQueue
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from . import CAMERAS
+from . import CAMERAS, robot_visuals
 
 COLORS = ((.12, .65, 1., 1.), (1., .67, .12, 1.), (.18, .85, .54, 1.))
 BACKGROUND = (18, 25, 35)
@@ -100,7 +100,8 @@ def dashboard(world, *, width=360, height=720, summary=None, camera='demo', paus
         color = tuple(int(v*255) for v in COLORS[row['car_id']][:3])
         draw.rounded_rectangle((16, y, width-16, y+89), radius=6, fill=(28, 38, 51))
         draw.rectangle((16, y+7, 20, y+82), fill=color)
-        label = f'CAR {row["car_id"]}' + ('  |  FINISHED' if row['finished'] else '')
+        robot = robot_visuals.robot(world.robots[row['car_id']])['label']
+        label = f'CAR {row["car_id"]}  {robot}' + ('  |  DONE' if row['finished'] else '')
         draw.text((29, y+7), label, font=normal, fill=color)
         draw.text((29, y+29), f'Actual {row["speed"]:.3f} m/s   Command {row["command_speed"]:.3f}', font=small, fill=TEXT)
         draw.text((29, y+48), 'Lock: '+row['lock'], font=small, fill=TEXT)

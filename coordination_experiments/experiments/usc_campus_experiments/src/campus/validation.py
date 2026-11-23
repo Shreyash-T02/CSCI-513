@@ -8,10 +8,10 @@ from .runner import MuJoCoExperiment
 from .map_sites import surface_excess
 
 
-def check_routes(scene='intersection', spacing=.1, map_profile='full'):
+def check_routes(scene='intersection', spacing=.1, map_profile='full', fleet='uniform'):
     scenario, extra = definition(scene, map_profile)
     params = load_params(ROOT / 'config/params.yaml')
-    exp = MuJoCoExperiment(scenario, extra, params, visual_model='primitive', map_profile=map_profile)
+    exp = MuJoCoExperiment(scenario, extra, params, visual_model='primitive', map_profile=map_profile, fleet=fleet)
     model, data = exp.model, exp.data
     reports = []
     for spec in scenario.cars:
@@ -21,7 +21,7 @@ def check_routes(scene='intersection', spacing=.1, map_profile='full'):
         for s in np.linspace(0., path.length, int(np.ceil(path.length / spacing)) + 1):
             data.qpos[exp.qpos[spec.id]] = [*path.pos(s), path.heading(s)]
             if exp._surface:
-                outside = max(outside, float(surface_excess([path.pos(s)], exp._surface, params.vehicle.radius)[0]))
+                outside = max(outside, float(surface_excess([path.pos(s)], exp._surface, exp.radii[spec.id])[0]))
             mujoco.mj_forward(model, data)
             samples += 1
             for index in range(data.ncon):
@@ -37,7 +37,7 @@ def check_routes(scene='intersection', spacing=.1, map_profile='full'):
                         'path_length_m': path.length,
                         'max_mapped_surface_excess_m': outside,
                         'starts_before_request_horizon': before_requests})
-    return {'scene': scene, 'map_profile': map_profile, 'sample_spacing_m': spacing,
+    return {'scene': scene, 'map_profile': map_profile, 'fleet': fleet, 'sample_spacing_m': spacing,
             'scope': 'sampled bounding-cylinder contacts with static map; not a continuous clearance proof',
             'pass': all(not r['static_contacts'] and r['starts_before_request_horizon'] is not False
                         and r['max_mapped_surface_excess_m'] <= 1e-6 for r in reports),

@@ -63,6 +63,7 @@ def surface_excess(points, segments, radius):
 
     This uses widths represented in the source map, not independently surveyed
     road boundaries. It is an evaluator diagnostic and never feeds the agents.
+    `radius` is one value for every point or one value per point.
     """
     start = np.asarray([s[0] for s in segments])
     delta = np.asarray([s[1] for s in segments]) - start
@@ -70,4 +71,5 @@ def surface_excess(points, segments, radius):
     relative = np.asarray(points)[:, None, :] - start
     fraction = np.clip(np.sum(relative * delta, axis=2) / np.sum(delta * delta, axis=1), 0., 1.)
     distance = np.linalg.norm(relative - fraction[..., None] * delta, axis=2)
-    return np.min(distance + radius - widths / 2., axis=1)
+    radius = np.asarray(radius, dtype=float)
+    return np.min(distance + (radius[:, None] if radius.ndim else radius) - widths / 2., axis=1)

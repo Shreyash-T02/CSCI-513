@@ -64,7 +64,12 @@ def main(argv=None):
     parser.add_argument('--site', choices=SITE_IDS, default='intersection', help='existing map location for --mode sites')
     parser.add_argument('--backend', choices=('legacy', 'lane_qp'), default='legacy')
     parser.add_argument('--pointcloud', action='store_true', help='include the visual overlay with three cars')
-    parser.add_argument('--robot-model', choices=('shaili', 'primitive'), default='shaili')
+    parser.add_argument('--robot-model', choices=('shaili', 'primitive'), default='shaili',
+                        help='shaili = URDF meshes for each car; primitive = footprint cylinders')
+    import yaml
+    fleets = tuple(yaml.safe_load((ROOT / 'config/robots.yaml').read_text())['fleets'])
+    parser.add_argument('--fleet', choices=fleets, default='uniform',
+                        help='robot geometry per car from config/robots.yaml (mixed: JetAcker, MentorPi Mecanum, MentorPi Ackermann)')
     parser.add_argument('--viewer', action='store_true')
     parser.add_argument('--render', action='store_true', help='save headless PNG previews')
     parser.add_argument('--overview', action='store_true', help='use a whole-campus camera')
@@ -85,6 +90,8 @@ def main(argv=None):
     map_scale = scale_for(args.map_profile)
     if args.map_profile != 'full':
         args.out = args.out / args.map_profile
+    if args.fleet != 'uniform':
+        args.out = args.out / f'fleet_{args.fleet}'
     if args.map_profile == 'scaled' and args.mode in ('three_car', 'check_routes') and args.scene != 'hard_brake':
         parser.error(f'{args.scene} has no validated 1:10 route yet. Use --map full, or '
                      '--map scaled --mode sites to inspect the location. Vehicle and safety limits remain unchanged.')
@@ -106,7 +113,7 @@ def main(argv=None):
         return 0
     if args.mode == 'check_routes':
         from .validation import check_routes
-        report = check_routes(args.scene, map_profile=args.map_profile)
+        report = check_routes(args.scene, map_profile=args.map_profile, fleet=args.fleet)
         write_json(args.out / f'{args.scene}_route_check.json', report)
         print(json.dumps(report, indent=2))
         return 0 if report['pass'] else 1
@@ -125,7 +132,8 @@ def main(argv=None):
         network = extra['network']
         exp = MuJoCoExperiment(scenario, extra, params, seed=args.seed,
                               delay=args.delay or network['delay'], loss=args.loss or network['loss'],
-                              visual_model=args.robot_model, pointcloud=pointcloud, map_profile=args.map_profile)
+                              visual_model=args.robot_model, pointcloud=pointcloud, map_profile=args.map_profile,
+                              fleet=args.fleet)
         model, data, xml = exp.model, exp.data, exp.xml
         camera_mode = 'campus' if args.overview else args.camera or 'demo'
         display = {'camera': camera_mode, 'annotations': not args.no_annotations,
@@ -192,7 +200,7 @@ def main(argv=None):
         import numpy as np
         np.savez_compressed(output / 'replay_states.npz',
                             times=[s[0] for s in exp.snapshots], qpos=[s[1] for s in exp.snapshots])
-        print(json.dumps(finite({k: summary[k] for k in ('scene', 'backend', 'pass', 'safety_pass',
+        print(json.dumps(finite({k: summary[k] for k in ('scene', 'backend', 'fleet', 'pass', 'safety_pass',
                     'objective_pass', 'min_clearance_m', 'physical_contact_steps', 'finished_car_ids',
                     'first_request_span_s', 'pointcloud_overlay', 'leader_speed_at_brake_mps',
                     'settled_seconds', 'artificial_fixture_count')})))

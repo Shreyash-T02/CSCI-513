@@ -10,6 +10,7 @@ import time
 import mujoco
 import numpy as np
 
+from . import robot_visuals
 from .scene import build_model_xml
 from .map_profiles import scale_for
 from .map_sites import surface_segments, surface_excess
@@ -20,7 +21,8 @@ from fastsim.channel import Channel
 
 
 class MuJoCoExperiment:
-    def __init__(self, scenario, extra, params, *, seed=0, delay='const:0', loss='none', variant='full', visual_model='shaili', pointcloud=False, map_profile='full'):
+    def __init__(self, scenario, extra, params, *, seed=0, delay='const:0', loss='none', variant='full', visual_model='shaili', pointcloud=False, map_profile='full',
+                 fleet='uniform'):
         if not math.isclose(extra.get('map_site', {}).get('map_scale', 1.), scale_for(map_profile)):
             raise ValueError('Route/map scale mismatch; load definition with the same map_profile')
         if [c.id for c in scenario.cars] != [0, 1, 2]:
@@ -30,10 +32,14 @@ class MuJoCoExperiment:
         self.visual_model = visual_model
         self.pointcloud = pointcloud
         self.map_profile = map_profile
+        self.fleet = fleet
+        self.robots = dict(zip((c.id for c in scenario.cars), robot_visuals.fleet(fleet)))
+        self.radii = {cid: robot_visuals.radius(name, params) for cid, name in self.robots.items()}
         self._surface = surface_segments(extra.get('map_site', {}).get('road_indices', []), map_profile)
         self.max_surface_excess = 0.
         self.surface_violation_steps = 0
-        self.xml = build_model_xml(scenario, extra, params, visual_model=visual_model, pointcloud=pointcloud, map_profile=map_profile)
+        self.xml = build_model_xml(scenario, extra, params, visual_model=visual_model, pointcloud=pointcloud, map_profile=map_profile,
+                                   fleet=fleet)
         self.model = mujoco.MjModel.from_xml_string(self.xml)
         self.data = mujoco.MjData(self.model)
         ratio = params.dt / self.model.opt.timestep
@@ -41,7 +47,7 @@ class MuJoCoExperiment:
             raise ValueError('Control period must be an integer multiple of physics timestep')
         self.substeps = int(round(ratio))
         self.runners = {c.id: AgentRunner(Agent(c.id, c.path, scenario.regions, params,
-                                                 variant=variant, v_des=c.v_des),
+                                                 variant=variant, v_des=c.v_des, radius=self.radii[c.id]),
                                          scenario.paths[c.path], params) for c in scenario.cars}
         self.qpos, self.qvel, self.actuators, self.bodies = {}, {}, {}, {}
         lag = actuation_delay_steps(params)
@@ -150,10 +156,10 @@ class MuJoCoExperiment:
         self.record_physics()
 
     def record_physics(self):
-        dt, radius = self.model.opt.timestep, self.params.vehicle.radius
+        dt, radii = self.model.opt.timestep, self.radii
         positions = {cid: self.data.qpos[index][:2] for cid, index in self.qpos.items()}
         if self._surface:
-            excess = surface_excess(list(positions.values()), self._surface, radius)
+            excess = surface_excess(list(positions.values()), self._surface, [radii[cid] for cid in positions])
             self.max_surface_excess = max(self.max_surface_excess, float(np.max(excess)))
             self.surface_violation_steps += bool(np.max(excess) > 1e-6)
         speeds = []
@@ -164,7 +170,7 @@ class MuJoCoExperiment:
             self.max_accel_norm = max(self.max_accel_norm, float(accel))
             self._previous_velocity[cid] = velocity.copy()
         for i, j in combinations(self.runners, 2):
-            gap = float(np.linalg.norm(positions[i]-positions[j])) - 2*radius
+            gap = float(np.linalg.norm(positions[i]-positions[j])) - radii[i] - radii[j]
             clearance = gap-self.params.cbf.d_min
             self.min_body_gap, self.min_clearance = min(self.min_body_gap, gap), min(self.min_clearance, clearance)
             key = (i, j)
@@ -174,8 +180,8 @@ class MuJoCoExperiment:
                     self.counters[counter] += 1
                 state[key] = bad
         for x0, y0, x1, y1 in self.scenario.boxes.values():
-            inside = sum(np.linalg.norm(p-np.clip(p, [x0, y0], [x1, y1])) < radius-1e-8
-                         for p in positions.values())
+            inside = sum(np.linalg.norm(p-np.clip(p, [x0, y0], [x1, y1])) < radii[cid]-1e-8
+                         for cid, p in positions.items())
             if inside > 1:
                 self._mutex_s += dt
         owners = {body: cid for cid, body in self.bodies.items()}
@@ -226,7 +232,12 @@ class MuJoCoExperiment:
             exercised = request_span is not None and request_span <= reference_delay+1e-9 and reference_delay>0
         return {'scene': self.scenario.name, 'map': 'USC University Park, OSM + USGS 2023', 'mode': 'all_simulated',
                 'robot_visual_model': self.visual_model,
-                'robot_visual_source': "assets/robot_shaili/urdf/jetacker.urdf.xacro" if self.visual_model=='shaili' else 'primitive shapes',
+                'fleet': self.fleet,
+                'robots': {cid: {'robot': name, 'label': robot_visuals.robot(name)['label'],
+                                 'footprint_radius_m': self.radii[cid],
+                                 'visual_source': (f"{robot_visuals.robot(name)['source']}/{robot_visuals.robot(name)['urdf']}"
+                                                   if self.visual_model == 'shaili' else 'primitive shapes')}
+                           for cid, name in self.robots.items()},
                 'plant_model': 'planar holonomic test dynamics; URDF inertia/steering not imported',
                 'car_ids': [0, 1, 2], 'future_physical_car_id': 0,
                 'pointcloud_overlay': self.pointcloud,

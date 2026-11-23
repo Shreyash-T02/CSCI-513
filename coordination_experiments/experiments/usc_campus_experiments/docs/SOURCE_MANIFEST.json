@@ -1897,6 +1897,256 @@
       "path": "vendor/fastsim/scenarios/__init__.py",
       "bytes": 1753,
       "sha256": "d7010f98fbc23e6d0596c3953da40ea05522b21e5f3dd3ba69e65420c5d595e3"
+    },
+    {
+      "path": "assets/robot_mentorpi/launch/display.launch.py",
+      "bytes": 3147,
+      "sha256": "5729563ca04646b20db6d883c0d9ae0c0e50a01b59d96edc0ceeb8171d24e320"
+    },
+    {
+      "path": "assets/robot_mentorpi/launch/robot_description.launch.py",
+      "bytes": 3961,
+      "sha256": "3b56fa973df32df5708f52e5971bedd40722e144cf7b40b30359c6432d4e58e4"
+    },
+    {
+      "path": "assets/robot_mentorpi/launch/rviz.launch.py",
+      "bytes": 3830,
+      "sha256": "f1a0dd469ed309eaca5514a7a4a0fbb6bfa394098298bc50cef0fb81f37f5258"
+    },
+    {
+      "path": "assets/robot_mentorpi/mentorpi_description/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/base_link.STL",
+      "bytes": 830384,
+      "sha256": "5673bcdcb55d1631f71d567687db05ba7daf78c96b3389ec973a74a75296347c"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/cam_Link.STL",
+      "bytes": 4752784,
+      "sha256": "10698ec8ab4ca4126243feb947c8e1133b515556f0b2f3f17204deb2128c8f37"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/imu_link.stl",
+      "bytes": 14084,
+      "sha256": "4016bd52396df07cbe3222be3f571aa7d9b752fa275ffc1f1878ac3af3cf2a07"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/lidar_Link.STL",
+      "bytes": 911284,
+      "sha256": "c902e4018546df554096c5d063b5d831646384d04a7a6d4962e8a937c2c90f1b"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/wheel_lb_Link.STL",
+      "bytes": 3242784,
+      "sha256": "dd9f2a8e4f85a4f86eddd296b3d5a58eb3d43b82ff0ef65d597ed389a60a444d"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/wheel_lf_Link.STL",
+      "bytes": 3171784,
+      "sha256": "33f6b38472ac44a39b9fb14a050c1dd460d14b94abfd05c82033062bf9844911"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/wheel_rb_Link.STL",
+      "bytes": 3265684,
+      "sha256": "301cd8642c44dedf3e14e50652b96ebab04d7dc1d38bab478e715fc2d67e7c6c"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/acker/wheel_rf_Link.STL",
+      "bytes": 3190784,
+      "sha256": "1f08a58badc36baeb4286e9eae04d9856518eb065c6a092bb48130eaf7a57dc5"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/common/back_shell_black_link.stl",
+      "bytes": 367384,
+      "sha256": "17d1ce641505f09bd2e8f3c96ea864b5668404c2bd720be4f0eda7f5791ba3b3"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/common/back_shell_black_link_collision.stl",
+      "bytes": 98934,
+      "sha256": "9191a265e3ff6c7358721cf710637c73b2991b572408b3705e0027678ab06f5d"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/common/back_shell_green_link.stl",
+      "bytes": 360334,
+      "sha256": "f15b51b1b76cb8ad6f802ede57bd18cd4d026b81b1b23d8139da6eaba47e6895"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/common/back_shell_green_link_collision.stl",
+      "bytes": 98534,
+      "sha256": "2cd793f40561d1fe54f0daafc26769d0836a04f1c30eeb4d8258f02224a8bc5e"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/common/imu_link.stl",
+      "bytes": 14084,
+      "sha256": "4016bd52396df07cbe3222be3f571aa7d9b752fa275ffc1f1878ac3af3cf2a07"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/common/lidar_link.stl",
+      "bytes": 115084,
+      "sha256": "1cf6fef70b8fb6105a9fd02c0451b5c983e50e3f47fbf7d3d8073e1edac6300c"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/base_link.STL",
+      "bytes": 696484,
+      "sha256": "52b2819186ff186a49b9a3d3cb9e9943214ecffd773a56ae6c41f898cf6a2b37"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/cam_Link.STL",
+      "bytes": 4717884,
+      "sha256": "4bf9e75f7d7070db2263b978cbb34b159f981f6db57a50a64b64547c8835292e"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/lidar_Link.STL",
+      "bytes": 876284,
+      "sha256": "93c5329be97117f2b2f0196586627730e48798565415bcdcd7be4799ffb7047d"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/wheel_lb_Link.STL",
+      "bytes": 10206484,
+      "sha256": "a0624c1830906c7b8299a7af09a2fceff7e8fb906ca6549dfd03825891eedc21"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/wheel_lf_Link.STL",
+      "bytes": 10168884,
+      "sha256": "e44b584d2f6945443527811cad9aabba4e27f8851b711d6d55420650ae03d38b"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/wheel_rb_Link.STL",
+      "bytes": 10193884,
+      "sha256": "11fd9a6e3c1cbbe139a458ef7e3792b45439b22625e600e2a35f8ebd764ebf88"
+    },
+    {
+      "path": "assets/robot_mentorpi/meshes/mecanum/wheel_rf_Link.STL",
+      "bytes": 10252084,
+      "sha256": "2e2ba3bd1a423b14a643fe31f58964b703482fbec2ea8d2b58eefe66ee7a5bf3"
+    },
+    {
+      "path": "assets/robot_mentorpi/package.xml",
+      "bytes": 664,
+      "sha256": "cb53570185333c8b1992aa526d7ee363b37c689625e6fc16d12c025c94436ef2"
+    },
+    {
+      "path": "assets/robot_mentorpi/resource/mentorpi_description",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "assets/robot_mentorpi/rviz/view.rviz",
+      "bytes": 7767,
+      "sha256": "52799dcc87ab9b32e30f570a2f8ffed8033483f22546dc0ea20b2cc914b01c2e"
+    },
+    {
+      "path": "assets/robot_mentorpi/setup.cfg",
+      "bytes": 109,
+      "sha256": "f82ee46258a0e2abc085f404d9190e11d19e24c3ecddf2ef70338ad87fe1d87d"
+    },
+    {
+      "path": "assets/robot_mentorpi/setup.py",
+      "bytes": 1140,
+      "sha256": "9b980bd2f4ac5ad86f9cc001b294538356451d37cb807df11a02945140a16f2f"
+    },
+    {
+      "path": "assets/robot_mentorpi/test/test_copyright.py",
+      "bytes": 962,
+      "sha256": "ea71bbbc6247b5c14d176ed09f39ee274d563cc9b2ec355828ea451ceff31757"
+    },
+    {
+      "path": "assets/robot_mentorpi/test/test_flake8.py",
+      "bytes": 884,
+      "sha256": "37a813a0507f0ce51a2d0b57312d2cc078a0307a3ca85580ea801b0d2f9755d2"
+    },
+    {
+      "path": "assets/robot_mentorpi/test/test_pep257.py",
+      "bytes": 803,
+      "sha256": "e8b88d49ee296987b1b40069f81019b5fa09b1aa1bfee9a1faae45bb5cf53eda"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/ack.xacro",
+      "bytes": 7938,
+      "sha256": "1b216debb90ae7d5fa6ecdfc08b4e8ccaf4efa281e0fd81540db18f4067f91f7"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/imu.urdf.xacro",
+      "bytes": 480,
+      "sha256": "5395c242b01abe8a575d19b20b7ff4a30b2c3190933dad3ad967f1cd65a21a88"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/inertial_matrix.xacro",
+      "bytes": 1161,
+      "sha256": "a6e9c97cf27bdb88b19e5281dbb0bda956ed14394c772a15903abea8c112fd26"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/lidar.urdf.xacro",
+      "bytes": 374,
+      "sha256": "599df4683c2fde1257d9bd97742c9c9b990c5d88b9638960d1eea163446b6ae8"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/materials.xacro",
+      "bytes": 774,
+      "sha256": "3dbbb155a81bae537ef67c20ebdaddd61112d44110acea63d6def692893daae4"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/mecanum.xacro",
+      "bytes": 7824,
+      "sha256": "f787f807714c78888dbe4afe755308ddb9e7f29c2778c6cb3bd5e56f960614ee"
+    },
+    {
+      "path": "assets/robot_mentorpi/urdf/mentorpi.xacro",
+      "bytes": 578,
+      "sha256": "4890eb5b895c9988945837301a3a84ae1670b13233498c9c569733d1c88b5425"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/acker/cam_Link.STL",
+      "bytes": 946934,
+      "sha256": "212b5d5a14c0b8329250ed2f205d61ffdde4a71317bf11045975ae370d29ac94"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/acker/wheel_lb_Link.STL",
+      "bytes": 833834,
+      "sha256": "efa93a217157871be7715e63812e692b0b7d4d545fec2728f25f25420245a7be"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/acker/wheel_lf_Link.STL",
+      "bytes": 999484,
+      "sha256": "775f959f735051c39d118330c192c079618a7eac5fb41b892350c0b1312b40eb"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/acker/wheel_rb_Link.STL",
+      "bytes": 829834,
+      "sha256": "d05677ad3c34a65bcde3240fff3efc2e5df25b27cf93fba2e5d0fe04d1fa3c1a"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/acker/wheel_rf_Link.STL",
+      "bytes": 992784,
+      "sha256": "7402cabda4c43b46f2dec4a7d8103f6ceab56d0dc821ca10527e1ee0eeb855e3"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/mecanum/cam_Link.STL",
+      "bytes": 947384,
+      "sha256": "8e1dcce2997f4e651d90149b1a542ceefb8241bc8a7cb2b05098b93076f6ddfb"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/mecanum/wheel_lb_Link.STL",
+      "bytes": 891184,
+      "sha256": "abe7867e7a500181d3adb67abcf2fcbcbeb84f8ef5bce5146ccff46c98542875"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/mecanum/wheel_lf_Link.STL",
+      "bytes": 894784,
+      "sha256": "d3b76d1d25a998090f9234c2b12a752b94c7264722bba9c64a0f591915eb9113"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/mecanum/wheel_rb_Link.STL",
+      "bytes": 895084,
+      "sha256": "113e50d4929438105db4b74a888ce592c731fd45377acb21b21238648d7f9bba"
+    },
+    {
+      "path": "assets/robot_mentorpi_visual/meshes/mecanum/wheel_rf_Link.STL",
+      "bytes": 893134,
+      "sha256": "174b76b3fb87889904203da6b0f895c95f62211a0bbb4a1fb506a176d98b2e75"
     }
   ],
   "runtime_adjustments": {
@@ -1917,5 +2167,10 @@
       ],
       "adaptation": "Worst-case positive acceleration through actuation delay plus braking from increased speed; physical own speed passed to lock."
     }
-  ]
+  ],
+  "robot_sources": {
+    "assets/robot_mentorpi": "Unmodified copy of 'Robot_Description files/Robot_we_are_going_to_buy' (mentorpi_description, commit 7c42310).",
+    "assets/robot_mentorpi_visual": "Display-only meshes derived by tools/reduce_robot_meshes.py (vertex clustering to <=20,000 faces); footprints are measured on the source meshes.",
+    "config/robots.yaml": "Robot catalog and fleets; car geometry only, controller and limits unchanged."
+  }
 }

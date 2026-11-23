@@ -1,13 +1,56 @@
-"""Load Shaili's local chassis visuals at zero joint angles, without requiring ROS."""
+"""Load local robot chassis visuals at zero joint angles, without requiring ROS.
+
+`config/robots.yaml` lists the robot descriptions and the fleets that assign one of
+them to each car. Only visuals and the declared footprint radius are imported; URDF
+inertia, steering and drive type are not, so every car keeps the same planar plant.
+"""
 from functools import lru_cache
 from pathlib import Path
+import struct
 import xml.etree.ElementTree as ET
 
 import mujoco
 import numpy as np
+import yaml
 
-SOURCE = Path(__file__).resolve().parents[2] / "assets/robot_shaili"
-CHASSIS = SOURCE / 'urdf/jetacker.urdf.xacro'
+ROOT = Path(__file__).resolve().parents[2]
+CATALOG = ROOT / 'config/robots.yaml'
+
+
+@lru_cache(maxsize=1)
+def catalog():
+    data = yaml.safe_load(CATALOG.read_text())
+    for name, spec in data['robots'].items():
+        if spec['footprint_radius'] is not None and not 0 < float(spec['footprint_radius']) < 1:
+            raise ValueError(f'{name}: footprint_radius must be null or in (0, 1) m')
+    for name, members in data['fleets'].items():
+        unknown = set(members) - set(data['robots'])
+        if len(members) != 3 or unknown:
+            raise ValueError(f'Fleet {name} must name three known robots; unknown: {sorted(unknown)}')
+    return data
+
+
+def robot(name):
+    robots = catalog()['robots']
+    if name not in robots:
+        raise ValueError(f'Unknown robot: {name}')
+    return robots[name]
+
+
+def fleet(name):
+    fleets = catalog()['fleets']
+    if name not in fleets:
+        raise ValueError(f'Unknown fleet: {name}; choose from {sorted(fleets)}')
+    return list(fleets[name])
+
+
+def radius(name, params):
+    value = robot(name)['footprint_radius']
+    return params.vehicle.radius if value is None else float(value)
+
+
+def fleet_names():
+    return tuple(catalog()['fleets'])
 
 
 def origin(element):
@@ -29,66 +72,107 @@ def origin(element):
     return transform
 
 
-@lru_cache(maxsize=1)
-def visuals():
-    """Read literal URDF links/joints from the chassis Xacro, using a zero pan angle.
-
-    The chosen chassis file contains numeric visual/ancestor origins. Its inertia
-    macros are deliberately not evaluated or used by this visual-only importer.
-    """
-    root = ET.parse(CHASSIS).getroot()
+def material_colors(source, spec):
     materials = {}
-    for material in ET.parse(SOURCE / 'urdf/materials.xacro').getroot().findall('material'):
-        color = material.find('color')
-        if color is not None:
-            materials[material.get('name')] = [float(x) for x in color.get('rgba').split()]
+    if spec.get('materials'):
+        for material in ET.parse(source / spec['materials']).getroot().findall('material'):
+            color = material.find('color')
+            if color is not None:
+                materials[material.get('name')] = [float(x) for x in color.get('rgba').split()]
+    return materials
+
+
+@lru_cache(maxsize=None)
+def visuals(name='jetacker', reduced=True):
+    """Read literal URDF links/joints from the robot's chassis file at zero joint angles.
+
+    The chosen chassis files contain numeric visual/ancestor origins. Their inertia
+    macros are deliberately not evaluated or used by this visual-only importer.
+    With `reduced`, a display copy in the robot's `visual_meshes` folder replaces
+    a source mesh of the same relative path (tools/reduce_robot_meshes.py).
+    """
+    spec = robot(name)
+    source = (ROOT / spec['source']).resolve()
+    display = (ROOT / spec['visual_meshes']).resolve() if reduced and spec.get('visual_meshes') else None
+    root = ET.parse(source / spec['urdf']).getroot()
+    materials = material_colors(source, spec)
     parents = {joint.find('child').get('link'): joint for joint in root.findall('joint')}
     transforms = {'base_footprint': np.eye(4)}
 
-    def link_transform(name, ancestry=()):
-        if name in transforms:
-            return transforms[name]
-        if name in ancestry or name not in parents:
-            raise ValueError(f'Invalid URDF ancestry at {name}')
-        joint = parents[name]
+    def link_transform(link, ancestry=()):
+        if link in transforms:
+            return transforms[link]
+        if link in ancestry or link not in parents:
+            raise ValueError(f'Invalid URDF ancestry at {link}')
+        joint = parents[link]
         parent = joint.find('parent').get('link')
-        transforms[name] = link_transform(parent, (*ancestry, name)) @ origin(joint.find('origin'))
-        return transforms[name]
+        transforms[link] = link_transform(parent, (*ancestry, link)) @ origin(joint.find('origin'))
+        return transforms[link]
 
+    prefix = f"package://{spec['package']}/"
     result = []
     for link in root.findall('link'):
         for index, visual in enumerate(link.findall('visual')):
             mesh = visual.find('geometry/mesh')
             if mesh is None:
-                raise ValueError('Expected a mesh visual in the selected chassis')
+                raise ValueError(f'{name}: expected a mesh visual in the selected chassis')
             filename = mesh.get('filename')
-            prefix = 'package://jetacker_description/'
             if not filename.startswith(prefix):
                 raise ValueError(f'Unexpected mesh package: {filename}')
-            path = (SOURCE / filename[len(prefix):]).resolve()
-            if not path.is_relative_to(SOURCE.resolve()) or not path.is_file():
+            path = (source / filename[len(prefix):]).resolve()
+            if not path.is_relative_to(source) or not path.is_file():
                 raise ValueError(f'Missing or invalid mesh: {path}')
+            if display is not None and (display / path.relative_to(source)).is_file():
+                path = display / path.relative_to(source)
             transform = link_transform(link.get('name')) @ origin(visual.find('origin'))
             material = visual.find('material')
-            color = materials.get(material.get('name'), [.5, .5, .5, 1]) if material is not None else [.5, .5, .5, 1]
-            result.append({'name': f"shaili_{link.get('name')}_{index}", 'link': link.get('name'),
+            color = [.5, .5, .5, 1]
+            if material is not None:
+                inline = material.find('color')
+                color = ([float(x) for x in inline.get('rgba').split()] if inline is not None
+                         else materials.get(material.get('name'), color))
+            result.append({'name': f"{spec['geom_prefix']}_{link.get('name')}_{index}", 'link': link.get('name'),
                            'file': str(path), 'scale': mesh.get('scale', '1 1 1'),
                            'transform': transform, 'rgba': color})
     return result
 
 
-def add_assets(asset):
-    for visual in visuals():
-        ET.SubElement(asset, 'mesh', name=visual['name'], file=visual['file'], scale=visual['scale'])
+def stl_vertices(path):
+    data = Path(path).read_bytes()
+    count = struct.unpack_from('<I', data, 80)[0] if len(data) >= 84 else 0
+    if len(data) == 84 + 50 * count:
+        rows = np.frombuffer(data, dtype=np.dtype([('n', '<f4', 3), ('v', '<f4', (3, 3)), ('a', '<u2')]),
+                             count=count, offset=84)
+        return rows['v'].reshape(-1, 3).astype(float)
+    return np.asarray([[float(x) for x in line.split()[1:4]]
+                       for line in data.decode().splitlines() if line.strip().startswith('vertex')])
 
 
-def attach(body, cid, color, *, body_height=.13):
-    for visual in visuals():
+@lru_cache(maxsize=None)
+def mesh_extent(name):
+    """Largest horizontal distance (m) from base_footprint to any source visual vertex."""
+    extent = 0.
+    for visual in visuals(name, reduced=False):
+        vertices = stl_vertices(visual['file']) * [float(x) for x in visual['scale'].split()]
+        world = vertices @ visual['transform'][:3, :3].T + visual['transform'][:3, 3]
+        extent = max(extent, float(np.max(np.linalg.norm(world[:, :2], axis=1))))
+    return extent
+
+
+def add_assets(asset, names=('jetacker',)):
+    for name in dict.fromkeys(names):
+        for visual in visuals(name):
+            ET.SubElement(asset, 'mesh', name=visual['name'], file=visual['file'], scale=visual['scale'])
+
+
+def attach(body, cid, color, name='jetacker', *, body_height=.13):
+    accent = robot(name)['accent_link']
+    for visual in visuals(name):
         transform = visual['transform']
         position = transform[:3, 3] - [0, 0, body_height]
         quaternion = np.zeros(4)
         mujoco.mju_mat2Quat(quaternion, transform[:3, :3].flatten())
-        rgba = color if visual['link'] == 'back_shell_link' else visual['rgba']
+        rgba = color if visual['link'] == accent else visual['rgba']
         ET.SubElement(body, 'geom', name=f"car{cid}_{visual['name']}", type='mesh',
                       mesh=visual['name'], pos=' '.join(map(str, position)),
                       quat=' '.join(map(str, quaternion)), rgba=' '.join(map(str, rgba)),

@@ -7,6 +7,7 @@ import run  # establishes the standalone source/vendor paths
 import mujoco
 import numpy as np
 
+from campus import robot_visuals
 from campus.cloud import crop, inspect, read_ply
 from campus.scene import MAP, ROOT, SCENES, build_model_xml, definition
 from campus.map_sites import site_report, roads
@@ -132,6 +133,34 @@ class CampusTests(unittest.TestCase):
         self.assertTrue(any(row['test_brake_override'] for row in exp.rows))
         self.assertTrue(all(row['car_id'] == 0 for row in exp.rows if row['test_brake_override']))
         self.assertFalse(any(row['test_brake_override'] for row in exp.rows if row['time_s'] < 8.))
+
+    def test_robot_footprints_cover_their_source_meshes(self):
+        params = load_params(ROOT / 'config/params.yaml')
+        for name in robot_visuals.catalog()['robots']:
+            # JetAcker visuals reach 0.2008 m against the team's 0.20 m radius.
+            tolerance = 1e-3 if name == 'jetacker' else 0.
+            self.assertGreaterEqual(robot_visuals.radius(name, params) + tolerance,
+                                    robot_visuals.mesh_extent(name), name)
+
+    def test_mixed_fleet_runs_distinct_geometry_on_the_same_controller(self):
+        scenario, extra = definition('hard_brake')
+        params = load_params(ROOT / 'config/params.yaml')
+        model = mujoco.MjModel.from_xml_string(build_model_xml(scenario, extra, params, fleet='mixed'))
+        for cid, prefix in enumerate(('shaili', 'mentorpi_mecanum', 'mentorpi_acker')):
+            self.assertGreaterEqual(model.geom(f'car{cid}_{prefix}_base_link_0').id, 0)
+        exp = experiment('hard_brake', backend='lane_qp', fleet='mixed')
+        radii = {0: .20, 1: .15, 2: .15}
+        for cid, radius in radii.items():
+            self.assertAlmostEqual(float(exp.model.geom(f'car{cid}_collision').size[0]), radius)
+            self.assertAlmostEqual(exp.runners[cid].agent.radius, radius)
+        self.assertEqual({type(r.agent) for r in exp.runners.values()}, {type(exp.runners[0].agent)})
+        summary = exp.run()
+        self.assertTrue(summary['pass'], summary)
+        self.assertEqual(summary['physical_contact_steps'], 0)
+        for cid, runner in exp.runners.items():
+            views = runner.agent.peers.views(exp.data.time, exp.params)
+            self.assertEqual({v.car_id: v.radius for v in views},
+                             {k: r for k, r in radii.items() if k != cid})
 
     def test_short_braking_run_does_not_count_as_completed_event(self):
         exp = experiment('hard_brake')
