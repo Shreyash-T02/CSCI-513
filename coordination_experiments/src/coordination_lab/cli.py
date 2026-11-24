@@ -27,6 +27,7 @@ class Command:
 
 COMMANDS = {
     'campus': Command(CAMPUS, ('run.py',), 'USC map, clouds and three-car scenarios'),
+    'graphics': Command(CAMPUS, ('run.py', '--mode', 'graphics'), 'Diagnose automatic viewer GPU selection'),
     'synthetic': Command(SYNTHETIC, ('run_scenarios.py',), 'Original four three-car scenarios'),
     'prototype': Command(SYNTHETIC, ('run_scene.py',), 'Two-car geometry/scripted-motion prototype'),
     'import-scene': Command(SYNTHETIC, ('import_scene.py',), 'Import registered cloud/mesh geometry'),
@@ -56,8 +57,32 @@ def environment():
 
 
 def execute(command, arguments=()):
-    return subprocess.run([sys.executable, *command.arguments, *arguments],
-                          cwd=command.cwd, env=environment()).returncode
+    env = environment()
+    if (command.cwd != CAMPUS and '--viewer' in arguments
+            and not any(arg in arguments for arg in ('--help', '-h'))):
+        # Campus also supports its standalone entrypoint and selects before its
+        # own imports. Other visual tools receive the environment before launch.
+        options = argparse.ArgumentParser(add_help=False)
+        options.add_argument('--graphics', choices=('auto', 'system', 'nvidia'),
+                             default=env.get('COORD_GRAPHICS', 'auto'))
+        graphics, arguments = options.parse_known_args(arguments)
+        from .graphics import prepare_viewer_environment
+        try:
+            prepare_viewer_environment(env, graphics.graphics)
+        except ValueError as exc:
+            print(f'Graphics selection failed: {exc}', file=sys.stderr)
+            return 2
+    interpreter = sys.executable
+    if (sys.platform == 'darwin' and '--viewer' in arguments
+            and not any(arg in arguments for arg in ('--help', '-h'))):
+        # MuJoCo's passive viewer requires its main-thread launcher on macOS.
+        mjpython = Path(sys.executable).with_name('mjpython')
+        if not mjpython.is_file():
+            print('macOS viewer requires mjpython from the MuJoCo installation.', file=sys.stderr)
+            return 2
+        interpreter = str(mjpython)
+    return subprocess.run([interpreter, *command.arguments, *arguments],
+                          cwd=command.cwd, env=env).returncode
 
 
 def test_suites(arguments):

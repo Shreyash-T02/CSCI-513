@@ -21,6 +21,8 @@ from fastsim.channel import Channel
 
 class MuJoCoExperiment:
     def __init__(self, scenario, extra, params, *, seed=0, delay='const:0', loss='none', variant='full', visual_model='shaili', pointcloud=False, map_profile='full'):
+        if extra.get('motion_contract') not in (None, 'forward_lane_stopping_tubes'):
+            raise ValueError('Unknown scene motion contract')
         if not math.isclose(extra.get('map_site', {}).get('map_scale', 1.), scale_for(map_profile)):
             raise ValueError('Route/map scale mismatch; load definition with the same map_profile')
         if [c.id for c in scenario.cars] != [0, 1, 2]:
@@ -41,7 +43,9 @@ class MuJoCoExperiment:
             raise ValueError('Control period must be an integer multiple of physics timestep')
         self.substeps = int(round(ratio))
         self.runners = {c.id: AgentRunner(Agent(c.id, c.path, scenario.regions, params,
-                                                 variant=variant, v_des=c.v_des),
+                                                 variant=variant, v_des=c.v_des,
+                                                 public_routes=(scenario.paths if extra.get('motion_contract')
+                                                     == 'forward_lane_stopping_tubes' else None)),
                                          scenario.paths[c.path], params) for c in scenario.cars}
         self.qpos, self.qvel, self.actuators, self.bodies = {}, {}, {}, {}
         lag = actuation_delay_steps(params)
@@ -233,6 +237,8 @@ class MuJoCoExperiment:
                 'map_profile': self.map_profile,
                 'map_scale': self.extra.get('map_site', {}).get('map_scale', 1.),
                 'controller_runtime': 'local frozen vendor snapshot',
+                'lane_motion_model': (self.extra.get('motion_contract', 'cartesian_handoff')
+                                      if self.params.cbf.backend == 'lane_qp' else 'legacy'),
                 'routes': 'source-map centerlines / within-road lane offsets; no added roads',
                 'map_site': self.extra.get('map_site'),
                 'mapped_surface_pass': self.surface_violation_steps == 0,

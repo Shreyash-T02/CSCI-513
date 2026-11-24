@@ -1,0 +1,403 @@
+{
+  "date": "2026-11-19",
+  "map_source_sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b",
+  "source_node_full_m": [
+    299.5,
+    -356.6
+  ],
+  "simulation_node_m": [
+    29.95,
+    -35.66
+  ],
+  "source_road_indices": [
+    18,
+    121,
+    124,
+    134,
+    142
+  ],
+  "config_sha256": {
+    "intersection": "b0f596368eb046e356f3b2222cbbcaf63033b87e3f174dbbc69d95d22ff5868d",
+    "delay_window": "29de4051bed333140681a00ddccf3794ee9b182c6d5171b33ab9953a5cc563dd"
+  },
+  "geometry": {
+    "arm_length_m": 6.0,
+    "lane_offset_m": 0.4,
+    "admission_box_half_extent_m": 1.5,
+    "source_road_widths_m": [
+      1.4,
+      1.6
+    ],
+    "robot_radius_m": 0.2,
+    "required_body_gap_m": 0.3,
+    "road_geometry_added": false
+  },
+  "route_preflight": {
+    "intersection": {
+      "scene": "intersection",
+      "map_profile": "scaled",
+      "sample_spacing_m": 0.025,
+      "scope": "sampled bounding-cylinder contacts with static map; not a continuous clearance proof",
+      "pass": true,
+      "routes": [
+        {
+          "car_id": 0,
+          "samples": 481,
+          "static_contacts": [],
+          "path_length_m": 11.975331596108097,
+          "max_mapped_surface_excess_m": 0.0,
+          "min_mapped_edge_clearance_m": 0.09999999996568276,
+          "starts_before_request_horizon": true
+        },
+        {
+          "car_id": 1,
+          "samples": 482,
+          "static_contacts": [],
+          "path_length_m": 12.018720395776167,
+          "max_mapped_surface_excess_m": 0.0,
+          "min_mapped_edge_clearance_m": 0.19999999994205797,
+          "starts_before_request_horizon": true
+        },
+        {
+          "car_id": 2,
+          "samples": 482,
+          "static_contacts": [],
+          "path_length_m": 12.02466840383256,
+          "max_mapped_surface_excess_m": 0.0,
+          "min_mapped_edge_clearance_m": 0.0999685600754966,
+          "starts_before_request_horizon": true
+        }
+      ]
+    },
+    "delay_window": {
+      "scene": "delay_window",
+      "map_profile": "scaled",
+      "sample_spacing_m": 0.025,
+      "scope": "sampled bounding-cylinder contacts with static map; not a continuous clearance proof",
+      "pass": true,
+      "routes": [
+        {
+          "car_id": 0,
+          "samples": 481,
+          "static_contacts": [],
+          "path_length_m": 11.975331596108097,
+          "max_mapped_surface_excess_m": 0.0,
+          "min_mapped_edge_clearance_m": 0.09999999996568276,
+          "starts_before_request_horizon": true
+        },
+        {
+          "car_id": 1,
+          "samples": 482,
+          "static_contacts": [],
+          "path_length_m": 12.018720395776167,
+          "max_mapped_surface_excess_m": 0.0,
+          "min_mapped_edge_clearance_m": 0.19999999994205797,
+          "starts_before_request_horizon": true
+        },
+        {
+          "car_id": 2,
+          "samples": 482,
+          "static_contacts": [],
+          "path_length_m": 12.02466840383256,
+          "max_mapped_surface_excess_m": 0.0,
+          "min_mapped_edge_clearance_m": 0.0999685600754966,
+          "starts_before_request_horizon": true
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "scene": "intersection",
+      "backend": "legacy",
+      "seed": 3,
+      "network_delay": "const:0",
+      "network_loss": "none",
+      "map_profile": "scaled",
+      "map_scale": 0.1,
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "finished_at": {
+        "0": 34.550000000000004,
+        "2": 45.9,
+        "1": 57.050000000000004
+      },
+      "simulated_seconds": 58.72000000001159,
+      "min_body_gap_m": 0.4016674464288218,
+      "min_clearance_m": 0.1016674464288218,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "artificial_fixture_count": 0,
+      "first_request_span_s": 0.20000000000000018,
+      "qp_infeasible_ticks": 19,
+      "cbf_reasons": {
+        "OK": 2855,
+        "ACTIVE": 651,
+        "INFEASIBLE_FALLBACK": 19
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "legacy",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    },
+    {
+      "scene": "delay_window",
+      "backend": "legacy",
+      "seed": 3,
+      "network_delay": "const:0.15",
+      "network_loss": "none",
+      "map_profile": "scaled",
+      "map_scale": 0.1,
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "finished_at": {
+        "0": 31.25,
+        "1": 42.6,
+        "2": 55.15
+      },
+      "simulated_seconds": 56.87000000001064,
+      "min_body_gap_m": 0.3969922461118346,
+      "min_clearance_m": 0.0969922461118346,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "artificial_fixture_count": 0,
+      "first_request_span_s": 0.050000000000000266,
+      "qp_infeasible_ticks": 24,
+      "cbf_reasons": {
+        "OK": 2712,
+        "ACTIVE": 678,
+        "INFEASIBLE_FALLBACK": 24
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "legacy",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    },
+    {
+      "scene": "intersection",
+      "backend": "lane_qp",
+      "seed": 3,
+      "network_delay": "const:0",
+      "network_loss": "none",
+      "map_profile": "scaled",
+      "map_scale": 0.1,
+      "pass": false,
+      "safety_pass": true,
+      "objective_pass": false,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "finished_car_ids": [
+        1
+      ],
+      "finished_at": {
+        "1": 58.1
+      },
+      "simulated_seconds": 179.9999999999088,
+      "min_body_gap_m": 0.47576118975165804,
+      "min_clearance_m": 0.17576118975165805,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "artificial_fixture_count": 0,
+      "first_request_span_s": 0.20000000000000018,
+      "qp_infeasible_ticks": 6349,
+      "cbf_reasons": {
+        "ok": 1333,
+        "constrained": 680,
+        "infeasible": 6349,
+        "OK": 2438
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "lane_qp",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    },
+    {
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "seed": 3,
+      "network_delay": "const:0.15",
+      "network_loss": "none",
+      "map_profile": "scaled",
+      "map_scale": 0.1,
+      "pass": false,
+      "safety_pass": true,
+      "objective_pass": false,
+      "case_exercised": true,
+      "peer_discovery_pass": true,
+      "finished_car_ids": [],
+      "finished_at": {},
+      "simulated_seconds": 179.9999999999088,
+      "min_body_gap_m": 0.645721691751873,
+      "min_clearance_m": 0.345721691751873,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true,
+      "max_mapped_surface_excess_m": 0.0,
+      "artificial_fixture_count": 0,
+      "first_request_span_s": 0.050000000000000266,
+      "qp_infeasible_ticks": 6557,
+      "cbf_reasons": {
+        "ok": 660,
+        "constrained": 3583,
+        "infeasible": 6557
+      },
+      "parameters": {
+        "rates": {
+          "control_rate_hz": 20,
+          "state_rate_hz": 20,
+          "odom_timeout_s": 0.3
+        },
+        "vehicle": {
+          "drive": "mecanum",
+          "wheelbase": 0.195,
+          "radius": 0.2,
+          "v_max": 0.5,
+          "a_max": 1.0,
+          "a_brake": 0.8,
+          "a_bound": 3.7,
+          "t_act": 0.3
+        },
+        "cbf": {
+          "d_min": 0.3,
+          "alpha": 1.0,
+          "backend": "lane_qp",
+          "transfer_eps": 0.02
+        },
+        "network": {
+          "tau_max": 0.5,
+          "clock_eps": 0.005,
+          "dead_reckon": true
+        },
+        "lock": {
+          "approach_horizon": 2.0,
+          "request_period": 0.2,
+          "lease_slack": 1.0,
+          "fail_safe_on_unknown": true
+        }
+      }
+    }
+  ],
+  "tests": {
+    "campus_passed": 26,
+    "isolation_passed": 4
+  },
+  "limitations": [
+    "Single seed baseline; not a multi-seed or loss sweep",
+    "Sampled route/conflict checks, not continuous clearance certification",
+    "lane_qp fails completion; CBF-01 remains open",
+    "Legacy also reports infeasible fallback ticks despite observed safety PASS",
+    "No new controller changes or physical hardware validation"
+  ]
+}

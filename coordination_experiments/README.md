@@ -1,3 +1,7 @@
+November 20 update: the explicit forward-lane model restores completion in the
+two scaled campus cases with unchanged numeric bounds. See [scope, results and
+remaining limitations](docs/CBF01_PATH_MODEL.md). Earlier tables below preserve the pre-fix baseline.
+
 # USC campus coordination experiments
 
 A self-contained workspace for the CSCI-513 connected-car project. All experiment
@@ -5,7 +9,8 @@ code, controller snapshots, map assets and dependency pins live here; the team's
 original project files are unchanged. **All three cars are currently simulated.**
 
 The supplied **1:10 map is now selectable** with `--map scaled`, including the
-point-cloud overlay and a checked three-car braking route. See [scaled-map run
+point-cloud overlay, a checked three-car braking route, and existing-map
+intersection/delayed-request routes. See [scaled intersection results](docs/SCALED_INTERSECTION.md). See [scaled-map run
 commands and route limits](docs/SCALED_MAP.md). Original map remains the default.
 
 November 19: integrated scheduler discovery/commitment fixes in both isolated
@@ -30,6 +35,14 @@ issue remains open. See [grant-fix validation](docs/GRANT_FIX.md).
 
 No artificial roads or walls are used in the active campus demos. Earlier invented
 layouts are archived. A genuine single-lane corridor remains unverified.
+
+## Viewer graphics
+
+Viewer commands now automatically select a working hardware renderer when
+available; manual NVIDIA prefixes are no longer needed. Native AMD/Intel/Apple
+drivers are preserved, with a software fallback and unchanged visual quality.
+Run `.venv/bin/python run.py graphics` to diagnose a machine. See
+[graphics selection and teammate setup](docs/GRAPHICS.md).
 
 ## Setup and run
 
@@ -68,6 +81,13 @@ Use `run.py --help` for all tools and `run.py <command> --help` for their option
 Results are saved in the relevant subsystem's ignored `results/` folder. Virtual
 environments and private backups are also excluded from Git. Optional downloaded
 ROS 1 sample prefixes remain local; they are not needed for the campus demos.
+
+## Completion roadmap
+
+The deliverable is **one physical Car 0 plus two simulated cars**, reusing the
+team's existing ROS, localization and calibration. The [detailed completion
+plan](docs/PROJECT_COMPLETION_PLAN.md) covers interfaces, ROS/controller parity,
+hybrid integration, remaining mapped cases, hardware sessions and final evidence.
 
 ## Current results and next steps
 

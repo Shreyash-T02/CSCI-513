@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCALES = {'full': 1., 'scaled': .1}
+SCALED_SCENES = ('intersection', 'delay_window', 'hard_brake')
 
 
 def scale_for(profile='full'):

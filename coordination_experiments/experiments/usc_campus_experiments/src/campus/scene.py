@@ -7,7 +7,7 @@ import yaml
 
 from fastsim.scenarios import load_scenario
 from . import SCENES, robot_visuals
-from .map_profiles import directory, scale_for
+from .map_profiles import directory, scale_for, SCALED_SCENES
 
 ROOT = Path(__file__).resolve().parents[2]
 MAP = ROOT / 'assets/map'
@@ -22,7 +22,7 @@ def definition(name, map_profile='full'):
     if name not in SCENES:
         raise ValueError(f'Unknown campus scene: {name}')
     scale_for(map_profile)
-    if map_profile == 'scaled' and name != 'hard_brake':
+    if map_profile == 'scaled' and name not in SCALED_SCENES:
         raise ValueError(f'{name} has no validated 1:10 route yet. Use --map full for this experiment, '
                          'or --map scaled --mode sites to inspect its mapped location. '
                          'Robot footprint and safety bounds are unchanged.')

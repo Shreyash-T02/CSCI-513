@@ -41,7 +41,7 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(paths[1:], ['legacy', 3.7])
 
     def test_unified_launcher_forwards_existing_tool_help(self):
-        for command in ('campus', 'synthetic', 'localization', 'bag', 'fastsim', 'cbf-trace', 'cbf-validate', 'import-scene'):
+        for command in ('campus', 'graphics', 'synthetic', 'localization', 'bag', 'fastsim', 'cbf-trace', 'cbf-validate', 'import-scene'):
             with self.subTest(command=command):
                 result = subprocess.run([sys.executable, str(ROOT / 'run.py'), command, '--help'],
                                         cwd='/tmp', capture_output=True, text=True)

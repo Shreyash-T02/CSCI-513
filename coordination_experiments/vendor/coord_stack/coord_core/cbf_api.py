@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -35,6 +35,7 @@ class EgoState:
     path_id: int
     s: float
     radius: float = 0.2
+    lane_context: dict | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)

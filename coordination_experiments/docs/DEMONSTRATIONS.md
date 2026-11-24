@@ -1,3 +1,11 @@
+Viewer commands now select hardware graphics automatically when available,
+without reducing any rendering quality. No manual NVIDIA prefix is required.
+Run `run.py graphics` for diagnostics; see [GRAPHICS.md](GRAPHICS.md).
+
+For the supplied 1:10 map, use `--map scaled --scene intersection --backend legacy`
+or `--scene delay_window`; see [the selected mapped location and controller
+results](SCALED_INTERSECTION.md). The commands below default to the original map.
+
 # Clear campus demonstrations
 
 The existing mapped locations now have a dedicated presentation layer: fitted

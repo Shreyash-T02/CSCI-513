@@ -1794,13 +1794,13 @@
     },
     {
       "path": "vendor/coord_core/agent.py",
-      "bytes": 6464,
-      "sha256": "e263c33f6bbb6ac0a146e9291aa7bd7b0ae564457dfe5fa71cfc80a05d4146d1"
+      "bytes": 7018,
+      "sha256": "1ec4cf9938f23dde5dec67b7aa03b50be2e79ccc64efd74c59eebc9415d6d068"
     },
     {
       "path": "vendor/coord_core/cbf/SOURCE.md",
-      "bytes": 897,
-      "sha256": "ee3adcc669122f4fe08bfa00dc841a928fa74977acdc882a14e5f8ddf712e165"
+      "bytes": 1345,
+      "sha256": "703582fdd05a399cdf344bec342363e3862895d8d01aa8deca9435db2a1d6f91"
     },
     {
       "path": "vendor/coord_core/cbf/__init__.py",
@@ -1814,13 +1814,13 @@
     },
     {
       "path": "vendor/coord_core/cbf/lane.py",
-      "bytes": 6116,
-      "sha256": "944ca184d191ec54a0a7dfe78ab921d24540ce2ba6ce89f305572c9d4ba75600"
+      "bytes": 6325,
+      "sha256": "5bf9954c21e13872a4e6daba58c525435ce7a0699697717be810eb92c2949406"
     },
     {
       "path": "vendor/coord_core/cbf_api.py",
-      "bytes": 8257,
-      "sha256": "075c2a30012dd37289edc7ed828000525c6496b9e8bc5f068e163bf4c9ad5b02"
+      "bytes": 8343,
+      "sha256": "c8c16012d521fa010bedff5f01f08547f38b2f4f158963ecc2b296c29d45ec7e"
     },
     {
       "path": "vendor/coord_core/config.py",
@@ -1897,6 +1897,11 @@
       "path": "vendor/fastsim/scenarios/__init__.py",
       "bytes": 1753,
       "sha256": "d7010f98fbc23e6d0596c3953da40ea05522b21e5f3dd3ba69e65420c5d595e3"
+    },
+    {
+      "path": "vendor/coord_core/cbf/path_tube.py",
+      "bytes": 6986,
+      "sha256": "a2f4250bd9fb406ff6bae1763393e82408f83da4752a8bf7a2e1833b356e9561"
     }
   ],
   "runtime_adjustments": {
@@ -1916,6 +1921,20 @@
         "vendor/coord_core/lock/protocol.py"
       ],
       "adaptation": "Worst-case positive acceleration through actuation delay plus braking from increased speed; physical own speed passed to lock."
+    },
+    {
+      "date": "2026-11-20",
+      "change": "Optional public-route stopping-tube model, explicit campus intersection/delay opt-in only",
+      "modified": [
+        "vendor/coord_core/agent.py",
+        "vendor/coord_core/cbf/SOURCE.md",
+        "vendor/coord_core/cbf/lane.py",
+        "vendor/coord_core/cbf_api.py"
+      ],
+      "added": [
+        "vendor/coord_core/cbf/path_tube.py"
+      ],
+      "numeric_safety_bounds_changed": false
     }
   ]
 }

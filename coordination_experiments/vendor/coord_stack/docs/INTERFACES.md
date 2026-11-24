@@ -227,3 +227,16 @@ Before granting, occupancy uses each peer's `s_reported`; extrapolated position
 cannot establish that a car left. Every epoch also waits for discovery for
 `tau_max + 1/state_rate_hz`. This delivery-bound assumption does not establish
 safety under an unbounded partition. No uncertainty or clearance bound changed.
+
+
+## Optional public-lane simulation contract — November 20
+
+`Agent(..., public_routes=None)` retains the Cartesian lane_qp path. A caller
+may explicitly supply public route objects with `.points`; the agent copies
+only static geometry, and combines it with its own pose and received reports
+in `EgoState.lane_context`. This selects the forward-lane stopping-tube model.
+Only the two scaled campus intersection configurations currently opt in. The
+ROS and generic FastSim callers do not select it. This is a separate backup
+filter with homogeneous cooperative braking / bounded tracking assumptions,
+not the original handoff derivative QP and not a hardware certification.
+The Cartesian bounds and rows remain unchanged when no context is supplied.

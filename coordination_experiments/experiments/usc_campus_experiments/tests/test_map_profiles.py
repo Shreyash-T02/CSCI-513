@@ -30,7 +30,7 @@ class MapProfileTests(unittest.TestCase):
         full, scaled = roads(), roads('scaled')
         np.testing.assert_allclose(scaled[36]['points'], np.array(full[36]['points']) * .1)
         self.assertEqual(scaled[36]['model_width_m'], .5)
-        a, b = site_report('intersection'), site_report('intersection', 'scaled')
+        a, b = site_report('hard_brake'), site_report('hard_brake', 'scaled')
         np.testing.assert_allclose(b['center'], np.array(a['center']) * .1)
         self.assertEqual(b['extent'], a['extent'] * .1)
 
@@ -47,7 +47,7 @@ class MapProfileTests(unittest.TestCase):
         self.assertEqual(summary['physical_contact_steps'], 0)
 
     def test_unreviewed_scaled_routes_fail_explicitly(self):
-        for name in ('intersection', 'delay_window', 'merge'):
+        for name in ('merge',):
             with self.assertRaisesRegex(ValueError, 'no validated 1:10 route'):
                 definition(name, 'scaled')
 

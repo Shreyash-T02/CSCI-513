@@ -57,7 +57,7 @@ def save_preview(model, data, output, title, *, overview=False, site=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('map', 'pointcloud', 'three_car', 'inspect', 'check_routes', 'sites'), default='three_car')
+    parser.add_argument('--mode', choices=('map', 'pointcloud', 'three_car', 'inspect', 'check_routes', 'sites', 'graphics'), default='three_car')
     parser.add_argument('--map', dest='map_profile', choices=('full', 'scaled'), default='full',
                         help='full campus or supplied 1:10 campus; robot size is unchanged')
     parser.add_argument('--scene', choices=SCENES, default='intersection')
@@ -66,6 +66,9 @@ def main(argv=None):
     parser.add_argument('--pointcloud', action='store_true', help='include the visual overlay with three cars')
     parser.add_argument('--robot-model', choices=('shaili', 'primitive'), default='shaili')
     parser.add_argument('--viewer', action='store_true')
+    parser.add_argument('--graphics', choices=('auto', 'system', 'nvidia'),
+                        default=os.environ.get('COORD_GRAPHICS', 'auto'),
+                        help='viewer OpenGL selection; auto preserves working native GPUs and probes Linux offload')
     parser.add_argument('--render', action='store_true', help='save headless PNG previews')
     parser.add_argument('--overview', action='store_true', help='use a whole-campus camera')
     parser.add_argument('--camera', choices=CAMERAS, help='demo (default for cars), context, follow0/1/2, free or campus')
@@ -81,11 +84,11 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=ROOT / 'results')
     parser.add_argument('--crop', nargs=4, type=float, metavar=('XMIN', 'YMIN', 'XMAX', 'YMAX'))
     args = parser.parse_args(argv)
-    from .map_profiles import scale_for
+    from .map_profiles import scale_for, SCALED_SCENES
     map_scale = scale_for(args.map_profile)
     if args.map_profile != 'full':
         args.out = args.out / args.map_profile
-    if args.map_profile == 'scaled' and args.mode in ('three_car', 'check_routes') and args.scene != 'hard_brake':
+    if args.map_profile == 'scaled' and args.mode in ('three_car', 'check_routes') and args.scene not in SCALED_SCENES:
         parser.error(f'{args.scene} has no validated 1:10 route yet. Use --map full, or '
                      '--map scaled --mode sites to inspect the location. Vehicle and safety limits remain unchanged.')
     if args.seconds is not None and (not math.isfinite(args.seconds) or args.seconds <= 0):
@@ -94,6 +97,22 @@ def main(argv=None):
         parser.error('--crop requires --mode inspect')
     if args.camera and args.mode != 'three_car':
         parser.error('--camera applies to three-car runs; use --overview for map/site views')
+    if args.mode == 'graphics':
+        from .graphics import select_graphics
+        try:
+            report = select_graphics(mode=args.graphics)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(json.dumps(report, indent=2))
+        return 0 if report['renderer'].get('ok') else 1
+    graphics_report = None
+    if args.viewer:
+        # Must precede all MuJoCo/OpenGL imports in this process.
+        from .graphics import prepare_viewer_environment
+        try:
+            graphics_report = prepare_viewer_environment(mode=args.graphics)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.render and not args.viewer:
         os.environ.setdefault('MUJOCO_GL', 'egl')
     if args.mode == 'inspect':
@@ -116,6 +135,8 @@ def main(argv=None):
     output = args.out / (f'{args.backend}/{args.scene}' if args.mode == 'three_car' else
                          f'sites/{args.site}' if args.mode == 'sites' else args.mode)
     output.mkdir(parents=True, exist_ok=True)
+    if graphics_report is not None:
+        write_json(output / 'graphics.json', graphics_report)
     if args.mode == 'three_car':
         from coord_core.config import load_params
         from .runner import MuJoCoExperiment

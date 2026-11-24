@@ -1,0 +1,11 @@
+source_sha256: eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b
+coordinate_frame: source_ENU_metres
+sites:
+  intersection:
+    selected_for_scaled_routes: true
+    label: Mapped junction near Fertitta Hall and Flower Street Structure
+    center: [299.5, -356.6, 0]
+    extent: 80
+    road_indices: [18, 121, 124, 134, 142]
+    status: Source-selected 1:10 junction; see route checks and controller results
+    evidence: Shared vertex of primary roads 18/124 and secondary roads 134/142; road 121 continues the southern approach. No added road geometry.

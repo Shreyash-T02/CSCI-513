@@ -7,6 +7,7 @@ import time
 
 import numpy as np
 
+from coord_core.cbf.path_tube import path_tube_filter
 from coord_core.cbf.barriers import robust_encounter_row, following_row
 from coord_core.cbf_api import CbfStatus, SAMPLING_BUFFER, _peer_bound, _stop_bound
 
@@ -50,6 +51,9 @@ def lane_filter(ego, peers, u_nom, stop_line, params):
         diag["lost_brake"] = True
         diag["active"] = [f"unknown{p.car_id}" for p in peers if not p.known]
         return finish(-vehicle.a_brake, CbfStatus.ACTIVE, "unknown_peer")
+
+    if ego.lane_context is not None and path_tube_filter is not None:
+        return path_tube_filter(ego, peers, u_nom, stop_line, params, diag, finish)
 
     direction = np.array([math.cos(ego.yaw), math.sin(ego.yaw)])
     position = np.array([ego.x, ego.y])

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from coord_core.cbf_api import CbfStatus, EgoState, StopLine, _stop_bound, cbf_filter
@@ -58,11 +58,13 @@ class OwnState:
 
 class Agent:
     def __init__(self, car_id: int, path_id: int, regions: list[Region], params: Params,
-                 variant: str = "full", v_des: float = 0.5, radius: float | None = None):
+                 variant: str = "full", v_des: float = 0.5, radius: float | None = None, public_routes=None):
         if variant not in VARIANTS:
             raise ValueError(f"unknown variant {variant!r}; choose from {VARIANTS}")
         self.car_id = car_id
         self.path_id = path_id
+        self.public_routes = ({pid: tuple(tuple(map(float, xy)) for xy in path.points)
+                               for pid, path in public_routes.items()} if public_routes is not None else None)
         self.params = params
         self.variant = variant
         self.v_des = v_des
@@ -129,6 +131,10 @@ class Agent:
         # Predict our own state to when the new command will start acting, by replaying
         # the commands still in flight (ARCHITECTURE.md §5).
         ego = EgoState(own.x, own.y, own.yaw, own.v, 0.0, self.path_id, own.s, self.radius)
+        if p.cbf.backend == 'lane_qp' and self.public_routes is not None:
+            ego = replace(ego, lane_context={'routes': self.public_routes,
+                          's_current': own.s, 'p_current': (own.x, own.y),
+                          'reports': {peer.car_id: self.peers.latest(peer.car_id) for peer in views}})
         for a in self.in_flight:
             ego = predict_own(ego, (a, 0.0), p.dt, p.vehicle.v_max)
         if self.variant == "fifo_only":

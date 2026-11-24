@@ -23,15 +23,24 @@ def roads(map_profile='full'):
     return result
 
 
-def sites():
+def sites(map_profile='full'):
+    scale_for(map_profile)
     catalog = yaml.safe_load((ROOT / 'config/map_sites.yaml').read_text())
     if hashlib.sha256(SOURCE.read_bytes()).hexdigest() != catalog['source_sha256']:
         raise ValueError('Map source changed; review site selections before rebuilding routes')
-    return catalog['sites']
+    result = catalog['sites']
+    overrides = ROOT / 'config/scaled/map_sites.yaml'
+    if map_profile == 'scaled' and overrides.is_file():
+        selected = yaml.safe_load(overrides.read_text())
+        if (selected['source_sha256'] != catalog['source_sha256']
+                or selected['coordinate_frame'] != 'source_ENU_metres'):
+            raise ValueError('Scaled site selections must match the source map and coordinate frame')
+        result.update(selected['sites'])
+    return result
 
 
 def site_report(name, map_profile='full'):
-    site = dict(sites()[name])
+    site = dict(sites(map_profile)[name])
     scale = scale_for(map_profile)
     site['center'] = [float(v) * scale for v in site['center']]
     site['extent'] *= scale
@@ -42,7 +51,7 @@ def site_report(name, map_profile='full'):
     site['source_sha256'] = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
     site['source_file'] = 'assets/map/source/usc_osm.txt'
     site['map_units'] = 'simulation metres; source coordinates multiplied by map_scale; robot unchanged'
-    if map_profile == 'scaled':
+    if map_profile == 'scaled' and not site.get('selected_for_scaled_routes'):
         site['status'] = 'inspection only; original demonstration feasibility does not transfer to 1:10'
     return site
 

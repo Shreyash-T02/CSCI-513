@@ -1,6 +1,84 @@
-# Resume point — November 19, 2026
+# Resume point — November 24, 2026
 
-## Latest work: scheduler commitment and discovery
+## Latest work: agreed deliverable and completion plan
+
+User confirmed the actual deliverable is one physical robot plus two simulated
+cars. Teammates already provide ROS, localization and calibration; reuse their
+stack and verify compatibility rather than scheduling replacements. Added
+docs/PROJECT_COMPLETION_PLAN.md with owners, dependencies, phase budgets,
+acceptance gates, experiment matrix and final submission requirements.
+
+Important verified gaps: ROS coord_agent does not yet activate the public-route
+model; HIL launch lacks complete campus/contract selection; campus MuJoCo runner
+still integrates all three cars. Add an external measured Car 0 / two-ghost
+mode and explicit ROS parity before hardware trials. Check the supplied lane
+error budget against transfer_eps=0.02 m and real physical route space; avoid
+double map scaling, duplicate real actuation delay or GUI-coupled live clocks.
+No hardware command, deployment, commit or push was performed while planning.
+User authorized publishing all current route/controller/GPU/plan work to
+shreyash-dev. Preserve the newer remote MentorPi/mixed-fleet commits during
+integration; do not overwrite their geometry or per-car footprint support.
+
+## Previous work: portable automatic viewer GPU selection
+
+User explicitly rejected lighter rendering; no quality, model, physics or CBF
+changes were made for this task. New campus/graphics.py probes an invisible
+GLFW context in subprocesses before any parent MuJoCo/OpenGL imports. Auto keeps
+working native drivers, honors explicit overrides, and on Linux probes NVIDIA
+then Mesa offload only after a native failure/software result. Fallback leaves
+the original environment/quality available. --graphics auto|system|nvidia and
+COORD_GRAPHICS control selection. run.py graphics reports details; campus live
+runs save graphics.json. Root synthetic/prototype --viewer receives selection
+before subprocess launch; macOS uses the installed sibling mjpython helper.
+
+Actual desktop check: :3 is TigerVNC using llvmpipe by default; both RTX 5080 GPUs
+and NVIDIA driver work outside the restricted tool sandbox. Auto selected NVIDIA
+and an actual hidden MuJoCo context confirmed RTX 5080, with no manual prefix.
+23 graphics/isolation checks pass. Intel/AMD/Apple/Windows policy is mocked-test
+coverage, not physical hardware validation. GUI smoke was interrupted; no
+automated full interactive completion/performance claim. See docs/GRAPHICS.md.
+This GPU work and earlier route/controller work are included in the user-authorized publication.
+
+## Previous work: scoped campus CBF progress model
+
+Traced the stopped-car conflict: at 155 ms age, B*tau=0.5735 m/s and an encounter
+row requires negative acceleration at v=0. Original Cartesian rows remain
+unchanged. Added an optional public-route stopping-tube model in both isolated
+core snapshots; only scaled intersection/delay configs explicitly activate it.
+It uses public static geometry, own pose and received reports, with non-reversal,
+fixed tracking allowance and homogeneous cooperative-braking assumptions.
+Numeric safety/uncertainty bounds and map geometry are unchanged.
+
+Scaled lane_qp intersection and delayed-request cases now complete 3/3 for
+seeds 1 and 3, plus a 5% loss delayed run. Minimum baseline body gaps are
+0.401667 and 0.396992 m. Generic FastSim CBF-01 remains open. An attempted
+broad rollout failed the braking objective and was rejected; braking retains
+the prior Cartesian controller and still passes at 0.371451 m body gap.
+Mapped seed 1 also passes lognormal:0.1,0.3 delay / ge:0.006,0.3 burst loss.
+433 core regressions + 10 path-model tests, 28 campus tests and 4 isolation checks
+pass. See docs/CBF01_PATH_MODEL.md for exact activation boundaries and limitations.
+This scoped controller work and prior mapped-route work are included in the user-authorized publication.
+
+## Previous work: scaled campus intersection routes
+
+Selected real wide junction near Fertitta Hall / Flower Street Structure:
+full source node (299.5,-356.6), scaled node (29.95,-35.66); source roads
+18/121/124/134/142. config/scaled/map_sites.yaml overrides the scaled intersection
+site only; full-map locations and configs remain unchanged. Three through-routes
+follow six-metre source arms with 0.4 m right-lane offsets and a shared +/-1.5 m
+admission box covering sampled close-approach conflicts. No physical geometry,
+vehicle dimensions, safety bounds or controller code changed.
+
+Scaled intersection + delayed-request configurations are now exposed in CLI.
+Rebuild/preflight with tools/build_scaled_intersection.py; --install writes
+configs only after geometric checks pass. Seed 3 legacy passes both with cloud:
+minimum body gaps 0.401667 and 0.396992 m (required 0.300 m). lane_qp is safe in
+these runs but fails completion: 1/3 and 0/3 finish by 180 s. CBF-01 remains open.
+26 campus tests + 4 isolation tests pass. See docs/SCALED_INTERSECTION.md and
+provenance/scaled_intersection_validation.json for evidence and commands.
+This mapped-route work is included in the subsequent user-authorized publication.
+
+## Previous work: scheduler commitment and discovery
 
 Applied selected stage2 discovery change (801e3cf) and fix/granted-commit-point
 (774c700) to both isolated core runtimes, preserving own-state timestamps.

@@ -1,3 +1,8 @@
+The supplied **1:10 profile has a separate intersection selection** near Fertitta
+Hall / Flower Street Structure, using 1.4–1.6 m represented roads. See
+[SCALED_INTERSECTION.md](SCALED_INTERSECTION.md). Locations and measurements below
+refer to the original full-scale profile unless explicitly stated.
+
 # Existing campus locations for the planned experiments
 
 November 18 presentation update: the same mapped demos now have fitted/follow

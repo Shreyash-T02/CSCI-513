@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-24",
+  "auto_selection_and_mujoco_context": {
+    "requested": "auto",
+    "platform": "linux",
+    "display": ":3",
+    "environment": {
+      "__NV_PRIME_RENDER_OFFLOAD": "1",
+      "__GLX_VENDOR_LIBRARY_NAME": "nvidia"
+    },
+    "attempts": [
+      {
+        "candidate": "system",
+        "ok": true,
+        "renderer": "llvmpipe (LLVM 15.0.7, 256 bits)",
+        "vendor": "Mesa",
+        "version": "4.5 (Compatibility Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4",
+        "software": true
+      },
+      {
+        "candidate": "nvidia",
+        "ok": true,
+        "renderer": "NVIDIA GeForce RTX 5080/PCIe/SSE2",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.6.0 NVIDIA 580.178.04",
+        "software": false
+      }
+    ],
+    "selection": "nvidia",
+    "respected_overrides": [],
+    "renderer": {
+      "ok": true,
+      "renderer": "NVIDIA GeForce RTX 5080/PCIe/SSE2",
+      "vendor": "NVIDIA Corporation",
+      "version": "4.6.0 NVIDIA 580.178.04",
+      "software": false
+    },
+    "mujoco_context": {
+      "renderer": "NVIDIA GeForce RTX 5080/PCIe/SSE2",
+      "vendor": "NVIDIA Corporation"
+    }
+  },
+  "graphics_and_isolation_tests_passed": 23,
+  "render_quality_changed": false,
+  "simulation_settings_changed": false,
+  "validation_limits": [
+    "NVIDIA Linux/VNC hardware context verified",
+    "Other GPU vendors/operating systems covered by mocked policy tests only",
+    "Three-second interactive smoke test interrupted; not counted as passed",
+    "Frame rate depends on hardware and remote display; no universal smoothness guarantee"
+  ]
+}

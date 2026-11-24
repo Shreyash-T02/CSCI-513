@@ -1,0 +1,163 @@
+plant:
+  timestep: 0.005
+  mass: 6.0
+  inertia:
+  - 0.1
+  - 0.1
+  - 0.12
+  velocity_gain: 120.0
+  yaw_gain: 2.4
+  yaw_force: 1.0
+  yaw_rate: 1.0
+network:
+  delay: const:0.15
+  loss: none
+frame:
+  type: local_ENU_metres
+  origin_lat: 34.0216
+  origin_lon: -118.2855
+  route_status: clipped source centerlines / within-road lane offsets; no new road
+    geometry
+  source_to_simulation_scale: 0.1
+name: delay_window
+duration: 180.0
+map_site:
+  selected_for_scaled_routes: true
+  label: Mapped junction near Fertitta Hall and Flower Street Structure
+  center: &id001
+  - 29.950000000000003
+  - -35.660000000000004
+  - 0.0
+  extent: 8.0
+  road_indices:
+  - 18
+  - 121
+  - 124
+  - 134
+  - 142
+  status: Source-selected 1:10 junction; see route checks and controller results
+  evidence: Shared vertex of primary roads 18/124 and secondary roads 134/142; road
+    121 continues the southern approach. No added road geometry.
+  map_profile: scaled
+  map_scale: 0.1
+  source_roads:
+  - index: 18
+    source_line: 280
+    kind: primary
+    model_width_m: 1.6
+    points:
+    - - 28.72
+      - -37.86000000000001
+    - - 29.950000000000003
+      - -35.660000000000004
+  - index: 121
+    source_line: 383
+    kind: primary
+    model_width_m: 1.6
+    points:
+    - - 26.380000000000003
+      - -41.88
+    - - 28.72
+      - -37.86000000000001
+  - index: 124
+    source_line: 386
+    kind: primary
+    model_width_m: 1.6
+    points:
+    - - 32.92
+      - -29.960000000000004
+    - - 29.950000000000003
+      - -35.660000000000004
+  - index: 134
+    source_line: 396
+    kind: secondary
+    model_width_m: 1.4000000000000001
+    points:
+    - - 29.950000000000003
+      - -35.660000000000004
+    - - 22.75
+      - -36.31
+  - index: 142
+    source_line: 404
+    kind: secondary
+    model_width_m: 1.4000000000000001
+    points:
+    - - 40.370000000000005
+      - -35.22
+    - - 31.92
+      - -35.46
+    - - 29.950000000000003
+      - -35.660000000000004
+  source_sha256: eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b
+  source_file: assets/map/source/usc_osm.txt
+  map_units: simulation metres; source coordinates multiplied by map_scale; robot
+    unchanged
+motion_contract: forward_lane_stopping_tubes
+paths:
+- id: 0
+  points:
+  - - 24.0102666363
+    - -36.5978526364
+  - - 29.9881843424
+    - -36.0581795101
+  - - 31.945913217
+    - -35.8594253097
+  - - 35.9496096839
+    - -35.7457108538
+- id: 1
+  points:
+  - - 27.3152686899
+    - -41.0683762484
+  - - 29.0674442376
+    - -38.0582285126
+  - - 30.3020120066
+    - -35.8500585193
+  - - 33.0772581219
+    - -30.5238286011
+- id: 2
+  points:
+  - - 35.9268969497
+    - -34.9460333365
+  - - 31.894086783
+    - -35.0605746903
+  - - 29.9118156576
+    - -35.2618204899
+  - - 23.9383369355
+    - -35.8010928745
+cars:
+- id: 0
+  path: 0
+  s0: 1.26
+  v_des: 0.35
+- id: 1
+  path: 1
+  s0: 1.3049999999999997
+  v_des: 0.35
+- id: 2
+  path: 2
+  s0: 1.2650000000000003
+  v_des: 0.35
+regions:
+- id: 0
+  box:
+  - 28.450000000000003
+  - -37.160000000000004
+  - 31.450000000000003
+  - -34.160000000000004
+  stop_offset: 0.5
+view:
+  centre: *id001
+  extent: 9.0
+route_construction:
+  arm_length_m: 6.0
+  right_lane_offset_m: 0.4
+  source_arms:
+    west:
+    - 134
+    east:
+    - 142
+    south:
+    - 18
+    - 121
+    north:
+    - 124

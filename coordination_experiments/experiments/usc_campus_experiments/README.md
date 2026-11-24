@@ -1,6 +1,11 @@
+**Viewer GPU selection is automatic.** Use `--mode graphics` to diagnose the
+renderer, or `--graphics system|nvidia` to override auto mode. Visual quality is
+unchanged. See [graphics setup](../../docs/GRAPHICS.md).
+
 **New map:** `--map scaled` selects the supplied 1:10 campus. See
 [run commands and supported routes](../../docs/SCALED_MAP.md). Robot/safety dimensions
-are unchanged; use `--scene hard_brake` for a scaled three-car run.
+are unchanged. Scaled `intersection`, `delay_window` and `hard_brake` now have
+source-derived routes; see [intersection evidence/results](../../docs/SCALED_INTERSECTION.md).
 
 # Campus demonstrations on existing map features
 

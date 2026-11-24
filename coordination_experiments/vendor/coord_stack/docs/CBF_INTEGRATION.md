@@ -1,3 +1,8 @@
+November 20 campus update: a separately configured public-route backup model
+restores progress in the two scaled campus cases. The generic FastSim/ROS
+Cartesian model and its CBF-01 limitation are unchanged. See the extension's
+[model assumptions and evidence](../../../docs/CBF01_PATH_MODEL.md).
+
 # Controls CBF integration — November 14, 2026
 
 The controls handoff is integrated as the experimental `lane_qp` backend.
