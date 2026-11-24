@@ -1,0 +1,78 @@
+# Robot Shazam dashboard settings (dashboard.sh / server.py). Edit here, not in the Python.
+
+name: Robot Shazam         # shown in the page header and browser tab
+
+server:
+  port: 8090                # open http://<robot ip>:8090 on a laptop or phone (8080 is Hiwonder's web_video_server)
+  push_hz: 15               # how often the page gets new sensor values
+  scan_hz: 8                # lidar updates per second sent to the page
+  map_period_s: 2.0         # seconds between map image updates
+
+drive:
+  enabled: true             # false = view only, no driving from the page
+  max_linear: 0.3           # m/s, forward/back and sideways
+  max_angular: 0.8          # rad/s
+  timeout_s: 0.3            # stop if the page goes quiet this long (closed tab, Wi-Fi drop)
+  cmd_topic: /controller/cmd_vel
+  estop_topic: /estop       # same latched e-stop as the Xbox driver (B button)
+  estop_also: [/car0/estop] # E-STOP also goes here: the CSCI-513 hw_adapter's latching e-stop
+
+topics:
+  battery: /ros_robot_controller/battery
+  imu: /imu
+  odom: /odom
+  scan: /scan_raw           # full 360 deg; /scan is cropped to the front half
+  map: /map
+  wheels: /ros_robot_controller/set_motor   # commanded wheel speeds: the board has no encoder feedback
+  joy: /joy
+  # first camera topic that exists is shown (sensor_msgs/Image or CompressedImage)
+  camera: [/depth_cam/rgb/image_raw, /depth_cam/color/image_raw, /usb_cam/image_raw,
+           /usb_cam/image_compressed, /image_raw]
+  camera_fps: 10
+  # If no ROS 2 camera topic exists, show these streams from Hiwonder's web_video_server
+  # (it runs in the robot's other container and owns the Astra camera). First = default.
+  camera_web_port: 8080
+  camera_web_topics: [/astra_cam/rgb/image_raw, /astra_cam/depth/image_raw, /astra_cam/ir/image_raw]
+  camera_jpeg_quality: 70
+
+perception:
+  # Astra depth camera, published in ROS 2 by camera/astra_bridge.py (started by rtabmap_start.sh)
+  depth: /depth_cam/depth/image_raw      # registered to the colour image
+  color: /depth_cam/rgb/image_raw
+  info: /depth_cam/rgb/camera_info
+  map_cloud: /cloud_map                  # RTAB-Map's assembled 3D map
+  cloud_hz: 3                            # live point cloud updates per second
+  cloud_stride: 2                        # every Nth depth pixel (2 on 320x240 -> up to ~19k points)
+  cloud_min_m: 0.3
+  cloud_max_m: 5.0
+  depth_view_max_m: 5.0                  # colour scale of the depth image
+  map_cloud_period_s: 3.0                # send the 3D map to the page at most this often
+  map_cloud_max_points: 150000           # thin the 3D map above this (phones struggle with more)
+
+project:
+  # CSCI-513 HIL stack, car 0 (docs/INTERFACES.md). Shown with publisher count, rate and the
+  # latest message once coord_msgs is built and sourced on the robot.
+  topics:
+    - {topic: /car0/odom, type: nav_msgs/msg/Odometry, note: own state into the stack (hw_adapter)}
+    - {topic: /car0/cmd, type: coord_msgs/msg/DriveCmd, note: stack command (accel / speed setpoint)}
+    - {topic: /car0/outbox/state, type: coord_msgs/msg/CarState, note: state sent to peers}
+    - {topic: /car0/inbox/state, type: coord_msgs/msg/CarState, note: peer states received}
+    - {topic: /car0/outbox/lock, type: coord_msgs/msg/LockMsg, note: lock requests / acks sent}
+    - {topic: /car0/inbox/lock, type: coord_msgs/msg/LockMsg, note: lock messages received}
+    - {topic: /car0/diag, type: coord_msgs/msg/AgentDiag, note: lock state, CBF status, min h}
+    - {topic: /car0/estop, type: std_msgs/msg/Bool, note: hw_adapter e-stop (latching)}
+    - {topic: /controller/cmd_vel, type: geometry_msgs/msg/Twist, note: what reaches the motors}
+    - {topic: /estop, type: std_msgs/msg/Bool, note: Xbox B button / dashboard E-STOP}
+
+frames:
+  map: map
+  odom: odom
+  base: base_footprint
+  lidar_yaw_deg: 180        # lidar is mounted rotated 180 deg
+
+robot:
+  description_pkg: jetauto_description
+  xacro: urdf/jetauto.xacro
+  battery_full_v: 12.6
+  battery_low_v: 10.5       # charge below this
+  battery_empty_v: 9.6

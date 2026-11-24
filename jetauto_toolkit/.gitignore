@@ -1,0 +1,10 @@
+# team repo clones/worktrees and build output (recreated by scripts/coord_dashboard.sh)
+CSCI-513/
+CSCI-513-hil/
+coord_ws/
+# robot recordings and large binaries
+bags/
+*.deb
+__pycache__/
+*.pyc
+*.log

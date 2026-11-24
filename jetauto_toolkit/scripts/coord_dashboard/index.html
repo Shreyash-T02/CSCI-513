@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI-513 Coordination Dashboard</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --line: #34342f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8d8c84;
+  --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181; --s5: #0ca30c; --s6: #9085e9; --s7: #e66767;
+  --good: #0ca30c; --warn: #c98500; --bad: #e5484d; --run: #3987e5;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: var(--surface-1); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0; font-weight: 650; }
+header .sub { color: var(--text-muted); font-size: 12px; }
+.grow { flex: 1; }
+button { font: inherit; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--text-muted); }
+button.primary { background: var(--run); border-color: var(--run); color: #fff; font-weight: 600; }
+button.estop { background: #c0262b; border: 2px solid #ff8a8d; color: #fff; font-weight: 800; letter-spacing: .5px; padding: 8px 18px; border-radius: 10px; }
+button:disabled { opacity: .45; cursor: default; }
+.tabs { display: flex; gap: 4px; padding: 8px 16px 0; }
+.tab { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; color: var(--text-secondary); padding: 8px 12px; }
+.tab.on { color: var(--text-primary); border-bottom-color: var(--run); }
+main { padding: 12px 16px 40px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.tile .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--text-muted); font-size: 12px; }
+.cols { display: grid; grid-template-columns: minmax(330px, 430px) 1fr; gap: 12px; align-items: start; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(3, 1fr); } }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.card h2 { font-size: 13px; margin: 0 0 8px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.group { margin: 10px 0 4px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.job { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.job:hover { background: var(--surface-2); }
+.job.sel { border-color: var(--run); background: var(--surface-2); }
+.job .t { font-weight: 550; overflow-wrap: anywhere; }
+.job .s { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+.chip { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-secondary); white-space: nowrap; }
+.chip.pass { color: #7fe07f; border-color: #1f5f1f; background: #0c2a0c; }
+.chip.fail { color: #ff9b9e; border-color: #6b2023; background: #2c0f10; }
+.chip.running { color: #9cc6ff; border-color: #1f4a80; background: #0d2138; }
+.chip.warn, .chip.stopped { color: #ffd27a; border-color: #6b4f0a; background: #2a1f05; }
+.chip.info, .chip.skipped, .chip.idle { color: var(--text-muted); }
+.spin { width: 9px; height: 9px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: r 0.9s linear infinite; }
+@keyframes r { to { transform: rotate(360deg); } }
+pre, code { font-family: var(--mono); font-size: 12px; }
+pre.cmd { background: #0c0c0b; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; color: #d8f5d8; }
+pre.log { background: #0c0c0b; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 260px; overflow: auto; margin: 6px 0; color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { color: var(--text-muted); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mapwrap { position: relative; background: #0f0f0e; border: 1px solid var(--line); border-radius: 10px; }
+canvas { display: block; width: 100%; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 6px 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend i.sq { border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--text-muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.vtabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+.vtabs button { padding: 3px 10px; font-size: 12px; }
+.vtabs button.on { border-color: var(--run); color: #9cc6ff; }
+svg text { fill: var(--text-muted); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: #000d; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; display: none; z-index: 3; white-space: nowrap; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
+label { color: var(--text-secondary); font-size: 13px; }
+select, input { font: inherit; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.warnbox { border: 1px solid #6b4f0a; background: #2a1f05; color: #ffd27a; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.okbox { border: 1px solid #1f5f1f; background: #0c2a0c; color: #9fe89f; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CSCI-513 Coordination Dashboard</h1>
+    <div class="sub">CBF safety filter + lease-lock scheduler + ghost cars · JetAuto car0</div>
+  </div>
+  <span id="conn" class="chip idle">connecting</span>
+  <div class="grow"></div>
+  <button id="runall" class="primary">▶ Run all tests</button>
+  <button id="stopall">■ Stop</button>
+  <button id="estop" class="estop" title="Latch zero velocity on the robot and stop every test">E-STOP</button>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-tab="tests">Tests</button>
+  <button class="tab" data-tab="robot">Real robot</button>
+  <button class="tab" data-tab="scen">Scenarios &amp; fit</button>
+</nav>
+<main>
+  <section id="tab-tests">
+    <div class="tiles" id="tiles"></div>
+    <div class="cols">
+      <div class="card"><h2>Tests</h2><div id="joblist"></div></div>
+      <div class="card" id="detail"><div class="muted">Pick a test on the left, or press <b>Run all tests</b>.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-robot" class="hidden">
+    <div class="cols">
+      <div class="card">
+        <h2>Real robot run</h2>
+        <p class="muted" style="margin-top:0">The JetAuto is car 0; every other car is a ghost. Start <code>./relay_slam.sh</code> first,
+          with the robot at its start mark facing along its path. SLAM's map origin is the start pose, so the dashboard sets <code>map_x/map_y/map_yaw</code> for you.</p>
+        <div class="row"><label>Scenario <select id="r-scen"></select></label></div>
+        <div class="row" style="margin-top:8px"><label>Mode <select id="r-mode">
+          <option value="one">Robot only (ghosts on the Jetson)</option>
+          <option value="two">Robot + laptop (ghosts on the laptop)</option></select></label></div>
+        <div class="row" style="margin-top:8px">
+          <label>Variant <select id="r-var"><option>full</option><option>cbf_no_margin</option><option>fifo_only</option><option>cbf_only</option></select></label>
+          <label>Speed cap m/s <input id="r-vcap" type="number" step="0.05" min="0.05" max="0.5" style="width:80px"></label>
+        </div>
+        <div id="r-problems"></div>
+        <div class="row" style="margin-top:10px"><button id="r-start" class="primary">Start real robot run</button><button id="r-stop">■ Stop run</button></div>
+        <p class="muted" style="font-size:12px">Real-robot runs are never part of "Run all tests". Watch the live map on the Tests tab.</p>
+      </div>
+      <div class="card">
+        <h2>Where to put the robot</h2>
+        <div class="mapwrap"><canvas id="r-place" height="300"></canvas></div>
+        <div id="r-placetext" class="muted" style="margin-top:6px"></div>
+        <h2 style="margin-top:12px">Commands that will run</h2>
+        <div class="muted" style="font-size:12px">On the robot (environment: <code>scripts/env.sh</code> + <code>coord_ws/install/setup.bash</code>, <code>PYTHONPATH</code>=repo):</div>
+        <pre class="cmd" id="r-cmd"></pre>
+        <div id="r-laptopwrap"><div class="muted" style="font-size:12px">On the laptop, start this <b>first</b> (ROS 2 Humble + the repo's ros2_ws built, chrony synced):</div>
+        <pre class="cmd" id="r-laptop"></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-scen" class="hidden">
+    <div class="card"><h2>What runs on this robot</h2><div id="fit"></div></div>
+    <div class="card" style="margin-top:12px"><h2>Scenario maps</h2>
+      <div class="legend"><span><i style="background:var(--s0)"></i>car 0 = real JetAuto</span><span><i style="background:var(--s1)"></i>ghosts (colors by car)</span><span><i class="sq" style="background:#4a4a2a"></i>locked region (one car at a time)</span></div>
+      <div id="scenmaps" class="grid2"></div></div>
+  </section>
+</main>
+
+<script>
+const COLORS = ['#3987e5','#d95926','#199e70','#c98500','#d55181','#0ca30c','#9085e9','#e66767'];
+const LOCKC = {IDLE:'#4a4a47', WAITING_ACKS:'#c98500', GRANTED:'#3987e5', INSIDE:'#0ca30c', RELEASED:'#2b2b29', NONE:'#2b2b29'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let JOBS = [], SEL = null, DETAIL = null, LIVE = null, RUNNING = null, RUNLOG = [], SCEN = null;
+let replay = {variant: null, i: 0, playing: false};
+
+const api = (p, body) => fetch(p, body ? {method:'POST', body: JSON.stringify(body)} : {}).then(r => r.json());
+const chip = st => {
+  const lab = {pass:'✓ PASS', fail:'✕ FAIL', running:'RUNNING', idle:'· not run', skipped:'– skipped', stopped:'■ stopped', ok:'✓ OK', warn:'! CHECK', info:'i INFO'}[st] || st;
+  return `<span class="chip ${st}">${st === 'running' ? '<span class="spin"></span>' : ''}${lab}</span>`;
+};
+
+// ---------------- tabs
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  ['tests','robot','scen'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab !== 'tests') loadScen();
+});
+
+// ---------------- buttons
+$('#runall').onclick = () => api('/api/run_all', {});
+$('#stopall').onclick = () => api('/api/stop_all', {});
+$('#estop').onclick = () => api('/api/estop', {});
+document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); api('/api/estop', {}); } });
+
+// ---------------- websocket
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { $('#conn').className = 'chip pass'; $('#conn').textContent = 'connected'; };
+  ws.onclose = () => { $('#conn').className = 'chip fail'; $('#conn').textContent = 'disconnected'; setTimeout(connect, 1500); };
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    const prev = Object.fromEntries(JOBS.map(j => [j.id, j.status]));
+    JOBS = m.jobs; LIVE = m.live; RUNNING = m.running; RUNLOG = m.running_log;
+    $('#runall').disabled = m.run_all; $('#runall').textContent = m.run_all ? 'Running all…' : '▶ Run all tests';
+    if (m.run_all && RUNNING && SEL !== RUNNING && (!SEL || prev[SEL] !== 'running')) select(RUNNING);
+    renderJobs(); renderTiles();
+    if (SEL) {
+      const j = JOBS.find(x => x.id === SEL);
+      if (j && prev[SEL] === 'running' && j.status !== 'running') select(SEL);
+      else if (j && j.status === 'running') renderRunning(j);
+    }
+  };
+}
+
+function renderTiles() {
+  const tests = JOBS.filter(j => j.group !== 'Setup' || j.id === 'setup:compat');
+  const c = s => tests.filter(j => j.status === s).length;
+  const tile = (n, l, col) => `<div class="tile"><div class="n" style="color:${col || 'inherit'}">${n}</div><div class="l">${l}</div></div>`;
+  $('#tiles').innerHTML = tile(tests.length, 'tests') + tile(c('pass'), '✓ passed', c('pass') ? '#7fe07f' : '') +
+    tile(c('fail'), '✕ failed', c('fail') ? '#ff9b9e' : '') + tile(c('running'), 'running', c('running') ? '#9cc6ff' : '') +
+    tile(c('idle') + c('skipped') + c('stopped'), 'not run / skipped');
+}
+
+function renderJobs() {
+  let html = '', g = null;
+  for (const j of JOBS) {
+    if (j.group !== g) { g = j.group; html += `<div class="group">${esc(g)}</div>`; }
+    const act = j.status === 'running' ? `<button data-stop="${j.id}">■</button>` : (j.kind === 'robot' ? '' : `<button data-run="${j.id}" title="Run">▶</button>`);
+    html += `<div class="job ${SEL === j.id ? 'sel' : ''}" data-id="${j.id}">${chip(j.status)}
+      <div><div class="t">${esc(j.title)}${j.in_all ? '' : ' <span class="muted" style="font-size:11px">(not in Run all)</span>'}</div><div class="s">${esc(j.summary)}</div></div>${act}</div>`;
+  }
+  const el = $('#joblist');
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+}
+$('#joblist').onclick = e => {
+  const r = e.target.closest('[data-run]'), s = e.target.closest('[data-stop]'), row = e.target.closest('.job');
+  if (r) { api('/api/run', {id: r.dataset.run}); select(r.dataset.run); return; }
+  if (s) { api('/api/stop', {id: s.dataset.stop}); return; }
+  if (row) select(row.dataset.id);
+};
+
+async function select(id) {
+  SEL = id; renderJobs();
+  DETAIL = await api('/api/job/' + encodeURIComponent(id));
+  replay = {variant: null, i: 0, playing: false};
+  renderDetail();
+}
+
+// ---------------- detail panel
+function renderDetail() {
+  const j = DETAIL; if (!j) return;
+  let h = `<div class="row"><h2 style="margin:0">${esc(j.title)}</h2>${chip(j.status)}<div class="grow"></div>
+    ${j.status === 'running' ? `<button onclick="api('/api/stop',{id:'${j.id}'})">■ Stop</button>` : (j.kind === 'robot' ? '' : `<button class="primary" onclick="api('/api/run',{id:'${j.id}'});setTimeout(()=>select('${j.id}'),300)">▶ Run</button>`)}</div>
+    <p class="muted" style="margin:6px 0">${esc(j.what)}</p>`;
+  if (j.cmd || j.cmd_run) h += `<div class="muted" style="font-size:12px">Command</div><pre class="cmd">${esc(j.cmd_run || j.cmd)}</pre>`;
+  if (j.summary) h += `<div class="${j.status === 'pass' ? 'okbox' : j.status === 'fail' ? 'warnbox' : 'muted'}">${esc(j.summary)}</div>`;
+  h += `<div id="viz"></div><div class="muted" style="font-size:12px;margin-top:8px">Log${j.outdir ? ' · saved in <code>' + esc(j.outdir) + '</code>' : ''}</div><pre class="log" id="logbox">${esc((j.log || []).join('\n'))}</pre>`;
+  $('#detail').innerHTML = h;
+  const lb = $('#logbox'); lb.scrollTop = lb.scrollHeight;
+  const r = j.result;
+  if (j.status === 'running') renderRunning(JOBS.find(x => x.id === j.id));
+  else if (r && r.kind === 'compat') renderCompat(r);
+  else if (r && r.variants && Object.keys(r.variants).length) renderReplay(r);
+}
+
+function renderRunning(j) {
+  const lb = $('#logbox');
+  if (lb && RUNNING === j.id) { lb.textContent = RUNLOG.join('\n'); lb.scrollTop = lb.scrollHeight; }
+  const v = $('#viz'); if (!v) return;
+  if (LIVE && LIVE.job === j.id) {
+    if (!$('#livecv')) v.innerHTML = `<div class="row" style="margin:8px 0"><b>Live</b><span class="muted" id="livet"></span></div>
+      <div class="mapwrap"><canvas id="livecv" height="380"></canvas></div><div id="livelegend"></div><div id="livetable"></div>`;
+    $('#livet').textContent = `t = ${LIVE.t}s · ${LIVE.scen}`;
+    const cars = Object.values(LIVE.cars).map(c => ({...c, id: +c.id}));
+    drawMap($('#livecv'), LIVE.paths, LIVE.boxes, cars, null);
+    $('#livelegend').innerHTML = lockLegend();
+    $('#livetable').innerHTML = `<table><tr><th>car</th><th>lock</th><th>CBF</th><th class="num">v m/s</th><th class="num">min h</th><th>fail-safe</th></tr>` +
+      cars.sort((a, b) => a.id - b.id).map(c => `<tr><td><span style="color:${COLORS[c.id % 8]}">●</span> ${c.id === 0 ? 'car 0 (robot)' : 'car ' + c.id + ' (ghost)'}</td>
+      <td>${esc(c.lock || '–')}</td><td>${esc(c.cbf || '–')}</td><td class="num">${c.v != null ? c.v.toFixed(2) : '–'}</td>
+      <td class="num">${c.min_h != null ? c.min_h.toFixed(2) : '–'}</td><td>${c.fail_safe ? '! yes' : 'no'}</td></tr>`).join('') + '</table>';
+  } else if (!v.dataset.wait) { v.dataset.wait = 1; v.innerHTML = '<p class="muted">Running… results and the replay appear here when it finishes.</p>'; }
+}
+
+function lockLegend() {
+  return `<div class="legend">${Object.entries({IDLE:'idle (far away)', WAITING_ACKS:'waiting for ACKs (stopped at line)', GRANTED:'granted', INSIDE:'inside region', RELEASED:'released'})
+    .map(([k, l]) => `<span><i class="sq" style="background:${LOCKC[k]}"></i>${l}</span>`).join('')}<span>○ ring = fail-safe stop</span></div>`;
+}
+
+// ---------------- map drawing (world metres -> canvas)
+function bounds(paths) {
+  let xs = [], ys = [];
+  Object.values(paths).forEach(p => p.forEach(([x, y]) => { xs.push(x); ys.push(y); }));
+  return [Math.min(...xs) - .6, Math.min(...ys) - .6, Math.max(...xs) + .6, Math.max(...ys) + .6];
+}
+function drawMap(cv, paths, boxes, cars, trails, radius = 0.2) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute('height');
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const [x0, y0, x1, y1] = bounds(paths);
+  const k = Math.min(W / (x1 - x0), H / (y1 - y0));
+  const ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  const P = (x, y) => [ox + (x - x0) * k, H - oy - (y - y0) * k];
+  // 1 m grid
+  g.strokeStyle = '#1e1e1c'; g.lineWidth = 1;
+  for (let x = Math.ceil(x0); x <= x1; x++) { const [a] = P(x, 0); g.beginPath(); g.moveTo(a, 0); g.lineTo(a, H); g.stroke(); }
+  for (let y = Math.ceil(y0); y <= y1; y++) { const [, b] = P(0, y); g.beginPath(); g.moveTo(0, b); g.lineTo(W, b); g.stroke(); }
+  for (const b of Object.values(boxes)) {
+    const [a, c] = P(b[0], b[3]), [d, e] = P(b[2], b[1]);
+    g.fillStyle = '#3a3a2244'; g.strokeStyle = '#8a8a5a'; g.setLineDash([5, 4]);
+    g.fillRect(a, c, d - a, e - c); g.strokeRect(a, c, d - a, e - c); g.setLineDash([]);
+  }
+  g.lineWidth = 2;
+  for (const [id, pts] of Object.entries(paths)) {
+    g.strokeStyle = '#4b4b46'; g.beginPath();
+    pts.forEach(([x, y], i) => { const [a, b] = P(x, y); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();
+    const [ex, ey] = P(...pts[pts.length - 1]), [px, py] = P(...pts[pts.length - 2]);
+    const ang = Math.atan2(ey - py, ex - px); g.fillStyle = '#4b4b46';
+    g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - 9 * Math.cos(ang - .4), ey - 9 * Math.sin(ang - .4)); g.lineTo(ex - 9 * Math.cos(ang + .4), ey - 9 * Math.sin(ang + .4)); g.fill();
+  }
+  if (trails) for (const [id, tr] of Object.entries(trails)) {
+    g.strokeStyle = COLORS[id % 8] + '99'; g.lineWidth = 2; g.beginPath();
+    tr.forEach(([x, y], i) => { const [a, b] = P(x, y); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();
+  }
+  for (const c of cars || []) {
+    if (c.x == null) continue;
+    const [a, b] = P(c.x, c.y), r = Math.max(6, radius * k);
+    g.fillStyle = LOCKC[c.lock] || '#2b2b29'; g.strokeStyle = COLORS[c.id % 8]; g.lineWidth = 3;
+    g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); g.stroke();
+    if (c.fail_safe) { g.strokeStyle = '#ffd27a'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, r + 5, 0, 7); g.stroke(); }
+    g.fillStyle = '#f0efec'; g.font = '600 12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(c.id === 0 ? 'R' : String(c.id), a, b);
+    if (c.id === 0) { g.font = '11px system-ui'; g.fillStyle = '#9cc6ff'; g.fillText('robot', a, b - r - 9); }
+  }
+  g.fillStyle = '#6d6c66'; g.font = '11px system-ui'; g.textAlign = 'left'; g.fillText('grid 1 m', 6, H - 8);
+}
+
+// ---------------- replay of a finished run (sim variants or recorded ROS run)
+function renderReplay(r) {
+  const vs = Object.keys(r.variants);
+  if (!replay.variant || !r.variants[replay.variant]) replay.variant = vs.includes('full') ? 'full' : vs[0];
+  const V = r.variants[replay.variant];
+  const T = Object.values(V.traj)[0]?.t || [];
+  let h = '';
+  if (r.kind === 'ros' && r.sim_done) {
+    const s = r.sim_done;
+    h += `<table style="margin:8px 0"><tr><th>all finished</th><th>collision</th><th class="num">min gap m</th><th>max cars in box</th><th>finish times s</th></tr>
+      <tr><td>${s.all_finished ? '✓ yes' : '✕ no'}</td><td>${s.collision ? '✕ yes' : '✓ no'}</td><td class="num">${s.min_gap_m ?? '–'}</td>
+      <td>${esc(JSON.stringify(s.max_cars_inside_region))}</td><td>${esc(Object.entries(s.finish_s || {}).map(([k, v]) => `car${k}: ${v ?? '–'}`).join(', '))}</td></tr></table>`;
+  }
+  if (r.kind === 'sim') h += metricsTable(r);
+  h += `<div class="row" style="margin-top:10px"><b>Replay</b>${vs.length > 1 ? `<div class="vtabs">${vs.map(v => `<button class="${v === replay.variant ? 'on' : ''}" data-v="${v}">${v}</button>`).join('')}</div>` : ''}
+     <div class="grow"></div><button id="play">${replay.playing ? '❚❚ Pause' : '▶ Play'}</button><span class="muted" id="rt"></span></div>
+     <input id="slider" type="range" min="0" max="${Math.max(0, T.length - 1)}" value="${replay.i}" style="width:100%">
+     <div class="mapwrap"><canvas id="replaycv" height="380"></canvas></div>${lockLegend()}
+     <div class="grid2" style="margin-top:8px"><div><div class="muted" style="font-size:12px">Speed v (m/s) vs time (s): flat at 0 = stopped at the line</div><div id="speedchart" style="position:relative"></div></div>
+     <div><div class="muted" style="font-size:12px">Lock state over time (who had the region when)</div><div id="lockchart" style="position:relative"></div></div></div>`;
+  $('#viz').innerHTML = h;
+  document.querySelectorAll('.vtabs button').forEach(b => b.onclick = () => { replay.variant = b.dataset.v; replay.i = 0; renderReplay(r); });
+  $('#slider').oninput = e => { replay.i = +e.target.value; frame(r); };
+  $('#play').onclick = () => { replay.playing = !replay.playing; $('#play').textContent = replay.playing ? '❚❚ Pause' : '▶ Play'; if (replay.playing) tick(r); };
+  speedChart(V, $('#speedchart')); lockChart(V, $('#lockchart'));
+  frame(r);
+}
+function tick(r) {
+  if (!replay.playing || !$('#slider')) return;
+  const max = +$('#slider').max;
+  replay.i = replay.i >= max ? 0 : replay.i + 1; $('#slider').value = replay.i; frame(r);
+  setTimeout(() => tick(r), 50);   // 0.2 s steps at 4x speed
+}
+function frame(r) {
+  const V = r.variants[replay.variant], i = replay.i, cars = [], trails = {};
+  let t = 0;
+  for (const [id, tr] of Object.entries(V.traj)) {
+    const n = Math.min(i, tr.t.length - 1); if (n < 0) continue; t = tr.t[n];
+    trails[id] = tr.x.slice(0, n + 1).map((x, k) => [x, tr.y[k]]).filter(p => p[0] != null);
+    if (tr.active[n] === false && n > 0) continue;
+    cars.push({id: +id, x: tr.x[n], y: tr.y[n], lock: tr.lock_state[n], fail_safe: tr.fail_safe[n]});
+  }
+  $('#rt').textContent = `t = ${(+t).toFixed(1)} s`;
+  drawMap($('#replaycv'), r.paths, r.boxes, cars, trails, r.radius || 0.2);
+  document.querySelectorAll('.cursor-line').forEach(l => { const x = l.__x?.(t); if (x != null) { l.setAttribute('x1', x); l.setAttribute('x2', x); } });
+}
+function metricsTable(r) {
+  const rows = Object.entries(r.variants).map(([v, d]) => {
+    const m = d.metrics, bad = m.collisions || m.deadlock || m.mutex_violations || m.violations;
+    const role = {full: 'our method', cbf_only: 'no lock', cbf_no_margin: 'no latency margin', fifo_only: 'no CBF'}[v] || '';
+    return `<tr><td><b>${v}</b> <span class="muted">${role}</span></td><td>${bad ? '✕' : '✓'} ${m.collisions ? m.collisions + ' collision' : 'safe'}${m.deadlock ? ', deadlock' : ''}</td>
+      <td class="num">${m.collisions ?? 0}</td><td class="num">${m.mutex_violations ? (+m.mutex_violations).toFixed(1) : 0}</td><td class="num">${m.violations ?? 0}</td>
+      <td class="num">${m.min_h != null ? (+m.min_h).toFixed(2) : '–'}</td><td class="num">${m.max_wait != null ? (+m.max_wait).toFixed(1) : '–'}</td>
+      <td class="num">${m.time_to_clear != null ? (+m.time_to_clear).toFixed(1) : '–'}</td><td class="num">${m.qp_infeasible_count ?? 0}</td><td class="num">${m.delay_p95 != null ? (m.delay_p95 * 1000).toFixed(0) : '–'}</td></tr>`;
+  }).join('');
+  return `<div class="muted" style="font-size:12px;margin-top:8px">Variants (ablations). Only <b>full</b> decides PASS; the others are expected to fail somewhere: that is the point of the comparison.</div>
+   <div style="overflow-x:auto"><table><tr><th>variant</th><th>outcome</th><th class="num">collisions</th><th class="num">mutex viol. (s)</th><th class="num">barrier viol.</th><th class="num">min h</th><th class="num">max wait s</th><th class="num">time to clear s</th><th class="num">QP infeasible</th><th class="num">delay p95 ms</th></tr>${rows}</table></div>`;
+}
+
+// ---------------- charts (SVG, hover crosshair + tooltip)
+function speedChart(V, el) {
+  const W = el.clientWidth || 420, H = 200, L = 34, B = 22, R = 8, Tp = 8;
+  const ids = Object.keys(V.traj);
+  let tmax = 1, vmax = 0.1;
+  ids.forEach(id => { const tr = V.traj[id]; tmax = Math.max(tmax, ...tr.t); vmax = Math.max(vmax, ...tr.v.filter(x => x != null)); });
+  vmax = Math.ceil(vmax * 10) / 10;
+  const X = t => L + (t / tmax) * (W - L - R), Y = v => H - B - (v / vmax) * (H - B - Tp);
+  let s = `<svg width="${W}" height="${H}">`;
+  for (let k = 0; k <= 4; k++) { const v = vmax * k / 4; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262624"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`; }
+  for (let k = 0; k <= 5; k++) { const t = tmax * k / 5; s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${t.toFixed(0)}</text>`; }
+  ids.forEach(id => {
+    const tr = V.traj[id];
+    const d = tr.t.map((t, i) => tr.v[i] == null ? '' : `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(tr.v[i]).toFixed(1)}`).join('');
+    s += `<path d="${d}" fill="none" stroke="${COLORS[id % 8]}" stroke-width="${id === '0' ? 2.5 : 1.6}"/>`;
+  });
+  s += `<line class="cursor-line" y1="${Tp}" y2="${H - B}" stroke="#8d8c84" stroke-dasharray="3 3"/></svg><div class="tip"></div>`;
+  el.innerHTML = s + `<div class="legend">${ids.map(id => `<span><i style="background:${COLORS[id % 8]}"></i>car ${id}${id === '0' ? ' (robot)' : ''}</span>`).join('')}</div>`;
+  el.querySelector('.cursor-line').__x = X;
+  hover(el, X, tmax, L, W - R, t => ids.map(id => { const tr = V.traj[id]; const i = nearest(tr.t, t); return `<span style="color:${COLORS[id % 8]}">●</span> car ${id}: ${tr.v[i] != null ? (+tr.v[i]).toFixed(2) : '–'} m/s`; }).join('<br>'));
+}
+function lockChart(V, el) {
+  const ids = Object.keys(V.traj), W = el.clientWidth || 420, rowH = 18, L = 50, R = 8, H = ids.length * (rowH + 2) + 24;
+  let tmax = 1; ids.forEach(id => tmax = Math.max(tmax, ...V.traj[id].t));
+  const X = t => L + (t / tmax) * (W - L - R);
+  let s = `<svg width="${W}" height="${H}">`;
+  ids.forEach((id, r) => {
+    const tr = V.traj[id], y = r * (rowH + 2);
+    s += `<text x="${L - 6}" y="${y + 13}" text-anchor="end">car ${id}</text>`;
+    let st = 0;
+    for (let i = 1; i <= tr.t.length; i++) {
+      if (i === tr.t.length || tr.lock_state[i] !== tr.lock_state[st] || tr.active[i] !== tr.active[st]) {
+        const ls = tr.active[st] === false ? null : tr.lock_state[st];
+        const x0 = X(tr.t[st]), x1 = X(tr.t[Math.min(i, tr.t.length - 1)]);
+        if (ls) s += `<rect x="${x0}" y="${y}" width="${Math.max(1, x1 - x0 - 1)}" height="${rowH}" rx="3" fill="${LOCKC[ls] || '#333'}"><title>car ${id}: ${ls} ${tr.t[st].toFixed(1)}–${tr.t[Math.min(i, tr.t.length - 1)].toFixed(1)} s</title></rect>`;
+        st = i;
+      }
+    }
+  });
+  for (let k = 0; k <= 5; k++) { const t = tmax * k / 5; s += `<text x="${X(t)}" y="${H - 4}" text-anchor="middle">${t.toFixed(0)}s</text>`; }
+  s += `<line class="cursor-line" y1="0" y2="${H - 18}" stroke="#f0efec" stroke-dasharray="3 3"/></svg><div class="tip"></div>`;
+  el.innerHTML = s;
+  el.querySelector('.cursor-line').__x = X;
+  hover(el, X, tmax, L, W - R, t => ids.map(id => { const tr = V.traj[id]; const i = nearest(tr.t, t); return `car ${id}: ${tr.active[i] === false ? 'finished' : (tr.lock_state[i] || '–')}${tr.fail_safe[i] ? ' (fail-safe)' : ''}`; }).join('<br>'));
+}
+const nearest = (arr, t) => { let b = 0; for (let i = 0; i < arr.length; i++) if (Math.abs(arr[i] - t) < Math.abs(arr[b] - t)) b = i; return b; };
+function hover(el, X, tmax, x0, x1, text) {
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), px = e.clientX - r.left;
+    if (px < x0 || px > x1) { tip.style.display = 'none'; return; }
+    const t = (px - x0) / (x1 - x0) * tmax;
+    tip.innerHTML = `<b>t = ${t.toFixed(1)} s</b><br>` + text(t); tip.style.display = 'block';
+    tip.style.left = Math.min(px + 12, r.width - 170) + 'px'; tip.style.top = '6px';
+  };
+  svg.onmouseleave = () => tip.style.display = 'none';
+}
+
+// ---------------- compatibility
+function renderCompat(r) {
+  $('#viz').innerHTML = `<table style="margin-top:8px"><tr><th></th><th>check</th><th>detail</th></tr>` +
+    r.checks.map(c => `<tr><td>${chip(c.level)}</td><td>${esc(c.name)}</td><td class="muted">${esc(c.detail)}</td></tr>`).join('') + `</table>
+    <h2 style="margin-top:14px">Scenario fit on this robot</h2>` + fitTable(r.fit);
+}
+function fitTable(fit) {
+  return `<div style="overflow-x:auto"><table><tr><th></th><th>scenario</th><th class="num">cars</th><th class="num">robot drives m</th><th class="num">floor width m</th><th>verdict</th></tr>` +
+    fit.map(f => `<tr><td>${chip(f.level)}</td><td><b>${esc(f.name)}</b></td><td class="num">${f.cars}</td><td class="num">${f.ahead_m}</td><td class="num">${f.width_m}</td><td class="muted">${esc(f.verdict)}</td></tr>`).join('') + '</table></div>';
+}
+
+// ---------------- scenarios tab + robot tab
+async function loadScen() {
+  if (!SCEN) {
+    SCEN = await api('/api/scenarios');
+    $('#r-scen').innerHTML = SCEN.scenarios.filter(s => s.robot_sized).map(s => `<option value="${s.name}">${s.name} (${s.cars} cars)</option>`).join('');
+    $('#r-vcap').value = SCEN.v_cap;
+    ['#r-scen', '#r-mode', '#r-var', '#r-vcap'].forEach(s => $(s).onchange = plan);
+  }
+  $('#fit').innerHTML = `<p class="muted" style="margin-top:0">Floor you set in coord_dashboard.yaml: ${SCEN.floor[0]} m long × ${SCEN.floor[1]} m wide. Ghost cars are virtual, so only car 0's path needs real floor.</p>` + fitTable(SCEN.scenarios);
+  $('#scenmaps').innerHTML = SCEN.scenarios.map((s, i) => `<div><div class="row"><b>${esc(s.name)}</b>${chip(s.level)}</div><div class="mapwrap"><canvas id="sm${i}" height="240"></canvas></div></div>`).join('');
+  SCEN.scenarios.forEach((s, i) => drawMap($('#sm' + i), s.paths, s.boxes, startCars(s), null));
+  plan();
+}
+function startCars(s) {
+  // place cars at their path start for the overview (exact s0 is in the YAML)
+  return Object.entries(s.car_paths).map(([id, p]) => { const pts = s.paths[p]; return {id: +id, x: +id === 0 ? s.start[0] : pts[0][0], y: +id === 0 ? s.start[1] : pts[0][1]}; });
+}
+async function plan() {
+  const body = {scenario: $('#r-scen').value, mode: $('#r-mode').value, variant: $('#r-var').value, v_cap: +$('#r-vcap').value};
+  const p = await api('/api/robot_plan', body);
+  $('#r-cmd').textContent = p.robot;
+  $('#r-laptopwrap').classList.toggle('hidden', !p.laptop);
+  $('#r-laptop').textContent = p.laptop || '';
+  $('#r-problems').innerHTML = p.problems.length ? p.problems.map(x => `<div class="warnbox">! ${esc(x)}</div>`).join('') : '<div class="okbox">✓ Ready: SLAM pose and motor driver seen.</div>';
+  const f = p.info;
+  $('#r-placetext').innerHTML = `Robot (R) starts at world (${f.start[0]}, ${f.start[1]}), heading ${(f.start[2] * 180 / Math.PI).toFixed(0)}°. It drives <b>${f.ahead_m} m</b> straight ahead` +
+    (f.left_m > 0.01 || f.right_m > 0.01 ? `, moving up to ${f.right_m} m right / ${f.left_m} m left` : '') + `. Keep <b>${(f.ahead_m + 0.3).toFixed(1)} m × ${f.width_m} m</b> clear. The other ${f.ghosts} car(s) are virtual.`;
+  drawMap($('#r-place'), f.paths, f.boxes, startCars(f), null);
+}
+$('#r-start').onclick = async () => {
+  const body = {scenario: $('#r-scen').value, mode: $('#r-mode').value, variant: $('#r-var').value, v_cap: +$('#r-vcap').value};
+  const p = await api('/api/robot_plan', body);
+  const msg = (p.problems.length ? 'WARNING:\n- ' + p.problems.join('\n- ') + '\n\n' : '') +
+    `The REAL robot will drive ${p.info.ahead_m} m at up to ${body.v_cap} m/s.\n` + (body.mode === 'two' ? 'Start the laptop command FIRST.\n' : '') + 'E-STOP: red button or the space bar.\n\nStart now?';
+  if (!confirm(msg)) return;
+  await api('/api/robot_start', body);
+  document.querySelector('.tab[data-tab=tests]').click();
+  setTimeout(() => select('robot:run'), 500);
+};
+$('#r-stop').onclick = () => api('/api/stop', {id: 'robot:run'});
+window.addEventListener('resize', () => { if (DETAIL) renderDetail(); });
+connect();
+api('/api/state').then(m => { JOBS = m.jobs; renderJobs(); renderTiles(); });
+</script>
+</body>
+</html>

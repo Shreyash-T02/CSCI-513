@@ -1,0 +1,16 @@
+{
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.env.linux": { "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8" },
+  "terminal.integrated.fontFamily": "'DejaVu Sans Mono', monospace",
+  "python.analysis.extraPaths": [
+    "/opt/ros/humble/lib/python3.10/site-packages",
+    "/opt/ros/humble/local/lib/python3.10/dist-packages"
+  ],
+  "python.defaultInterpreterPath": "/usr/bin/python3",
+  "python.languageServer": "None",
+  "files.associations": { "*.launch.py": "python", "*.urdf": "xml", "*.xacro": "xml" },
+  "files.watcherExclude": { "**/maps/**": true, "**/bags/**": true, "**/jetauto_recordings/**": true, "**/static/vendor/**": true },
+  "update.mode": "manual",
+  "telemetry.telemetryLevel": "off",
+  "workbench.startupEditor": "readme"
+}

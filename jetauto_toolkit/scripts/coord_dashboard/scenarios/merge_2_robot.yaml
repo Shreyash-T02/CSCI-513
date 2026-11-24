@@ -1,0 +1,12 @@
+# Robot-sized merge_2: the JetAuto (car 0) drives the main lane, 5.5 m straight; a ghost on
+# the on-ramp merges in front of or behind it. After the merge the CBF keeps the gap.
+name: merge_2_robot
+duration: 90.0
+paths:
+  - {id: 0, points: [[-3.0, 0.0], [3.0, 0.0]]}                                # main lane (REAL ROBOT)
+  - {id: 1, points: [[-3.5, -1.6], [-2.4, -1.6], [-0.8, 0.0], [3.0, 0.0]]}    # on-ramp (ghost)
+regions:
+  - {id: 0, box: [-1.8, -1.2, 1.2, 0.4], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 0.5, v0: 0.0, v_des: 0.25}
+  - {id: 1, path: 1, s0: 0.3, v0: 0.0, v_des: 0.25}

@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Robot Shazam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Instrument console: dark graphite panels on a blue-black field; amber = what we command,
+   cyan = what the sensors measure, semantic green/yellow/red for health. Single dark look by design. */
+:root {
+  color-scheme: dark;
+  --bg: #090d12;
+  --panel: #10161e;
+  --panel-2: #151d27;
+  --line: #222d3a;
+  --fg: #dbe3ee;
+  --muted: #7f8ea3;
+  --cmd: #ff9a3c;
+  --meas: #3fd0e6;
+  --ok: #3ccf8a;
+  --warn: #f2c94c;
+  --crit: #ff4d5e;
+  --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 10px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--body); }
+body { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px));
+       padding-block: 0 24px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--meas); outline-offset: 2px; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+       padding-block: 12px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+       border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.brand { font: 700 22px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; display: flex; gap: 10px; align-items: baseline; }
+.brand small { font: 500 12px var(--mono); letter-spacing: 0; color: var(--muted); text-transform: none; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: var(--panel-2);
+        border: 1px solid var(--line); font: 500 12px var(--mono); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); box-shadow: 0 0 8px var(--crit); }
+.batt { display: flex; align-items: center; gap: 10px; }
+.cell { width: 64px; height: 22px; border: 2px solid var(--muted); border-radius: 4px; position: relative; padding: 2px; }
+.cell::after { content: ""; position: absolute; right: -6px; top: 5px; width: 4px; height: 8px; background: var(--muted); border-radius: 0 2px 2px 0; }
+.cell i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--ok); transition: width .4s, background .4s; }
+.batt b { font: 600 20px var(--display); font-variant-numeric: tabular-nums; }
+.batt span { color: var(--muted); font: 12px var(--mono); }
+.spacer { flex: 1; }
+.estop { border: 0; border-radius: 999px; padding: 10px 22px; font: 700 15px var(--display); letter-spacing: .12em;
+         background: var(--crit); color: #fff; cursor: pointer; box-shadow: 0 0 0 4px color-mix(in srgb, var(--crit) 25%, transparent); }
+.estop:hover { filter: brightness(1.1); }
+.estop.active { background: var(--panel-2); color: var(--crit); border: 2px solid var(--crit); animation: pulse 1.2s infinite; }
+.ghost { border: 1px solid var(--line); background: var(--panel-2); border-radius: 999px; padding: 8px 14px; cursor: pointer; font: 600 13px var(--display); letter-spacing: .06em; }
+.ghost:hover { border-color: var(--muted); }
+.banner { display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: var(--r); background: color-mix(in srgb, var(--crit) 18%, var(--panel));
+          border: 1px solid var(--crit); font: 600 14px var(--display); letter-spacing: .05em; }
+.banner.on { display: block; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--crit) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .estop.active { animation: none; } }
+
+/* grid */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0; padding: 10px 14px; font: 600 13px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+           display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.card h2 .tag { margin-left: auto; font: 11px var(--mono); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.body { padding: 12px 14px; flex: 1; min-width: 0; }
+.s3d { grid-column: span 7; } .smap { grid-column: span 5; }
+.sdrive { grid-column: span 4; } .svel { grid-column: span 4; } .swheel { grid-column: span 4; }
+.simu { grid-column: span 5; } .scam { grid-column: span 7; } .sproj { grid-column: span 8; } .stopics { grid-column: span 4; }
+@media (max-width: 1100px) {
+  .s3d, .smap { grid-column: span 12; }
+  .sdrive, .svel, .swheel, .simu, .stopics { grid-column: span 6; }
+  .scam, .sproj { grid-column: span 12; }
+}
+@media (max-width: 700px) {
+  .grid > .card { grid-column: span 12; }
+  .sdrive { order: -1; }
+  .s3d { order: -2; }
+}
+.view { position: relative; width: 100%; height: 420px; border-radius: 0 0 var(--r) var(--r); overflow: hidden; }
+.view canvas { display: block; width: 100%; height: 100%; }
+.overlay { position: absolute; left: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.legend { display: inline-flex; gap: 6px; align-items: center; font: 11px var(--mono); color: var(--muted); background: color-mix(in srgb, var(--bg) 70%, transparent);
+          padding: 3px 8px; border-radius: 6px; }
+.sw { width: 10px; height: 3px; border-radius: 2px; }
+.tools { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.tools button { pointer-events: auto; font: 11px var(--mono); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line);
+                background: color-mix(in srgb, var(--panel) 85%, transparent); cursor: pointer; }
+.tools button[aria-pressed="true"] { border-color: var(--meas); color: var(--meas); }
+
+/* numbers */
+.readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ro { background: var(--panel-2); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.ro label { display: block; font: 600 11px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ro output { display: block; font: 500 18px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro output small { font-size: 11px; color: var(--muted); margin-left: 3px; }
+.ro.cmd output { color: var(--cmd); } .ro.meas output { color: var(--meas); }
+.spark { width: 100%; height: 92px; display: block; margin-top: 10px; }
+.note { margin: 10px 0 0; font-size: 12px; color: var(--muted); max-width: 60ch; }
+
+/* drive */
+.drive { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 14px; align-items: center; }
+.pad { position: relative; aspect-ratio: 1; max-width: 230px; width: 100%; margin-inline: auto; border-radius: 50%; touch-action: none; cursor: grab;
+       background: radial-gradient(circle, var(--panel-2) 0 34%, transparent 35%), repeating-radial-gradient(circle, transparent 0 22%, var(--line) 22% 22.6%), var(--panel-2);
+       border: 1px solid var(--line); }
+.pad::before, .pad::after { content: ""; position: absolute; background: var(--line); }
+.pad::before { left: 50%; top: 8%; bottom: 8%; width: 1px; } .pad::after { top: 50%; left: 8%; right: 8%; height: 1px; }
+.knob { position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); z-index: 1;
+        background: radial-gradient(circle at 35% 30%, #ffc28a, var(--cmd) 60%, #b35f12); box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: none; }
+.pad .lbl { position: absolute; font: 600 10px var(--display); letter-spacing: .1em; color: var(--muted); }
+.turn { position: relative; height: 230px; width: 92px; border-radius: 46px; background: var(--panel-2); border: 1px solid var(--line); touch-action: none; cursor: grab; }
+.turn .knob { width: 70px; top: 50%; }
+.turn .lbl { position: absolute; left: 0; right: 0; text-align: center; font: 600 10px var(--display); letter-spacing: .1em; color: var(--muted); }
+.drive-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; font-size: 13px; }
+.drive-row input[type=range] { accent-color: var(--cmd); width: 130px; }
+.switch { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.switch input { accent-color: var(--cmd); width: 16px; height: 16px; }
+kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; color: var(--fg); }
+
+/* wheels */
+.chassis { display: grid; grid-template-columns: 1fr 70px 1fr; grid-template-rows: auto auto; gap: 14px 10px; align-items: center; }
+.wheel { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wheel .bar { position: relative; height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
+.wheel .bar i { position: absolute; top: 0; bottom: 0; left: 50%; background: var(--cmd); transition: all .12s; }
+.wheel .bar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
+.wheel .hd { display: flex; justify-content: space-between; font: 600 11px var(--display); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.wheel output { font: 500 15px var(--mono); font-variant-numeric: tabular-nums; }
+.wheel .tire { width: 30px; height: 46px; border-radius: 6px; background: repeating-linear-gradient(45deg, #2a3442 0 4px, #1a222c 4px 8px); border: 1px solid var(--line); }
+.wheel.right .tire { background: repeating-linear-gradient(-45deg, #2a3442 0 4px, #1a222c 4px 8px); }
+.wheel.left { align-items: flex-start; } .wheel.right { align-items: flex-end; text-align: right; }
+.wheel-row { display: flex; gap: 10px; align-items: center; width: 100%; }
+.wheel.right .wheel-row { flex-direction: row-reverse; }
+.wheel-row > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.body-shape { grid-row: 1 / 3; grid-column: 2; height: 100%; min-height: 150px; border: 1px solid var(--line); border-radius: 12px;
+              background: var(--panel-2); display: grid; place-items: center; font: 600 10px var(--display); letter-spacing: .12em; color: var(--muted); }
+
+/* imu */
+.imu { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
+.horizon { width: 150px; height: 150px; }
+@media (max-width: 420px) { .imu { grid-template-columns: 1fr; } .horizon { margin-inline: auto; } .readouts { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+/* camera */
+.cams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .cams { grid-template-columns: 1fr; } }
+.cam .label { position: absolute; left: 8px; top: 8px; z-index: 1; font: 600 10px var(--display); letter-spacing: .12em; text-transform: uppercase;
+              padding: 3px 7px; border-radius: 5px; background: color-mix(in srgb, var(--bg) 75%, transparent); color: var(--fg); }
+.depth-scale { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 11px var(--mono); color: var(--muted); }
+.depth-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7a0403, #fb7e21, #a4fc3c, #28bceb, #30123b); }
+.chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font: 500 11px var(--mono); border: 1px solid var(--line); white-space: nowrap; }
+.chip.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+.chip.off { color: var(--muted); }
+.proj td.msg { white-space: normal; color: var(--muted); font-size: 11px; word-break: break-word; }
+.proj td .note { display: block; font: 11px var(--body); color: var(--muted); word-break: normal; }
+.cam { position: relative; aspect-ratio: 4 / 3; background: var(--panel-2); border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+.cam img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cam .empty { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; max-width: 34ch; }
+#camSel { width: 100%; margin-bottom: 10px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); font: 12px var(--mono); }
+.cam .empty b { display: block; color: var(--fg); font: 600 14px var(--display); letter-spacing: .06em; margin-bottom: 4px; }
+
+/* topics */
+.topics { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+.topics td { padding: 6px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.topics td:first-child { white-space: normal; word-break: break-all; }
+.topics td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.topics tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span id="brandName">Robot Shazam</span> <small id="host">mecanum · ROS 2</small></div>
+  <span class="pill" id="conn"><span class="dot crit"></span><span>connecting…</span></span>
+  <div class="batt" title="Battery voltage from the controller board">
+    <div class="cell"><i id="battFill"></i></div>
+    <div><b id="battV">--.-- V</b> <span id="battPct">--%</span></div>
+  </div>
+  <span class="pill" id="health"><span class="dot"></span><span>topics</span></span>
+  <span class="spacer"></span>
+  <button class="ghost" id="beep" type="button" title="Beep the robot's buzzer to find it">Beep</button>
+  <button class="estop" id="estop" type="button" title="Stop the robot (Esc)">E-STOP</button>
+</header>
+<div class="banner" id="banner">E-STOP ACTIVE. The robot ignores drive commands from this page and the Xbox controller until you press Release.</div>
+
+<main class="grid">
+  <section class="card s3d">
+    <h2>Robot · 3D <span class="tag" id="poseTag">pose –</span></h2>
+    <div class="view" id="view3d">
+      <div class="tools">
+        <button type="button" id="showCloud" aria-pressed="true">depth cloud</button>
+        <button type="button" id="showMap3d" aria-pressed="true">3D map</button>
+        <button type="button" id="follow" aria-pressed="true">follow</button>
+        <button type="button" id="resetCam">reset view</button>
+      </div>
+      <div class="overlay">
+        <span class="legend"><span class="sw" style="background:var(--meas)"></span>lidar</span>
+        <span class="legend"><span class="sw" style="background:var(--cmd)"></span>command</span>
+        <span class="legend"><span class="sw" style="background:#5d6b80"></span>path</span>
+        <span class="legend" id="cloudLegend">depth cloud –</span>
+        <span class="legend" id="mapLegend">3D map –</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card smap">
+    <h2>Map · top view <span class="tag" id="mapTag">no map yet</span></h2>
+    <div class="view" id="view2d"><canvas id="map2d"></canvas>
+      <div class="tools"><button type="button" id="zoomIn">+</button><button type="button" id="zoomOut">−</button></div>
+      <div class="overlay"><span class="legend">rings 1 m · scroll to zoom</span></div>
+    </div>
+  </section>
+
+  <section class="card sdrive">
+    <h2>Drive <span class="tag" id="driveTag">hold to move</span></h2>
+    <div class="body">
+      <div class="drive">
+        <div class="pad" id="pad" aria-label="Drive pad: drag up to go forward, sideways to strafe">
+          <span class="lbl" style="top:4%;left:50%;transform:translateX(-50%)">FWD</span>
+          <span class="lbl" style="bottom:4%;left:50%;transform:translateX(-50%)">BACK</span>
+          <span class="lbl" style="left:4%;top:50%;transform:translateY(-50%)">L</span>
+          <span class="lbl" style="right:4%;top:50%;transform:translateY(-50%)">R</span>
+          <div class="knob" id="padKnob"></div>
+        </div>
+        <div class="turn" id="turn" aria-label="Turn: drag up to turn left, down to turn right">
+          <span class="lbl" style="top:10px">⟲ LEFT</span>
+          <span class="lbl" style="bottom:10px">RIGHT ⟳</span>
+          <div class="knob" id="turnKnob" style="left:50%"></div>
+        </div>
+      </div>
+      <div class="drive-row">
+        <label for="speed">Speed <output id="speedOut">50%</output></label>
+        <input type="range" id="speed" min="10" max="100" step="10" value="50">
+        <label class="switch"><input type="checkbox" id="keys"> Keyboard <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Q</kbd><kbd>E</kbd></label>
+      </div>
+      <p class="note" id="driveNote">Releasing the pad stops the robot. If this page loses Wi-Fi, the robot stops within 0.3 s. <kbd>Esc</kbd> = E-STOP.</p>
+    </div>
+  </section>
+
+  <section class="card svel">
+    <h2>Velocity <span class="tag">last 20 s</span></h2>
+    <div class="body">
+      <div class="readouts">
+        <div class="ro cmd"><label>cmd vx</label><output id="cvx">–</output></div>
+        <div class="ro cmd"><label>cmd vy</label><output id="cvy">–</output></div>
+        <div class="ro cmd"><label>cmd ωz</label><output id="cwz">–</output></div>
+        <div class="ro meas"><label>odom vx</label><output id="ovx">–</output></div>
+        <div class="ro meas"><label>odom vy</label><output id="ovy">–</output></div>
+        <div class="ro meas"><label>gyro ωz</label><output id="gwz">–</output></div>
+      </div>
+      <canvas class="spark" id="sparkVel"></canvas>
+      <p class="note"><span style="color:var(--cmd)">■</span> commanded vx &nbsp;<span style="color:var(--meas)">■</span> odometry vx (m/s)</p>
+    </div>
+  </section>
+
+  <section class="card swheel">
+    <h2>Wheels <span class="tag">commanded rev/s</span></h2>
+    <div class="body">
+      <div class="chassis">
+        <div class="wheel left" data-id="1"><div class="wheel-row"><div class="tire"></div><div><div class="hd"><span>M1 · left front</span></div><output>–</output><div class="bar"><i></i></div></div></div></div>
+        <div class="body-shape">FRONT ↑</div>
+        <div class="wheel right" data-id="3"><div class="wheel-row"><div class="tire"></div><div><div class="hd"><span>M3 · right front</span></div><output>–</output><div class="bar"><i></i></div></div></div></div>
+        <div class="wheel left" data-id="2"><div class="wheel-row"><div class="tire"></div><div><div class="hd"><span>M2 · left back</span></div><output>–</output><div class="bar"><i></i></div></div></div></div>
+        <div class="wheel right" data-id="4"><div class="wheel-row"><div class="tire"></div><div><div class="hd"><span>M4 · right back</span></div><output>–</output><div class="bar"><i></i></div></div></div></div>
+      </div>
+      <p class="note">Speeds sent to each motor, shown as forward-positive. The controller board has no wheel encoders, so there is no measured wheel speed to compare against.</p>
+    </div>
+  </section>
+
+  <section class="card simu">
+    <h2>IMU <span class="tag" id="imuTag">/imu</span></h2>
+    <div class="body">
+      <div class="imu">
+        <canvas class="horizon" id="horizon"></canvas>
+        <div>
+          <div class="readouts">
+            <div class="ro"><label>roll</label><output id="roll">–</output></div>
+            <div class="ro"><label>pitch</label><output id="pitch">–</output></div>
+            <div class="ro"><label>yaw</label><output id="yaw">–</output></div>
+            <div class="ro meas"><label>gyro x</label><output id="gx">–</output></div>
+            <div class="ro meas"><label>gyro y</label><output id="gy">–</output></div>
+            <div class="ro meas"><label>gyro z</label><output id="gz">–</output></div>
+            <div class="ro meas"><label>acc x</label><output id="ax">–</output></div>
+            <div class="ro meas"><label>acc y</label><output id="ay">–</output></div>
+            <div class="ro meas"><label>acc z</label><output id="az">–</output></div>
+          </div>
+        </div>
+      </div>
+      <canvas class="spark" id="sparkImu"></canvas>
+      <p class="note"><span style="color:var(--meas)">■</span> acc x &nbsp;<span style="color:var(--cmd)">■</span> gyro z · gyro in rad/s, acceleration in m/s²</p>
+    </div>
+  </section>
+
+  <section class="card scam">
+    <h2>Camera <span class="tag" id="camTag">searching…</span></h2>
+    <div class="body">
+      <select id="camSel" aria-label="Camera stream" hidden></select>
+      <div class="cams">
+        <div class="cam" id="cam"><span class="label">colour</span>
+          <div class="empty" id="camEmpty"><b>No colour stream</b>Start the camera bridge with <kbd>./rtabmap_start.sh</kbd> or <kbd>./dashboard.sh rtabmap</kbd>.</div>
+        </div>
+        <div class="cam" id="depthCam"><span class="label">depth</span>
+          <div class="empty" id="depthEmpty"><b>No depth stream</b>The depth image comes from the camera bridge (<kbd>camera/astra_bridge.py</kbd>).</div>
+        </div>
+      </div>
+      <div class="depth-scale"><span>near</span><i></i><span id="depthMax">5 m</span></div>
+    </div>
+  </section>
+
+  <section class="card sproj">
+    <h2>Project · car0 <span class="tag">CSCI-513 HIL topics</span></h2>
+    <div class="body" style="overflow-x:auto"><table class="topics proj"><tbody id="project"></tbody></table></div>
+  </section>
+
+  <section class="card stopics">
+    <h2>Topics <span class="tag">rate · last msg</span></h2>
+    <div class="body"><table class="topics"><tbody id="topics"></tbody></table></div>
+  </section>
+</main>
+
+<script src="/static/vendor/three.min.js"></script>
+<script src="/static/vendor/OrbitControls.js"></script>
+<script src="/static/vendor/STLLoader.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { cmd: css('--cmd'), meas: css('--meas'), line: css('--line'), muted: css('--muted'), fg: css('--fg'), panel2: css('--panel-2') };
+const fmt = (v, d = 2, unit = '') => v == null || Number.isNaN(v) ? '–' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}${unit ? `<small>${unit}</small>` : ''}`;
+let hello = null, state = null, scan = null, ws = null;
+
+// ---------------- connection
+function connect() {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.binaryType = 'arraybuffer';
+  ws.onopen = () => setConn('ok', 'live');
+  ws.onclose = () => { setConn('crit', 'disconnected · retrying'); setTimeout(connect, 1500); };
+  ws.onmessage = (e) => {
+    if (e.data instanceof ArrayBuffer) { three.setCloud(e.data); return; }
+    const m = JSON.parse(e.data);
+    if (m.type === 'hello') onHello(m);
+    else if (m.type === 'state') onState(m);
+    else if (m.type === 'scan') scan = m;
+    else if (m.type === 'map') onMap(m);
+  };
+}
+function onHello(m) {
+  hello = m;
+  document.title = m.name; $('brandName').textContent = m.name;
+  $('depthMax').textContent = `${m.perception.depth_view_max_m} m`;
+}
+function setConn(level, text) { $('conn').innerHTML = `<span class="dot ${level}"></span><span>${text}</span>`; }
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+$('host').textContent = `${location.hostname} · ROS 2`;
+
+// ---------------- state -> panels
+const HIST = 300; // 20 s at 15 Hz
+const hist = { cvx: [], ovx: [], ax: [], gz: [] };
+function push(k, v) { const a = hist[k]; a.push(v); if (a.length > HIST) a.shift(); }
+
+function onState(s) {
+  state = s;
+  const b = hello && hello.battery;
+  if (s.battery_v != null && b) {
+    const pct = Math.max(0, Math.min(1, (s.battery_v - b.battery_empty_v) / (b.battery_full_v - b.battery_empty_v)));
+    $('battV').textContent = `${s.battery_v.toFixed(2)} V`;
+    $('battPct').textContent = s.battery_v < b.battery_low_v ? `${Math.round(pct * 100)}% · charge now` : `${Math.round(pct * 100)}%`;
+    const f = $('battFill'); f.style.width = `${pct * 100}%`;
+    f.style.background = s.battery_v < b.battery_low_v ? 'var(--crit)' : pct < 0.4 ? 'var(--warn)' : 'var(--ok)';
+  }
+  const c = s.cmd || {}, o = s.odom || {}, i = s.imu || {};
+  $('cvx').innerHTML = fmt(c.vx, 2, 'm/s'); $('cvy').innerHTML = fmt(c.vy, 2, 'm/s'); $('cwz').innerHTML = fmt(c.wz, 2, 'rad/s');
+  $('ovx').innerHTML = fmt(o.vx, 2, 'm/s'); $('ovy').innerHTML = fmt(o.vy, 2, 'm/s'); $('gwz').innerHTML = fmt(i.gz, 2, 'rad/s');
+  for (const k of ['roll', 'pitch', 'yaw']) $(k).innerHTML = fmt(i[k], 1, '°');
+  for (const k of ['gx', 'gy', 'gz']) $(k).innerHTML = fmt(i[k], 3);
+  for (const k of ['ax', 'ay', 'az']) $(k).innerHTML = fmt(i[k], 2);
+  push('cvx', c.vx ?? 0); push('ovx', o.vx ?? 0); push('ax', i.ax ?? 0); push('gz', i.gz ?? 0);
+
+  // wheels: motors 3/4 are mirrored, so flip them to forward-positive
+  document.querySelectorAll('.wheel').forEach((el) => {
+    const id = +el.dataset.id; let v = s.wheels[id];
+    if (v == null) return;
+    if (id >= 3) v = -v;
+    el.querySelector('output').innerHTML = fmt(v, 2, 'rev/s');
+    const bar = el.querySelector('.bar i'), w = Math.min(50, Math.abs(v) / 2 * 50);
+    bar.style.width = `${w}%`; bar.style.left = v >= 0 ? '50%' : `${50 - w}%`;
+  });
+
+  // e-stop
+  $('estop').textContent = s.estop ? 'RELEASE' : 'E-STOP';
+  $('estop').classList.toggle('active', s.estop);
+  $('banner').classList.toggle('on', s.estop);
+
+  // pose
+  $('poseTag').textContent = s.pose ? `${s.pose.frame} · x ${s.pose.x.toFixed(2)} y ${s.pose.y.toFixed(2)} θ ${(s.pose.yaw * 180 / Math.PI).toFixed(0)}°` : 'no pose (TF)';
+
+  // camera
+  if (s.camera && !camOn) startCamera(s.camera);
+  if (s.depth && !depthOn) {
+    depthOn = true;
+    const img = new Image(); img.alt = 'Live depth image'; img.src = '/depth.mjpg';
+    img.onload = () => { $('depthEmpty').hidden = true; };
+    img.onerror = () => { depthOn = false; img.remove(); $('depthEmpty').hidden = false; };
+    $('depthCam').appendChild(img);
+  }
+
+  // project topics
+  const chip = { publishing: 'ok', silent: 'warn', 'no publisher': 'off', 'type not built here': 'warn' };
+  $('project').innerHTML = (s.project || []).map((p) => `<tr>
+    <td>${p.topic}<span class="note">${p.note}</span></td>
+    <td>${p.type}</td>
+    <td><span class="chip ${chip[p.status] || 'off'}">${p.status}</span></td>
+    <td class="n">${p.pubs} pub · ${p.hz.toFixed(1)} Hz</td>
+    <td class="msg">${p.last || ''}</td></tr>`).join('') || '<tr><td>waiting…</td></tr>';
+
+  // topics
+  const rows = Object.entries(s.rates).sort((a, b) => a[0].localeCompare(b[0]));
+  let bad = 0;
+  $('topics').innerHTML = rows.map(([n, r]) => {
+    const lvl = r.age == null ? 'crit' : r.age < 2 ? 'ok' : r.age < 10 ? 'warn' : 'crit';
+    if (lvl === 'crit' && !/estop|joy|set_motor|cmd_vel|map/.test(n)) bad++;
+    return `<tr><td><span class="dot ${lvl}" style="display:inline-block;margin-right:6px"></span>${n}</td><td class="n">${r.hz.toFixed(1)} Hz</td><td class="n">${r.age == null ? '–' : r.age.toFixed(1) + ' s'}</td></tr>`;
+  }).join('') || '<tr><td>waiting for topics…</td></tr>';
+  const sensors = ['imu', 'scan', 'battery'].map((k) => hello && s.rates[hello.topics[k]]);
+  const missing = sensors.filter((r) => !r || r.age == null || r.age > 2).length;
+  $('health').innerHTML = `<span class="dot ${missing ? 'warn' : 'ok'}"></span><span>${missing ? `${missing} sensor${missing > 1 ? 's' : ''} silent` : 'sensors live'}</span>`;
+  $('driveTag').textContent = s.driving ? 'driving from this page' : (hello && !hello.drive.enabled ? 'view only' : 'hold to move');
+}
+
+// ---------------- sparklines
+function sizeCanvas(cv) {
+  const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h];
+}
+function spark(cv, series) {
+  const [g, w, h] = sizeCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  let m = 0.05; for (const s of series) for (const v of s.data) m = Math.max(m, Math.abs(v));
+  m *= 1.15;
+  const y = (v) => h / 2 - (v / m) * (h / 2 - 6);
+  g.strokeStyle = C.line; g.lineWidth = 1;
+  for (const f of [-1, 0, 1]) { g.beginPath(); g.moveTo(0, y(f * m * 0.8)); g.lineTo(w, y(f * m * 0.8)); g.stroke(); }
+  g.fillStyle = C.muted; g.font = '10px "IBM Plex Mono", monospace';
+  g.fillText(`+${(m * 0.8).toFixed(2)}`, 4, y(m * 0.8) - 3); g.fillText(`−${(m * 0.8).toFixed(2)}`, 4, y(-m * 0.8) + 11);
+  for (const s of series) {
+    const n = s.data.length; if (n < 2) continue;
+    const x = (i) => w - (n - 1 - i) * (w / (HIST - 1));
+    g.beginPath(); s.data.forEach((v, i) => (i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))));
+    g.strokeStyle = s.color; g.lineWidth = 1.8; g.stroke();
+    g.lineTo(x(n - 1), y(0)); g.lineTo(x(0), y(0)); g.closePath();
+    g.globalAlpha = 0.12; g.fillStyle = s.color; g.fill(); g.globalAlpha = 1;
+    g.beginPath(); g.arc(x(n - 1), y(s.data[n - 1]), 3, 0, 7); g.fillStyle = s.color; g.fill();
+  }
+}
+
+// ---------------- attitude indicator
+function horizon() {
+  const cv = $('horizon'), [g, w, h] = sizeCanvas(cv), i = state && state.imu;
+  const r = Math.min(w, h) / 2 - 4, cx = w / 2, cy = h / 2;
+  g.clearRect(0, 0, w, h);
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip();
+  const roll = i ? i.roll * Math.PI / 180 : 0, pitch = i ? i.pitch : 0;
+  g.translate(cx, cy); g.rotate(-roll); g.translate(0, pitch * 2.2);
+  g.fillStyle = '#16324a'; g.fillRect(-2 * r, -3 * r, 4 * r, 3 * r);
+  g.fillStyle = '#2b2219'; g.fillRect(-2 * r, 0, 4 * r, 3 * r);
+  g.strokeStyle = C.fg; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-2 * r, 0); g.lineTo(2 * r, 0); g.stroke();
+  g.lineWidth = 1; g.font = '9px "IBM Plex Mono", monospace'; g.fillStyle = C.muted;
+  for (const p of [-20, -10, 10, 20]) { const yy = -p * 2.2; g.beginPath(); g.moveTo(-14, yy); g.lineTo(14, yy); g.stroke(); g.fillText(Math.abs(p), 17, yy + 3); }
+  g.restore();
+  // heading ring
+  g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+  const yaw = i ? i.yaw * Math.PI / 180 : 0;
+  g.save(); g.translate(cx, cy); g.rotate(yaw);
+  g.fillStyle = C.cmd; g.beginPath(); g.moveTo(0, -r + 1); g.lineTo(-5, -r + 11); g.lineTo(5, -r + 11); g.closePath(); g.fill();
+  g.restore();
+  g.strokeStyle = C.cmd; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx - 26, cy); g.lineTo(cx - 8, cy); g.lineTo(cx, cy + 6); g.lineTo(cx + 8, cy); g.lineTo(cx + 26, cy); g.stroke();
+}
+
+// ---------------- 2D map
+const map2d = { img: null, meta: null, scale: 60, cx: 0, cy: 0 };
+function onMap(m) {
+  const img = new Image();
+  img.onload = () => { map2d.img = img; map2d.meta = m; three.setMap(img, m); };
+  img.src = `data:image/png;base64,${m.png}`;
+  $('mapTag').textContent = `${m.w}×${m.h} · ${(m.res * 100).toFixed(0)} cm/cell`;
+}
+function scanPoints() {
+  if (!scan) return [];
+  const pts = [];
+  scan.ranges_cm.forEach((rc, k) => {
+    if (!rc) return;
+    const a = scan.amin + k * scan.inc + scan.yaw, d = rc / 100;
+    pts.push([d * Math.cos(a), d * Math.sin(a)]);
+  });
+  return pts;
+}
+function draw2d() {
+  const cv = $('map2d'), [g, w, h] = sizeCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  const p = state && state.pose ? state.pose : { x: 0, y: 0, yaw: 0, frame: 'none' };
+  const s = map2d.scale, ox = w / 2, oy = h / 2;
+  const X = (x) => ox + (x - p.x) * s, Y = (y) => oy - (y - p.y) * s;
+  if (map2d.img && p.frame === 'map') {
+    const m = map2d.meta; g.imageSmoothingEnabled = false;
+    g.drawImage(map2d.img, X(m.ox), Y(m.oy + m.h * m.res), m.w * m.res * s, m.h * m.res * s);
+  }
+  g.strokeStyle = C.line; g.lineWidth = 1;
+  for (let k = 1; k <= 8; k++) { g.beginPath(); g.arc(ox, oy, k * s, 0, 7); g.stroke(); }
+  g.fillStyle = C.meas;
+  const c = Math.cos(p.yaw), sn = Math.sin(p.yaw);
+  for (const [x, y] of scanPoints()) g.fillRect(X(p.x + c * x - sn * y) - 1.2, Y(p.y + sn * x + c * y) - 1.2, 2.4, 2.4);
+  // robot footprint (0.30 x 0.24 m) + heading
+  g.save(); g.translate(ox, oy); g.rotate(-p.yaw);
+  g.fillStyle = C.cmd; g.globalAlpha = 0.85; g.fillRect(-0.15 * s, -0.12 * s, 0.30 * s, 0.24 * s); g.globalAlpha = 1;
+  g.strokeStyle = C.fg; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0.3 * s, 0); g.stroke();
+  g.restore();
+}
+$('view2d').addEventListener('wheel', (e) => { e.preventDefault(); map2d.scale = Math.max(8, Math.min(400, map2d.scale * (e.deltaY < 0 ? 1.15 : 0.87))); }, { passive: false });
+$('zoomIn').onclick = () => { map2d.scale = Math.min(400, map2d.scale * 1.3); };
+$('zoomOut').onclick = () => { map2d.scale = Math.max(8, map2d.scale / 1.3); };
+
+// ---------------- 3D robot from the URDF
+const three = (() => {
+  const host = $('view3d');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  host.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(css('--bg'));
+  scene.fog = new THREE.Fog(css('--bg'), 6, 18);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.02, 100);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+  scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x1a1208, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(2, 4, 3); scene.add(sun);
+  const ros = new THREE.Group(); ros.rotation.x = -Math.PI / 2; scene.add(ros);    // ROS: x fwd, y left, z up
+  const grid = new THREE.GridHelper(20, 40, 0x2c3a4b, 0x18212c); grid.rotation.x = Math.PI / 2; ros.add(grid);
+  const robot = new THREE.Group(); ros.add(robot);
+  const wheels = {};
+  // lidar points ride on the robot
+  const scanGeo = new THREE.BufferGeometry(); scanGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(720 * 3), 3));
+  const scanPts = new THREE.Points(scanGeo, new THREE.PointsMaterial({ color: C.meas, size: 0.035 }));
+  robot.add(scanPts);
+  // depth camera: live coloured cloud rides on the robot; RTAB-Map's 3D map sits in the map frame
+  const cloudMat = (size) => new THREE.PointsMaterial({ size, vertexColors: true, sizeAttenuation: true });
+  const liveCloud = new THREE.Points(new THREE.BufferGeometry(), cloudMat(0.025)); robot.add(liveCloud);
+  const mapCloud = new THREE.Points(new THREE.BufferGeometry(), cloudMat(0.045)); ros.add(mapCloud);
+  function setCloud(buf) {
+    const dv = new DataView(buf), kind = dv.getUint8(0), n = dv.getUint32(4, true);
+    const xyz = new Int16Array(buf, 8, n * 3), rgb = new Uint8Array(buf, 8 + n * 6, n * 3);
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) { pos[i] = xyz[i] / 1000; col[i] = rgb[i] / 255; }
+    const target = kind === 1 ? liveCloud : mapCloud;
+    target.geometry.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    target.geometry = g;
+    $(kind === 1 ? 'cloudLegend' : 'mapLegend').textContent = `${kind === 1 ? 'depth cloud' : '3D map'} ${n.toLocaleString()} pts`;
+    if (kind === 1) lastCloudAt = performance.now();
+  }
+  let lastCloudAt = 0;
+  setInterval(() => { if (performance.now() - lastCloudAt > 3000) liveCloud.visible = false; else liveCloud.visible = $('showCloud').getAttribute('aria-pressed') === 'true'; }, 500);
+  for (const [id, obj] of [['showCloud', liveCloud], ['showMap3d', mapCloud]]) {
+    $(id).onclick = (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); obj.visible = on; };
+  }
+  // command arrow
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0.2), 0.001, new THREE.Color(C.cmd).getHex(), 0.06, 0.05);
+  robot.add(arrow);
+  // path trail
+  const trail = []; const trailGeo = new THREE.BufferGeometry();
+  const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x5d6b80 })); ros.add(trailLine);
+  let mapMesh = null, follow = true;
+
+  const rpy = (o, v) => { o.rotation.set(v[0], v[1], v[2], 'ZYX'); };
+  fetch('/api/robot').then((r) => r.json()).then((model) => {
+    const loader = new THREE.STLLoader(), groups = {};
+    const group = (name) => groups[name] || (groups[name] = new THREE.Group());
+    const children = new Set(model.joints.map((j) => j.child));
+    for (const j of model.joints) {
+      const g = group(j.child); g.position.set(...j.xyz); rpy(g, j.rpy); group(j.parent).add(g);
+    }
+    for (const [name, vis] of Object.entries(model.links)) {
+      if (!children.has(name)) robot.add(group(name));
+      for (const v of vis) {
+        // URDF parts are mostly near-black, which disappears on the dark scene: draw those in slate
+        const dark = !v.rgba || v.rgba[0] + v.rgba[1] + v.rgba[2] < 0.6;
+        const c = dark ? new THREE.Color(/wheel/.test(name) ? 0x2c3440 : 0x4a5666) : new THREE.Color(v.rgba[0], v.rgba[1], v.rgba[2]);
+        const mat = new THREE.MeshStandardMaterial({ color: c, metalness: 0.25, roughness: 0.6 });
+        const place = (mesh) => { mesh.position.set(...v.xyz); rpy(mesh, v.rpy); group(name).add(mesh); };
+        if (v.mesh) loader.load(`/mesh/${v.mesh}`, (geo) => {
+          geo.computeVertexNormals(); const mesh = new THREE.Mesh(geo, mat); mesh.scale.set(...v.scale); place(mesh);
+          if (/wheel/.test(name)) setTimeout(() => makeWheelPivot(name, group(name)), 0);
+        });
+        else if (v.box) place(new THREE.Mesh(new THREE.BoxGeometry(...v.box), mat));
+        else if (v.cylinder) { const m = new THREE.Mesh(new THREE.CylinderGeometry(v.cylinder[0], v.cylinder[0], v.cylinder[1], 24), mat); m.rotation.x = Math.PI / 2; place(m); }
+      }
+    }
+  }).catch(() => {});
+
+  // URDF wheel joints are fixed, so spin each wheel about its own centre around the robot's y axis
+  function makeWheelPivot(name, g) {
+    if (wheels[name]) return;
+    robot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g), centre = box.getCenter(new THREE.Vector3());
+    const pivot = new THREE.Group(); robot.add(pivot);
+    pivot.position.copy(robot.worldToLocal(centre.clone()));
+    pivot.updateMatrixWorld(true); pivot.attach(g);
+    wheels[name] = { pivot, angle: 0 };
+  }
+  const wheelMotor = { wheel_left_front_link: [1, 1], wheel_left_back_link: [2, 1], wheel_right_front_link: [3, -1], wheel_right_back_link: [4, -1] };
+
+  function setMap(img, m) {
+    const tex = new THREE.Texture(img); tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+    if (mapMesh) { ros.remove(mapMesh); mapMesh.geometry.dispose(); }
+    const W = m.w * m.res, H = m.h * m.res;
+    mapMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.95 }));
+    mapMesh.position.set(m.ox + W / 2, m.oy + H / 2, 0.002); ros.add(mapMesh);
+  }
+  function resetCam() { camera.position.set(-0.9, 0.75, 0.9); controls.target.set(0, 0.08, 0); }
+  resetCam();
+  $('resetCam').onclick = () => { resetCam(); };
+  $('follow').onclick = (e) => { follow = !follow; e.currentTarget.setAttribute('aria-pressed', follow); };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const w = host.clientWidth, h = host.clientHeight;
+    if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    const p = state && state.pose;
+    if (p) {
+      const before = robot.position.clone();
+      robot.position.set(p.x, p.y, 0); robot.rotation.set(0, 0, p.yaw);
+      const d = robot.position.clone().sub(before);
+      if (follow) { const dv = new THREE.Vector3(d.x, d.z, -d.y); camera.position.add(dv); controls.target.add(dv); }
+      if (!trail.length || trail[trail.length - 1].distanceTo(robot.position) > 0.03) {
+        trail.push(robot.position.clone().setZ(0.005)); if (trail.length > 4000) trail.shift();
+        trailGeo.setFromPoints(trail);
+      }
+    }
+    if (scan) {
+      const pts = scanPoints(), arr = scanGeo.attributes.position.array;
+      for (let k = 0; k < 720; k++) { const q = pts[k]; arr[3 * k] = q ? q[0] : 0; arr[3 * k + 1] = q ? q[1] : 0; arr[3 * k + 2] = q ? 0.13 : -50; }
+      scanGeo.attributes.position.needsUpdate = true; scanGeo.setDrawRange(0, Math.min(720, pts.length));
+    }
+    const c = state && state.cmd;
+    if (c) {
+      const v = Math.hypot(c.vx, c.vy);
+      arrow.visible = v > 0.005; if (arrow.visible) { arrow.setDirection(new THREE.Vector3(c.vx, c.vy, 0).normalize()); arrow.setLength(0.15 + v * 1.2, 0.06, 0.05); }
+    }
+    if (state) for (const [name, [id, sign]] of Object.entries(wheelMotor)) {
+      const wh = wheels[name], rps = state.wheels[id];
+      if (wh && rps != null) { wh.angle += sign * rps * 2 * Math.PI * dt; wh.pivot.rotation.y = wh.angle; }
+    }
+    controls.update(); renderer.render(scene, camera);
+    draw2d(); horizon();
+    spark($('sparkVel'), [{ data: hist.cvx, color: C.cmd }, { data: hist.ovx, color: C.meas }]);
+    spark($('sparkImu'), [{ data: hist.ax, color: C.meas }, { data: hist.gz, color: C.cmd }]);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return { setMap, setCloud };
+})();
+
+// ---------------- camera: a ROS 2 camera topic via this server, else Hiwonder's web_video_server
+let camOn = false, camImg = null, depthOn = false;
+function showCamera(src, label) {
+  if (camImg) camImg.remove();
+  camImg = new Image(); camImg.alt = `Live camera ${label}`; camImg.src = src;
+  camImg.onload = () => { $('camEmpty').hidden = true; };
+  camImg.onerror = () => { $('camEmpty').hidden = false; camImg.remove(); camImg = null; };
+  $('cam').appendChild(camImg); $('camTag').textContent = label;
+}
+function startCamera(topic) { camOn = true; $('camSel').hidden = true; showCamera('/camera.mjpg', topic); }
+function webCamera() {
+  if (camOn || !hello) return;
+  camOn = true;
+  const sel = $('camSel'), t = hello.topics, base = `${location.protocol}//${location.hostname}:${t.camera_web_port}`;
+  sel.innerHTML = t.camera_web_topics.map((x) => `<option>${x}</option>`).join('');
+  const go = () => showCamera(`${base}/stream?topic=${sel.value}&type=mjpeg&quality=60`, `${sel.value} · web_video_server`);
+  sel.onchange = go; sel.hidden = false; go();
+}
+setTimeout(() => { if (!state || !state.camera) webCamera(); }, 2500);
+
+// ---------------- driving: pad (vx, vy) + turn strip (wz), keyboard, 10 Hz while held
+const input = { pad: null, turn: 0, keys: new Set() };
+function dragger(el, knob, onMove, axisOnly) {
+  let id = null;
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    if (axisOnly) x = 0;
+    const m = Math.hypot(x, y), lim = axisOnly ? 0.75 : 0.7;
+    if (m > lim) { x *= lim / m; y *= lim / m; }
+    knob.style.left = `${50 + x * 50}%`; knob.style.top = `${50 + y * 50}%`;
+    onMove(x / lim, y / lim);
+  };
+  el.addEventListener('pointerdown', (e) => { id = e.pointerId; el.setPointerCapture(id); el.style.cursor = 'grabbing'; move(e); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
+  const end = (e) => { if (e.pointerId !== id) return; id = null; el.style.cursor = ''; knob.style.left = '50%'; knob.style.top = '50%'; onMove(null, null); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+dragger($('pad'), $('padKnob'), (x, y) => { input.pad = x == null ? null : { vx: -y, vy: -x }; });
+dragger($('turn'), $('turnKnob'), (x, y) => { input.turn = y == null ? 0 : -y; }, true);
+$('speed').oninput = (e) => { $('speedOut').textContent = `${e.target.value}%`; };
+
+const KEYS = { w: [1, 0, 0], s: [-1, 0, 0], a: [0, 1, 0], d: [0, -1, 0], q: [0, 0, 1], e: [0, 0, -1] };
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { send({ op: 'estop', on: true }); return; }
+  if (!$('keys').checked || e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return;
+  const k = e.key.toLowerCase();
+  if (KEYS[k]) { input.keys.add(k); e.preventDefault(); }
+  if (k === ' ') { input.keys.clear(); send({ op: 'stop' }); e.preventDefault(); }
+});
+addEventListener('keyup', (e) => input.keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => input.keys.clear());
+
+let wasActive = false;
+setInterval(() => {
+  if (!hello) return;
+  const sc = $('speed').value / 100, L = hello.drive.max_linear * sc, A = hello.drive.max_angular * sc;
+  let vx = 0, vy = 0, wz = input.turn;
+  if (input.pad) { vx += input.pad.vx; vy += input.pad.vy; }
+  for (const k of input.keys) { vx += KEYS[k][0]; vy += KEYS[k][1]; wz += KEYS[k][2]; }
+  const active = input.pad || input.turn || input.keys.size;
+  if (active) send({ op: 'drive', vx: Math.max(-1, Math.min(1, vx)) * L, vy: Math.max(-1, Math.min(1, vy)) * L, wz: Math.max(-1, Math.min(1, wz)) * A });
+  else if (wasActive) send({ op: 'stop' });
+  wasActive = !!active;
+}, 100);
+
+$('estop').onclick = () => send({ op: 'estop', on: !(state && state.estop) });
+$('beep').onclick = () => send({ op: 'beep' });
+connect();
+</script>
+</body>
+</html>

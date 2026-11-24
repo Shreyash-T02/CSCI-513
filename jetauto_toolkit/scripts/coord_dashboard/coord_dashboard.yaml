@@ -1,0 +1,34 @@
+# Settings for the CSCI-513 coordination dashboard (CBF + lease-lock scheduler + ghost cars).
+# Start it with:   ~/share/tmp/jetauto_toolkit/scripts/coord_dashboard.sh
+# Relative paths are relative to the jetauto_toolkit folder.
+
+server:
+  port: 8091                 # open http://<robot ip>:8091 (the sensor dashboard stays on 8090)
+
+paths:
+  repo: CSCI-513-hil         # checkout of the team repo that is tested (git worktree on the newest HIL branch)
+  repo_branch: origin/fix/granted-commit-point   # what "Update code" pulls (stage2 + the Nov 18 lock fix)
+  workspace: coord_ws        # where coord_msgs / coord_ros are built (colcon build/install/log)
+  results: CSCI-513/jetauto_recordings/coord_dashboard   # every test log + result.json lands here
+  robot_scenarios: scripts/coord_dashboard/scenarios      # robot-sized copies of the 4 scenarios
+  wifi_trace: config/traces/wifi_jetauto_20261108.txt    # inside the repo: measured Nov 8 Wi-Fi delays
+
+network:
+  fake_domain_id: 77         # fake-robot runs use their own ROS_DOMAIN_ID, so they can never move the real robot
+  robot_domain_id: 0         # ROS_DOMAIN_ID of the real robot stack (relay_slam.sh); laptop must use the same
+  seed: 0                    # random seed for the simulated Wi-Fi delays
+
+robot:
+  v_cap: 0.25                # m/s, hw_adapter speed cap for the real robot (start low)
+  sim_v_max: 0.25            # vehicle.v_max used when testing the robot-sized scenarios offline
+  floor_length_m: 7.0        # clear straight floor you have in front of the robot (fit check)
+  floor_width_m: 1.6         # clear width of that floor (fit check; corridor_2 needs ~1.5 m)
+  jetson_max_cars: 4         # more cars than this on the Jetson alone overloads it (8 cars: tested, stalls)
+
+tests:
+  run_all_timeout_s: 200     # per-test limit for ROS runs
+  unit_tests: true           # include the repo's pytest suite (-m "not slow") in "Run all tests"
+  ros_fake_runs: true        # include the fake-robot ROS runs in "Run all tests"
+  # Original (simulation-sized) scenarios tested offline; robot_* are the robot-sized copies.
+  scenarios: [intersection_4, intersection_N, merge_2, corridor_2, hil_cross_2]
+  robot_scenarios: [intersection_4_robot, intersection_N_robot, merge_2_robot, corridor_2_robot]
