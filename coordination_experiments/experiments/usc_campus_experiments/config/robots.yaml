@@ -1,0 +1,37 @@
+# Robot descriptions available to the campus runner, and fleets assigning one per car.
+# footprint_radius is the bounding circle (m) used by that car's controller, its
+# collision cylinder and the evaluator; null means params.yaml vehicle.radius. It
+# must cover every visual vertex of the robot (tests check this). Every car runs the
+# same coordination/CBF algorithm and the same params.yaml limits; only geometry
+# differs. Measured mesh extents: JetAcker 0.2008 m, both MentorPi variants 0.1286 m.
+robots:
+  jetacker:
+    label: JetAcker (Shaili)
+    source: assets/robot_shaili
+    urdf: urdf/jetacker.urdf.xacro
+    package: jetacker_description
+    materials: urdf/materials.xacro
+    geom_prefix: shaili
+    accent_link: back_shell_link
+    footprint_radius: null     # params.yaml vehicle.radius (0.20); mesh overhangs it by 0.8 mm
+  mentorpi_mecanum:
+    label: MentorPi Mecanum
+    source: assets/robot_mentorpi
+    urdf: urdf/mecanum.xacro
+    package: mentorpi_description
+    visual_meshes: assets/robot_mentorpi_visual   # reduced display copies; rollers exceed MuJoCo's STL limit
+    geom_prefix: mentorpi_mecanum
+    accent_link: base_link
+    footprint_radius: 0.15
+  mentorpi_acker:
+    label: MentorPi Ackermann
+    source: assets/robot_mentorpi
+    urdf: urdf/ack.xacro
+    package: mentorpi_description
+    visual_meshes: assets/robot_mentorpi_visual
+    geom_prefix: mentorpi_acker
+    accent_link: base_link
+    footprint_radius: 0.15
+fleets:
+  uniform: [jetacker, jetacker, jetacker]
+  mixed: [jetacker, mentorpi_mecanum, mentorpi_acker]

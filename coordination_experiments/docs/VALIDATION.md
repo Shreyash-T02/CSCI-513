@@ -1,3 +1,8 @@
+November 24 publication merge: 443 core, 30 campus and 23 graphics/isolation
+checks pass after combining the mapped-route/controller/GPU work with the
+MentorPi/mixed-fleet changes. Both mixed-fleet scaled cases complete safely in
+the recorded runs. See [merge validation](provenance/publication_merge_validation.json).
+
 Current scheduler update: [GRANT_FIX.md](GRANT_FIX.md) records the November 19
 fix, zero mutex overlap in the seed 1 replay, passing regression/lock checks,
 and the still-open completion issue. The former expected-failure regression is

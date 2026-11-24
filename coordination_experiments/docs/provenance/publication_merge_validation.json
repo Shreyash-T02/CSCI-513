@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-24",
+  "local_work_commit": "aea1974589a657d5b6bd07f9da2c8ce526c3e78e",
+  "preserved_remote_commit": "76aa3837fb32716a8e2dd9c4893873a2044ad9e9",
+  "tests": {
+    "core_passed": 443,
+    "campus_passed": 30,
+    "graphics_and_isolation_passed": 23
+  },
+  "imported_robot_assets_byte_preserved": 50,
+  "default_fleet": "uniform",
+  "resolution": "Combine explicit route context and per-car radii throughout controller, collision geometry and route preflight; preserve automatic graphics selection and mixed-fleet labels",
+  "mixed_fleet_runs": [
+    {
+      "scene": "intersection",
+      "backend": "lane_qp",
+      "fleet": "mixed",
+      "robots": {
+        "0": {
+          "robot": "jetacker",
+          "label": "JetAcker (Shaili)",
+          "footprint_radius_m": 0.2,
+          "visual_source": "assets/robot_shaili/urdf/jetacker.urdf.xacro"
+        },
+        "1": {
+          "robot": "mentorpi_mecanum",
+          "label": "MentorPi Mecanum",
+          "footprint_radius_m": 0.15,
+          "visual_source": "assets/robot_mentorpi/urdf/mecanum.xacro"
+        },
+        "2": {
+          "robot": "mentorpi_acker",
+          "label": "MentorPi Ackermann",
+          "footprint_radius_m": 0.15,
+          "visual_source": "assets/robot_mentorpi/urdf/ack.xacro"
+        }
+      },
+      "lane_motion_model": "forward_lane_stopping_tubes",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.45166744642882184,
+      "min_clearance_m": 0.15166744642882185,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true,
+      "first_request_span_s": 0.20000000000000018
+    },
+    {
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "fleet": "mixed",
+      "robots": {
+        "0": {
+          "robot": "jetacker",
+          "label": "JetAcker (Shaili)",
+          "footprint_radius_m": 0.2,
+          "visual_source": "assets/robot_shaili/urdf/jetacker.urdf.xacro"
+        },
+        "1": {
+          "robot": "mentorpi_mecanum",
+          "label": "MentorPi Mecanum",
+          "footprint_radius_m": 0.15,
+          "visual_source": "assets/robot_mentorpi/urdf/mecanum.xacro"
+        },
+        "2": {
+          "robot": "mentorpi_acker",
+          "label": "MentorPi Ackermann",
+          "footprint_radius_m": 0.15,
+          "visual_source": "assets/robot_mentorpi/urdf/ack.xacro"
+        }
+      },
+      "lane_motion_model": "forward_lane_stopping_tubes",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.44699224611183463,
+      "min_clearance_m": 0.14699224611183465,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true,
+      "first_request_span_s": 0.050000000000000266
+    }
+  ],
+  "mixed_preflight": {
+    "scene": "intersection",
+    "map_profile": "scaled",
+    "fleet": "mixed",
+    "sample_spacing_m": 0.1,
+    "scope": "sampled bounding-cylinder contacts with static map; not a continuous clearance proof",
+    "pass": true,
+    "routes": [
+      {
+        "car_id": 0,
+        "samples": 121,
+        "static_contacts": [],
+        "path_length_m": 11.975331596108097,
+        "max_mapped_surface_excess_m": 0.0,
+        "min_mapped_edge_clearance_m": 0.09999999996821529,
+        "starts_before_request_horizon": true
+      },
+      {
+        "car_id": 1,
+        "samples": 122,
+        "static_contacts": [],
+        "path_length_m": 12.018720395776167,
+        "max_mapped_surface_excess_m": 0.0,
+        "min_mapped_edge_clearance_m": 0.24999999994205802,
+        "starts_before_request_horizon": true
+      },
+      {
+        "car_id": 2,
+        "samples": 122,
+        "static_contacts": [],
+        "path_length_m": 12.02466840383256,
+        "max_mapped_surface_excess_m": 0.0,
+        "min_mapped_edge_clearance_m": 0.14999999996663393,
+        "starts_before_request_horizon": true
+      }
+    ]
+  },
+  "limits": "Simulated mixed geometry uses the common configured motion/braking limits; this does not validate heterogeneous physical robots or HIL"
+}

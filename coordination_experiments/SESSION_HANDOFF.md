@@ -1,6 +1,22 @@
 # Resume point — November 24, 2026
 
-## Latest work: agreed deliverable and completion plan
+## Latest work: publication and mixed-fleet integration
+
+User requested pushing all local work to shreyash-dev. Checkpoint aea1974
+contains mapped routes, scoped lane model, GPU selection and completion plan.
+Merged remote MentorPi/mixed-fleet commits through 76aa383, preserving all 50
+imported robot assets byte for byte. Resolved CLI/runner/preflight/provenance
+conflicts with both explicit public-route activation and per-car radii intact.
+Uniform remains default; mixed remains opt-in. No safety parameters reduced.
+
+Post-merge: 443 core tests, 30 campus tests and 23 graphics/isolation checks pass.
+Both scaled mixed-fleet intersection and delayed requests complete 3/3 with
+zero contacts/region overlap and represented-surface checks passing. See
+docs/provenance/publication_merge_validation.json. Original team files remain
+unchanged. The unrelated top-level mujoco_experiments/ remains untracked.
+Hardware integration remains planned, not completed.
+
+## Previous work: agreed deliverable and completion plan
 
 User confirmed the actual deliverable is one physical robot plus two simulated
 cars. Teammates already provide ROS, localization and calibration; reuse their

@@ -70,7 +70,8 @@ def map_tree(pointcloud=False, map_profile='full'):
     return root
 
 
-def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili', pointcloud=False, site=None, map_profile='full'):
+def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili', pointcloud=False, site=None, map_profile='full',
+                    fleet='uniform'):
     root = map_tree(pointcloud, map_profile)
     if site is not None:
         root.find('statistic').set('center', vector(site['center']))
@@ -94,8 +95,9 @@ def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili
     root.find('statistic').set('extent', str(extra['view']['extent']))
     world = ET.SubElement(root, 'worldbody')
     asset = ET.SubElement(root, 'asset')
+    robots = dict(zip((c.id for c in scenario.cars), robot_visuals.fleet(fleet)))
     if visual_model == 'shaili':
-        robot_visuals.add_assets(asset)
+        robot_visuals.add_assets(asset, robots.values())
     for pid, path in scenario.paths.items():
         for index, (start, end) in enumerate(zip(path.points[:-1], path.points[1:])):
             ET.SubElement(world, 'geom', name=f'route_{pid}_{index}', type='capsule',
@@ -130,9 +132,9 @@ def build_model_xml(scenario=None, extra=None, params=None, visual_model='shaili
                           kv=str(plant['yaw_gain'] if axis == 'yaw' else plant['velocity_gain']),
                           ctrlrange=vector([-limit, limit]), forcerange=vector([-force, force]))
         ET.SubElement(body, 'geom', name=f'car{cid}_collision', type='cylinder',
-                      size=f'{params.vehicle.radius} .09', rgba=vector(color))
+                      size=f'{robot_visuals.radius(robots[cid], params)} .09', rgba=vector(color))
         if visual_model == 'shaili':
             body[-1].set('rgba', '0 0 0 0')
-            robot_visuals.attach(body, cid, color)
+            robot_visuals.attach(body, cid, color, robots[cid])
     ET.indent(root)
     return ET.tostring(root, encoding='unicode')

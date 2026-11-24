@@ -18,8 +18,8 @@
     },
     {
       "path": "SESSION_HANDOFF.md",
-      "bytes": 12633,
-      "sha256": "e47f33ae89b4ed6746d76d00505af04c5f54dd4c4b176a2fa1de1378b58a0c1a"
+      "bytes": 13595,
+      "sha256": "b5e445bc9c1c64c538ebf558d02744d21d443b8b69f4ac6a9f1a7bc14a3bd69f"
     },
     {
       "path": "pyproject.toml",
@@ -468,8 +468,8 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "bytes": 4817,
-      "sha256": "bcf615ac3cc6fbe3844d353f801cb698af217207dac18ee1b7ee76453f980f0c"
+      "bytes": 5137,
+      "sha256": "177c72ed3bc004cdc2748c77e25148a3a0b8ed18c7fdd4aa7ead9438f78e93b3"
     },
     {
       "path": "docs/figures/campus_demo_controls.png",
@@ -485,6 +485,11 @@
       "path": "docs/figures/map_site_atlas.png",
       "bytes": 1943818,
       "sha256": "74d77e1e5263fb8e9e15e9ce59727c9063db5a447cfeeee5e9f54ca03c2ac3ba"
+    },
+    {
+      "path": "docs/figures/mixed_fleet.png",
+      "bytes": 55877,
+      "sha256": "cea74891bbe8376a20e87cf2f5b44281009d2d9adb21a756f67fae52a5954e34"
     },
     {
       "path": "docs/figures/scaled_campus_braking.png",
@@ -575,6 +580,11 @@
       "path": "docs/provenance/presentation_validation.json",
       "bytes": 240,
       "sha256": "11256bd0548e522afae4132bfe1d4d1cd4f1ee6163738ad799c34cb33e7520b2"
+    },
+    {
+      "path": "docs/provenance/publication_merge_validation.json",
+      "bytes": 4265,
+      "sha256": "5dafcedadd4a82f3c813b7cd56bbf634905ffd50e46d3ed3d013a19b2a2dcf42"
     },
     {
       "path": "docs/provenance/scaled_intersection_validation.json",
@@ -803,8 +813,8 @@
     },
     {
       "path": "experiments/usc_campus_experiments/README.md",
-      "bytes": 5435,
-      "sha256": "aed5f2f79c6f846e17a7858fda406f3bbc4138986a6c9b3b733eb604e365249e"
+      "bytes": 7315,
+      "sha256": "e6ebd1b90b5a0eb4576773853bcbf6d56f8f4b06e1ad917bda0fed76a4f792d1"
     },
     {
       "path": "experiments/usc_campus_experiments/requirements-lock.txt",
@@ -4122,6 +4132,256 @@
       "sha256": "eb971c9a6bafbc662ac3023eb70bbe64f10e9d3a0be33c734ab0bdbd2cbae68b"
     },
     {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/package.xml",
+      "bytes": 664,
+      "sha256": "cb53570185333c8b1992aa526d7ee363b37c689625e6fc16d12c025c94436ef2"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/setup.cfg",
+      "bytes": 109,
+      "sha256": "f82ee46258a0e2abc085f404d9190e11d19e24c3ecddf2ef70338ad87fe1d87d"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/setup.py",
+      "bytes": 1140,
+      "sha256": "9b980bd2f4ac5ad86f9cc001b294538356451d37cb807df11a02945140a16f2f"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/launch/display.launch.py",
+      "bytes": 3147,
+      "sha256": "5729563ca04646b20db6d883c0d9ae0c0e50a01b59d96edc0ceeb8171d24e320"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/launch/robot_description.launch.py",
+      "bytes": 3961,
+      "sha256": "3b56fa973df32df5708f52e5971bedd40722e144cf7b40b30359c6432d4e58e4"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/launch/rviz.launch.py",
+      "bytes": 3830,
+      "sha256": "f1a0dd469ed309eaca5514a7a4a0fbb6bfa394098298bc50cef0fb81f37f5258"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/mentorpi_description/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/base_link.STL",
+      "bytes": 830384,
+      "sha256": "5673bcdcb55d1631f71d567687db05ba7daf78c96b3389ec973a74a75296347c"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/cam_Link.STL",
+      "bytes": 4752784,
+      "sha256": "10698ec8ab4ca4126243feb947c8e1133b515556f0b2f3f17204deb2128c8f37"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/imu_link.stl",
+      "bytes": 14084,
+      "sha256": "4016bd52396df07cbe3222be3f571aa7d9b752fa275ffc1f1878ac3af3cf2a07"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/lidar_Link.STL",
+      "bytes": 911284,
+      "sha256": "c902e4018546df554096c5d063b5d831646384d04a7a6d4962e8a937c2c90f1b"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/wheel_lb_Link.STL",
+      "bytes": 3242784,
+      "sha256": "dd9f2a8e4f85a4f86eddd296b3d5a58eb3d43b82ff0ef65d597ed389a60a444d"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/wheel_lf_Link.STL",
+      "bytes": 3171784,
+      "sha256": "33f6b38472ac44a39b9fb14a050c1dd460d14b94abfd05c82033062bf9844911"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/wheel_rb_Link.STL",
+      "bytes": 3265684,
+      "sha256": "301cd8642c44dedf3e14e50652b96ebab04d7dc1d38bab478e715fc2d67e7c6c"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/acker/wheel_rf_Link.STL",
+      "bytes": 3190784,
+      "sha256": "1f08a58badc36baeb4286e9eae04d9856518eb065c6a092bb48130eaf7a57dc5"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/common/back_shell_black_link.stl",
+      "bytes": 367384,
+      "sha256": "17d1ce641505f09bd2e8f3c96ea864b5668404c2bd720be4f0eda7f5791ba3b3"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/common/back_shell_black_link_collision.stl",
+      "bytes": 98934,
+      "sha256": "9191a265e3ff6c7358721cf710637c73b2991b572408b3705e0027678ab06f5d"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/common/back_shell_green_link.stl",
+      "bytes": 360334,
+      "sha256": "f15b51b1b76cb8ad6f802ede57bd18cd4d026b81b1b23d8139da6eaba47e6895"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/common/back_shell_green_link_collision.stl",
+      "bytes": 98534,
+      "sha256": "2cd793f40561d1fe54f0daafc26769d0836a04f1c30eeb4d8258f02224a8bc5e"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/common/imu_link.stl",
+      "bytes": 14084,
+      "sha256": "4016bd52396df07cbe3222be3f571aa7d9b752fa275ffc1f1878ac3af3cf2a07"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/common/lidar_link.stl",
+      "bytes": 115084,
+      "sha256": "1cf6fef70b8fb6105a9fd02c0451b5c983e50e3f47fbf7d3d8073e1edac6300c"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/base_link.STL",
+      "bytes": 696484,
+      "sha256": "52b2819186ff186a49b9a3d3cb9e9943214ecffd773a56ae6c41f898cf6a2b37"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/cam_Link.STL",
+      "bytes": 4717884,
+      "sha256": "4bf9e75f7d7070db2263b978cbb34b159f981f6db57a50a64b64547c8835292e"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/lidar_Link.STL",
+      "bytes": 876284,
+      "sha256": "93c5329be97117f2b2f0196586627730e48798565415bcdcd7be4799ffb7047d"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/wheel_lb_Link.STL",
+      "bytes": 10206484,
+      "sha256": "a0624c1830906c7b8299a7af09a2fceff7e8fb906ca6549dfd03825891eedc21"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/wheel_lf_Link.STL",
+      "bytes": 10168884,
+      "sha256": "e44b584d2f6945443527811cad9aabba4e27f8851b711d6d55420650ae03d38b"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/wheel_rb_Link.STL",
+      "bytes": 10193884,
+      "sha256": "11fd9a6e3c1cbbe139a458ef7e3792b45439b22625e600e2a35f8ebd764ebf88"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/meshes/mecanum/wheel_rf_Link.STL",
+      "bytes": 10252084,
+      "sha256": "2e2ba3bd1a423b14a643fe31f58964b703482fbec2ea8d2b58eefe66ee7a5bf3"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/resource/mentorpi_description",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/rviz/view.rviz",
+      "bytes": 7767,
+      "sha256": "52799dcc87ab9b32e30f570a2f8ffed8033483f22546dc0ea20b2cc914b01c2e"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/test/test_copyright.py",
+      "bytes": 962,
+      "sha256": "ea71bbbc6247b5c14d176ed09f39ee274d563cc9b2ec355828ea451ceff31757"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/test/test_flake8.py",
+      "bytes": 884,
+      "sha256": "37a813a0507f0ce51a2d0b57312d2cc078a0307a3ca85580ea801b0d2f9755d2"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/test/test_pep257.py",
+      "bytes": 803,
+      "sha256": "e8b88d49ee296987b1b40069f81019b5fa09b1aa1bfee9a1faae45bb5cf53eda"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/ack.xacro",
+      "bytes": 7938,
+      "sha256": "1b216debb90ae7d5fa6ecdfc08b4e8ccaf4efa281e0fd81540db18f4067f91f7"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/imu.urdf.xacro",
+      "bytes": 480,
+      "sha256": "5395c242b01abe8a575d19b20b7ff4a30b2c3190933dad3ad967f1cd65a21a88"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/inertial_matrix.xacro",
+      "bytes": 1161,
+      "sha256": "a6e9c97cf27bdb88b19e5281dbb0bda956ed14394c772a15903abea8c112fd26"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/lidar.urdf.xacro",
+      "bytes": 374,
+      "sha256": "599df4683c2fde1257d9bd97742c9c9b990c5d88b9638960d1eea163446b6ae8"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/materials.xacro",
+      "bytes": 774,
+      "sha256": "3dbbb155a81bae537ef67c20ebdaddd61112d44110acea63d6def692893daae4"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/mecanum.xacro",
+      "bytes": 7824,
+      "sha256": "f787f807714c78888dbe4afe755308ddb9e7f29c2778c6cb3bd5e56f960614ee"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi/urdf/mentorpi.xacro",
+      "bytes": 578,
+      "sha256": "4890eb5b895c9988945837301a3a84ae1670b13233498c9c569733d1c88b5425"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/acker/cam_Link.STL",
+      "bytes": 946934,
+      "sha256": "212b5d5a14c0b8329250ed2f205d61ffdde4a71317bf11045975ae370d29ac94"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/acker/wheel_lb_Link.STL",
+      "bytes": 833834,
+      "sha256": "efa93a217157871be7715e63812e692b0b7d4d545fec2728f25f25420245a7be"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/acker/wheel_lf_Link.STL",
+      "bytes": 999484,
+      "sha256": "775f959f735051c39d118330c192c079618a7eac5fb41b892350c0b1312b40eb"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/acker/wheel_rb_Link.STL",
+      "bytes": 829834,
+      "sha256": "d05677ad3c34a65bcde3240fff3efc2e5df25b27cf93fba2e5d0fe04d1fa3c1a"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/acker/wheel_rf_Link.STL",
+      "bytes": 992784,
+      "sha256": "7402cabda4c43b46f2dec4a7d8103f6ceab56d0dc821ca10527e1ee0eeb855e3"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/mecanum/cam_Link.STL",
+      "bytes": 947384,
+      "sha256": "8e1dcce2997f4e651d90149b1a542ceefb8241bc8a7cb2b05098b93076f6ddfb"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/mecanum/wheel_lb_Link.STL",
+      "bytes": 891184,
+      "sha256": "abe7867e7a500181d3adb67abcf2fcbcbeb84f8ef5bce5146ccff46c98542875"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/mecanum/wheel_lf_Link.STL",
+      "bytes": 894784,
+      "sha256": "d3b76d1d25a998090f9234c2b12a752b94c7264722bba9c64a0f591915eb9113"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/mecanum/wheel_rb_Link.STL",
+      "bytes": 895084,
+      "sha256": "113e50d4929438105db4b74a888ce592c731fd45377acb21b21238648d7f9bba"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/assets/robot_mentorpi_visual/meshes/mecanum/wheel_rf_Link.STL",
+      "bytes": 893134,
+      "sha256": "174b76b3fb87889904203da6b0f895c95f62211a0bbb4a1fb506a176d98b2e75"
+    },
+    {
       "path": "experiments/usc_campus_experiments/assets/robot_shaili/package.xml",
       "bytes": 842,
       "sha256": "dc0cd4eeb8631dec2fec2e47ccdce04f15679872725ed86eaf9968230bd6667b"
@@ -4307,6 +4567,11 @@
       "sha256": "9f4f790c6df12d332917dcfc5739d673b6045d6dbd51971e6bc27d37a62843d5"
     },
     {
+      "path": "experiments/usc_campus_experiments/config/robots.yaml",
+      "bytes": 1563,
+      "sha256": "d8293f9c767dcc6c0825b1555d7ea01a0eae9e710608b0c6388d234ad3653a36"
+    },
+    {
       "path": "experiments/usc_campus_experiments/config/scaled/delay_window.yaml",
       "bytes": 3266,
       "sha256": "5cb4ec72c0b3b7c21a9134432f8669a2902843b1354b252bfce61fa1b38a20d7"
@@ -4343,8 +4608,8 @@
     },
     {
       "path": "experiments/usc_campus_experiments/docs/SOURCE_MANIFEST.json",
-      "bytes": 67263,
-      "sha256": "cd6de341b5756e83bdb0a4660c052551956d57cddfd4b8ae9dc28e8195025d4b"
+      "bytes": 77303,
+      "sha256": "799fc8734011b9d846e7f1cc50aeb594faa3ebe9f4dae040716a080343a39d6a"
     },
     {
       "path": "experiments/usc_campus_experiments/docs/VALIDATION.md",
@@ -4368,8 +4633,8 @@
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/cli.py",
-      "bytes": 14140,
-      "sha256": "ed16d35dfd58fe1038c1a1cde3c48e52d931091353624fb0ba15499704ef88de"
+      "bytes": 14707,
+      "sha256": "af583a90ef083c170e0ef58b901886e26e19edef61560b63784b7e641fd800c6"
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/cloud.py",
@@ -4388,23 +4653,23 @@
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/map_sites.py",
-      "bytes": 3528,
-      "sha256": "6e7219cb0b7052470a17b2653e99c4746c077b5960af4678c8e3a5459c3f2f98"
+      "bytes": 3677,
+      "sha256": "c445ef6c4cf30cc31f732cd895850136ec23f539e3c07b314a9645daa0d24f06"
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/presentation.py",
-      "bytes": 15713,
-      "sha256": "c2804559f99bf1c49331db5826a91a293479dc28e69e164d6671b910bdfb9ba6"
+      "bytes": 15807,
+      "sha256": "bce2aa31b61a2e0632334d1f6298c6a427f39cc749abff747d760674ff4f4b25"
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/robot_visuals.py",
-      "bytes": 4432,
-      "sha256": "2bfb89e1c93a7f0e9e2235396619707691852ce99733c9094af0c71f4bbea634"
+      "bytes": 7801,
+      "sha256": "d51ee9d576522d6cb5c9a2a6d4e9dbd008d1a9e17daa8a2c7641b58386920bdd"
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/runner.py",
-      "bytes": 16604,
-      "sha256": "a79e58c1d054bcb214945b7ce6519376a804f9d6d6d17b509a9f2bb190193d4f"
+      "bytes": 17350,
+      "sha256": "77570f3a1faa69b74bf246ed66ecc69a5e7c82e76e3e9fc514f61c8cec60442d"
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/scaled_routes.py",
@@ -4413,18 +4678,18 @@
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/scene.py",
-      "bytes": 7210,
-      "sha256": "c4182b8fb15f586ec6f5ebe7cc2e1045d7bb249164271362cb9a3531ee4e4db8"
+      "bytes": 7379,
+      "sha256": "f659f7ff3dcf307e801aaaf5b0997db2046824e5ea2a41d625aa58be9f4d0772"
     },
     {
       "path": "experiments/usc_campus_experiments/src/campus/validation.py",
-      "bytes": 3096,
-      "sha256": "ef4124ba8896fdc88944ee0a44dd0409699276a0eb1f5380ecf10fcba309d93e"
+      "bytes": 3163,
+      "sha256": "87f9607259a25adaac410c8c9aba095eab6e8da11e337048ed10fd673098ec4a"
     },
     {
       "path": "experiments/usc_campus_experiments/tests/test_campus.py",
-      "bytes": 8616,
-      "sha256": "eaa2975678a19cd888b29654e2052d159d3924e0bc6f65214e7e3d745102f650"
+      "bytes": 10423,
+      "sha256": "25ca2cfe6130e7dfcd8ae6745dc81fddb22fbc47d8b12cbf8d0d49856ec3b67e"
     },
     {
       "path": "experiments/usc_campus_experiments/tests/test_lock_integration.py",
@@ -4480,6 +4745,11 @@
       "path": "experiments/usc_campus_experiments/tools/probe_corridor.py",
       "bytes": 5396,
       "sha256": "b0db97f137188b2091a9dad8ccfcb06c75c6db87e828d3cfc369aa74b5aed15b"
+    },
+    {
+      "path": "experiments/usc_campus_experiments/tools/reduce_robot_meshes.py",
+      "bytes": 3034,
+      "sha256": "21788b0346ddb93f6a478aa33d5c6bf5ecf30e3333efa5654bd26fad6d9e8e0b"
     },
     {
       "path": "experiments/usc_campus_experiments/tools/trace_cbf.py",

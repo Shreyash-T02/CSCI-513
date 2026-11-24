@@ -76,6 +76,45 @@ Generated XML, CSV, summaries, replay positions and PNGs are saved under
 quarantined in `archive/hand_placed_layouts_2026_11_16/`, with old runs under
 `results/archive/`. They are historical inputs, not approved campus demos.
 
+## Different robots per car
+
+`--fleet mixed` gives each car a different robot description and footprint,
+all running the same coordination/CBF algorithm and `params.yaml` limits:
+
+| Car | Robot | Source | Footprint radius |
+|---|---|---|---:|
+| 0 | JetAcker (Shaili) | `assets/robot_shaili` | 0.20 m (`params.yaml`) |
+| 1 | MentorPi Mecanum | `assets/robot_mentorpi`, `urdf/mecanum.xacro` | 0.15 m |
+| 2 | MentorPi Ackermann | `assets/robot_mentorpi`, `urdf/ack.xacro` | 0.15 m |
+
+```bash
+../../.venv/bin/python run.py --scene merge --backend legacy --fleet mixed --viewer
+```
+
+The default `--fleet uniform` keeps three JetAckers and the recorded baselines.
+Each car's radius feeds its own agent (and so the radius peers receive in its
+state messages), its collision cylinder, and the evaluator's pairwise gaps,
+region occupancy and surface checks. The MentorPi radius covers its meshes'
+0.1286 m horizontal extent. Only geometry is imported: every car keeps the
+same planar holonomic plant, so mecanum versus Ackermann drive is not modelled.
+Fleets and robots are listed in `config/robots.yaml`. MentorPi wheel and camera
+meshes are shown through reduced copies in `assets/robot_mentorpi_visual`
+(`tools/reduce_robot_meshes.py`) because the mecanum rollers exceed MuJoCo's
+200,000-face STL limit. Results go under `results/fleet_mixed/`.
+
+Seed 3, Nov 22. Minimum body gap, uniform → mixed; both backends gave the same
+numbers except braking:
+
+| Scene | Uniform | Mixed | Result (mixed) |
+|---|---:|---:|---|
+| Intersection | 2.037 m | 2.137 m | PASS |
+| Delayed requests, 150 ms | 1.504 m | 1.554 m | PASS |
+| Braking, lane_qp | 0.371 m | 0.373 m | PASS |
+| Braking, legacy | 0.245 m | 0.270 m | FAIL: clearance (unchanged verdict) |
+| Merge | 1.098 m | 1.150 m | PASS |
+
+![Car 0 JetAcker, car 1 MentorPi Mecanum, car 2 MentorPi Ackermann](../../docs/figures/mixed_fleet.png)
+
 ## Clouds and checks
 
 ```bash
