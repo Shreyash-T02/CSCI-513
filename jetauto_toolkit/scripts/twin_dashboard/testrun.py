@@ -1,0 +1,376 @@
+"""CSCI-513 tests from the dashboard: choose a scenario, check the floor, press Start.
+
+Flow: pre-flight -> free-space check of car 0's lane (real lidar in a robot test, MuJoCo ray casts
+on the campus in a twin test) -> the scenario is anchored where the robot stands -> live run of
+the team's CBF + lease-lock code (scenario_run.py) with every car drawn in the twin -> result.
+
+Robot tests command the real robot (or the --fake one): Drive mode + Arm are required, and a
+watchdog aborts with zero velocity on E-STOP, disarm, pose loss, an obstacle entering the lane,
+a critical battery or the last page closing. Settings: `tests` in twin_dashboard.yaml.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+
+from geometry import compose, inverse
+from scenario_run import ScenarioRun, best_rotation, car0_samples, clearance
+
+
+def to_campus(C, x, y, yaw=0.0):
+    return compose(C, (x, y, yaw))
+
+
+class Tests:
+    def __init__(self, app, cfg, toolkit: Path):
+        self.app, self.c = app, cfg
+        self.toolkit = toolkit
+        self.repo = self._repo()
+        self.robot_scen = toolkit / cfg["robot_scenarios"]
+        self.state, self.reason = "idle", ""
+        self.prep = None            # result of the last check
+        self.run = None
+        self.live = None            # latest cars (campus frame) for the page
+        self.result = None
+        self.thread = None
+        self.stop_flag = False
+        self.error = None if self.repo else "CSCI-513 code (coord_core, fastsim) not found"
+
+    def _repo(self):
+        cands = [os.environ.get("COORD_REPO"), self.toolkit.parent, self.toolkit / "CSCI-513-hil", self.toolkit / "CSCI-513"]
+        for c in cands:
+            if c and (Path(c) / "coord_core").is_dir() and (Path(c) / "fastsim").is_dir():
+                return Path(c)
+        return None
+
+    @property
+    def running(self):
+        return self.state == "running"
+
+    def scenario_file(self, name):
+        f = self.robot_scen / f"{name}.yaml"
+        return str(f) if f.exists() else name
+
+    def overrides(self):
+        return {"vehicle.v_max": float(self.c["v_max"])}
+
+    def delay(self):
+        d = self.c["delay"]
+        return f"trace:{self.repo / d[6:]}" if d.startswith("trace:") and not d[6:].startswith("/") else d
+
+    def view(self):
+        return {"state": self.state, "reason": self.reason, "error": self.error,
+                "scenarios": self.c["scenarios"], "variants": self.c["variants"],
+                "prep": None if not self.prep else {k: self.prep[k] for k in
+                        ("scenario", "variant", "source", "preflight", "clear", "blocked_n", "rotate_deg", "geometry")},
+                "result": self.result and {k: v for k, v in self.result.items() if k != "frames"}}
+
+    # ---------------------------------------------------------------- pre-flight + free-space check
+    def preflight(self, source):
+        a, items = self.app, []
+        add = lambda name, ok, why="": items.append({"name": name, "ok": ok, "why": why})
+        add("team code found", self.repo is not None, str(self.repo or "coord_core/fastsim missing"))
+        if source == "twin":
+            add("MuJoCo twin running", a.twin is not None, a.twin_error or "")
+            return items
+        b = a.battery.view()
+        add("battery above minimum", b["volts"] is None or b["volts"] >= self.c["min_battery_v"],
+            f"{b['volts']} V (min {self.c['min_battery_v']} V)")
+        for name in ("lidar", "pose"):
+            r = a.src.rate(name)
+            add(f"{name} live", r["age"] is not None and r["age"] < 1.0, f"{r['hz']} Hz")
+        motors = a.checks.get("motors")
+        add("motor driver up", motors is not False, "not checked in fake mode" if motors is None else "")
+        add("no E-STOP latched", not (a.guard.estop or a.snap.get("estop")))
+        pubs = [p for p in a.src.cmd_publishers() if not p.endswith("twin_dashboard")]
+        add("nothing else drives the motors", not pubs, ", ".join(pubs))
+        add("Drive mode + Armed (needed to start)", a.guard.mode == "drive" and a.guard.armed,
+            "switch to Drive and tick Arm before Start")
+        return items
+
+    def check(self, scenario, variant, source):
+        if self.running:
+            return
+        a = self.app
+        try:
+            run = ScenarioRun(self.repo, self.scenario_file(scenario), variant, self.delay(), "none", 0,
+                              self.overrides(), robot_car0=(source == "robot"))
+        except Exception as e:
+            self.prep, self.state, self.reason = None, "idle", f"cannot load {scenario}: {e}"
+            a.ev("tests", "error", self.reason)
+            return
+        pre = self.preflight(source)
+        # where car 0 starts = where the robot stands; scenario origin in campus coordinates
+        if source == "twin":
+            if a.twin is None:
+                self.state, self.reason = "idle", "no twin"
+                return
+            here = a.twin.pose()
+            scan = a.twin.scan()
+            map_start = None
+        else:
+            rp = a.real_pose()
+            if rp is None:
+                self.prep, self.state, self.reason = None, "idle", "no robot pose: start relay_slam (Services)"
+                a.ev("tests", "warn", self.reason)
+                return
+            if a.anchor is None:
+                a.set_anchor(why="(test: robot drawn where the twin is)")
+            here = compose(a.anchor, rp)
+            scan = a.src.scan_xy()
+            map_start = rp
+        C = compose(here, inverse(run.start0))
+        geo = run.geometry()
+        samples = car0_samples(run.path0, next(c for c in run.sc.cars if c.id == 0).s0)
+        margin = self.c["margin_m"]
+        hx, hy, hyaw = here
+        cb, sb = math.cos(hyaw), math.sin(hyaw)
+        if source == "twin":       # every car's lane against the campus (ghosts must not cross buildings)
+            blocked_c = self.lanes_blocked(run, C, geo["radius"] + margin)
+            ok = not blocked_c
+            rot = None if ok else self.twin_rotation(run, here, geo["radius"] + margin)
+            blocked = []
+        else:                      # the robot's lane against the real lidar (ghosts are virtual)
+            ok, blocked, _ = clearance(samples, run.start0, scan, geo["radius"], margin)
+            rot = None if ok else best_rotation(samples, run.start0, scan, geo["radius"], margin)
+            blocked_c = [[hx + cb * x - sb * y, hy + sb * x + cb * y] for x, y in blocked]
+        geo_c = {
+            "name": geo["name"], "radius": geo["radius"], "duration": geo["duration"],
+            "cars": geo["cars"],
+            "paths": {k: [list(to_campus(C, x, y)[:2]) for x, y in pts] for k, pts in geo["paths"].items()},
+            "boxes": {k: [list(to_campus(C, x, y)[:2]) for x, y in ((b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3]))]
+                      for k, b in geo["boxes"].items()},
+            "stops": [dict(s, xy=list(to_campus(C, *s["xy"])[:2]), yaw=to_campus(C, *s["xy"], s["yaw"])[2]) for s in geo["stops"]],
+            "zone": [list(to_campus(C, x, y)[:2]) for x, y in samples[::2]],
+            "zone_half_width": geo["radius"] + margin,
+            "blocked": [[round(x, 3), round(y, 3)] for x, y in blocked_c[:300]],
+        }
+        self.prep = {"scenario": scenario, "variant": variant, "source": source, "preflight": pre,
+                     "clear": ok, "blocked_n": len(blocked_c), "rotate_deg": rot, "geometry": geo_c,
+                     "C": C, "map_start": map_start, "start0": run.start0}
+        ready = ok and all(i["ok"] for i in pre if not i["name"].startswith("Drive mode"))
+        self.state = "ready" if ready else "blocked"
+        what = "campus obstacles" if source == "twin" else "lidar points"
+        self.reason = ("lanes clear" if ok else f"lane blocked by {len(blocked_c)} {what}"
+                       + (f": turn {rot:+d} deg to fit" if rot is not None else ": no heading fits here"))
+        self.result = None
+        a.ev("tests", "info" if ok else "warn", f"{scenario} ({source}): {self.reason}",
+             blocked=[[round(x, 2), round(y, 2)] for x, y in blocked_c[:5]])
+
+    @staticmethod
+    def _lane_points(run, C, half_width, step=0.1):
+        """Every car's lane, densified, with both edges: campus-frame points."""
+        pts = []
+        for c in run.sc.cars:
+            path = run.sc.paths[c.path]
+            for s in np.arange(max(0.0, c.s0 - 0.3), path.length + 1e-9, step):
+                x, y = path.pos(s)
+                h = path.heading(s)
+                for off in (-half_width, 0.0, half_width):
+                    pts.append(to_campus(C, x - math.sin(h) * off, y + math.cos(h) * off)[:2])
+        return np.array(pts)
+
+    def lanes_blocked(self, run, C, half_width):
+        pts = self._lane_points(run, C, half_width)
+        occ = self.app.twin.occupied(pts)
+        return np.round(pts[occ], 3).tolist()
+
+    def twin_rotation(self, run, here, half_width):
+        step = int(self.c["search_turn_deg"])
+        for k in range(step, 181, step):
+            for sgn in ((1,) if k == 180 else (1, -1)):
+                h = (here[0], here[1], here[2] + math.radians(sgn * k))
+                if not self.lanes_blocked(run, compose(h, inverse(run.start0)), half_width):
+                    return sgn * k
+        return None
+
+    def find_space(self, scenario, variant):
+        """Twin test: move the twin robot to the nearest spot + heading where every lane is free."""
+        a = self.app
+        if self.running or a.twin is None:
+            return
+        self.state, self.reason = "searching", "looking for free space on the campus..."
+        run = ScenarioRun(self.repo, self.scenario_file(scenario), variant, "const:0", "none", 0, self.overrides())
+        hw = run.params.vehicle.radius + self.c["margin_m"]
+        x0, y0, yaw0 = a.twin.pose()
+        R, st = self.c["search_radius_m"], self.c["search_step_m"]
+        spots = sorted(((dx, dy) for dx in np.arange(-R, R + 1e-9, st) for dy in np.arange(-R, R + 1e-9, st)
+                        if dx * dx + dy * dy <= R * R), key=lambda d: d[0] ** 2 + d[1] ** 2)
+        turns = [0] + [sg * k for k in range(int(self.c["search_turn_deg"]), 181, int(self.c["search_turn_deg"])) for sg in (1, -1)]
+        for dx, dy in spots:
+            if a.twin.occupied([[x0 + dx, y0 + dy]])[0]:
+                continue
+            for k in turns:
+                h = (x0 + dx, y0 + dy, yaw0 + math.radians(k))
+                if not self.lanes_blocked(run, compose(h, inverse(run.start0)), hw):
+                    with a.lock:
+                        a.twin.set_pose(h)
+                    a.ev("tests", "info", f"free space for {scenario}: {math.hypot(dx, dy):.1f} m away, turned {k:+d} deg")
+                    self.check(scenario, variant, "twin")
+                    return
+        self.state, self.reason = "blocked", f"no free space for {scenario} within {R:.0f} m: Place robot elsewhere"
+        a.ev("tests", "warn", self.reason)
+
+    def rotate(self, deg):
+        """Twin test: turn the twin robot by deg and check again."""
+        a = self.app
+        if self.running or not self.prep or a.twin is None or self.prep["source"] != "twin":
+            return
+        x, y, yaw = a.twin.pose()
+        a.twin.set_pose((x, y, yaw + math.radians(deg)))
+        self.check(self.prep["scenario"], self.prep["variant"], "twin")
+
+    # ---------------------------------------------------------------- run
+    def start(self):
+        a, p = self.app, self.prep
+        if self.running or not p:
+            return
+        if p["source"] == "robot":
+            pre = self.preflight("robot")
+            bad = [i["name"] for i in pre if not i["ok"]]
+            if bad:
+                a.ev("tests", "warn", f"not started: {', '.join(bad)}")
+                return
+            rp = a.real_pose()
+            if rp is None or (p["map_start"] and math.hypot(rp[0] - p["map_start"][0], rp[1] - p["map_start"][1]) > 0.15):
+                a.ev("tests", "warn", "not started: the robot moved since the space check; check again")
+                return
+        if not p["clear"]:
+            a.ev("tests", "warn", "not started: the lane is not clear (check again after clearing or rotating)")
+            return
+        caps = {"v": self.c["v_max"], "lateral": self.c["max_lateral"], "yaw_rate": self.c["max_yaw_rate"]}
+        self.run = ScenarioRun(self.repo, self.scenario_file(p["scenario"]), p["variant"], self.delay(), "none", 0,
+                               self.overrides(), robot_car0=(p["source"] == "robot"), caps=caps)
+        self.T_map_scen = compose(p["map_start"], inverse(self.run.start0)) if p["map_start"] else None
+        self.state, self.reason, self.result, self.stop_flag = "running", "", None, False
+        self.started = datetime.now()
+        a.ev("tests", "warn" if p["source"] == "robot" else "info",
+             f"START {p['scenario']} / {p['variant']} ({'ROBOT moves' if p['source'] == 'robot' else 'twin simulation'})")
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+        self.thread.start()
+
+    def stop(self, why="stopped from the page"):
+        if self.running:
+            self.stop_flag = why
+
+    def _watchdog(self, robot, t_last_pose):
+        a = self.app
+        if self.stop_flag:
+            return self.stop_flag
+        if a.guard.estop:
+            return "E-STOP"
+        if not a.clients:
+            return "page disconnected"
+        if not robot:
+            return None
+        if a.guard.mode != "drive" or not a.guard.armed:
+            return "disarmed"
+        b = a.battery.view()
+        if b["volts"] is not None and b["volts"] < a.battery.c["critical_v"]:
+            return f"battery critical {b['volts']} V"
+        pose = a.snap.get("pose")
+        if pose is None or pose["age"] > self.c["pose_timeout_s"] or time.monotonic() - t_last_pose > self.c["pose_timeout_s"] + 0.5:
+            return f"pose lost ({'none' if pose is None else round(pose['age'], 2)} s old)"
+        return None
+
+    def _intrusion(self, pose_scen, s_now):
+        """A lidar point on car 0's lane just ahead of the robot (robot frame check)."""
+        run = self.run
+        ahead = [run.path0.pos(s) for s in [s_now + 0.1 * i for i in range(1, int(self.c["intrusion_ahead_m"] / 0.1) + 1)]
+                 if s <= run.path0.length]
+        if not ahead:
+            return None
+        inv = inverse(pose_scen)
+        lane = [compose(inv, (x, y, 0.0))[:2] for x, y in ahead]
+        reach = run.params.vehicle.radius + self.c["intrusion_margin_m"]
+        for px, py in self.app.src.scan_xy():
+            for lx, ly in lane:
+                if math.hypot(px - lx, py - ly) < reach:
+                    return (round(px, 2), round(py, 2))
+        return None
+
+    def _loop(self):
+        a, run, p = self.app, self.run, self.prep
+        robot = p["source"] == "robot"
+        C = p["C"]
+        speed = 1.0 if robot else float(self.c["sim_speed"])
+        dt = run.dt
+        nxt = time.monotonic()
+        t_last_pose, last_stamp = time.monotonic(), None
+        why = None
+        try:
+            while not run.done:
+                nxt += dt / speed
+                pose_scen = None
+                if robot:
+                    pose = a.snap.get("pose")
+                    if pose is not None and pose["stamp"] != last_stamp:
+                        last_stamp, t_last_pose = pose["stamp"], time.monotonic()
+                    why = self._watchdog(True, t_last_pose)
+                    if why:
+                        break
+                    pose_scen = compose(inverse(self.T_map_scen), (pose["x"], pose["y"], pose["yaw"]))
+                    hit = self._intrusion(pose_scen, run.w.bodies[0].s)
+                    if hit:
+                        why = f"obstacle in the lane at {hit} m (robot frame)"
+                        break
+                else:
+                    why = self._watchdog(False, 0)
+                    if why:
+                        break
+                cars, twist = run.step(pose_scen, time.monotonic())
+                if robot and twist is not None:
+                    a.src.send_twist(*twist)
+                    a.battery.motors_active(time.monotonic())
+                live = []
+                for c in cars:
+                    x, y, yaw = to_campus(C, c["x"], c["y"], c["yaw"])
+                    live.append(dict(c, x=round(x, 3), y=round(y, 3), yaw=round(yaw, 3)))
+                with a.lock:
+                    if a.twin is not None:
+                        a.twin.set_pose((live[0]["x"], live[0]["y"], live[0]["yaw"]))
+                    self.live = {"t": round(run.k * dt, 2), "duration": run.sc.duration, "cars": live}
+                time.sleep(max(0.0, nxt - time.monotonic()))
+        except Exception as e:
+            why = f"test crashed: {e!r}"
+        finally:
+            if robot:
+                for _ in range(3):
+                    a.src.send_twist(0.0, 0.0, 0.0)
+        self._finish(why)
+
+    def _finish(self, why):
+        a, run, p = self.app, self.run, self.prep
+        res = run.result()
+        res.update(source=p["source"], aborted=why, started=self.started.isoformat(timespec="seconds"),
+                   frames=run.frames, C=p["C"], geometry=p["geometry"])
+        if why:
+            res["pass"] = False
+        out = a.book.dir / "tests" / f"{self.started:%H%M%S}_{p['scenario']}_{p['variant']}_{p['source']}"
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "result.json").write_text(json.dumps(res, default=str))
+        first_bad = next((c["name"] for c in res["checks"] if not c["ok"]), None)
+        m = res["metrics"]
+        lines = [f"# {p['scenario']} / {p['variant']} ({p['source']})", "",
+                 f"- Result: **{'PASS' if res['pass'] else 'FAIL'}**" + (f" (aborted: {why})" if why else ""),
+                 f"- Started: {res['started']}, simulated {run.k * run.dt:.1f} s",
+                 f"- Order through the box: {res['order']}, finish times: {res['finish_s']}",
+                 f"- min h = {m.get('min_h')}, time to clear = {m.get('time_to_clear')}, max wait = {m.get('max_wait')}",
+                 f"- First failed check: {first_bad or 'none'}", "", "| check | ok |", "|---|---|"]
+        lines += [f"| {c['name']} | {'yes' if c['ok'] else 'NO'} |" for c in res["checks"]]
+        (out / "summary.md").write_text("\n".join(lines) + "\n")
+        res["folder"] = str(out)
+        self.result = res
+        self.state = "aborted" if why else "done"
+        self.reason = why or ""
+        a.ev("tests", "info" if res["pass"] else "warn",
+             f"{'PASS' if res['pass'] else 'FAIL'} {p['scenario']} / {p['variant']}"
+             + (f": aborted, {why}" if why else f" (order {res['order']}, min h {m.get('min_h')})"))
+        a.push_result(res)

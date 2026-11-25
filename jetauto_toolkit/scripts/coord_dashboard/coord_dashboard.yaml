@@ -32,3 +32,24 @@ tests:
   # Original (simulation-sized) scenarios tested offline; robot_* are the robot-sized copies.
   scenarios: [intersection_4, intersection_N, merge_2, corridor_2, hil_cross_2]
   robot_scenarios: [intersection_4_robot, intersection_N_robot, merge_2_robot, corridor_2_robot]
+
+# spin_diag.py: why the robot spins in place during a run (./spin_diag.sh turn | watch)
+spin_diag:
+  cmd_topic: /controller/cmd_vel   # what hw_adapter publishes and ros1_relay passes to the motors
+  imu_topic: /imu                  # Hiwonder IMU, relayed; gyro z is the reference for "really turned"
+  map_frame: map                   # TF map -> base_footprint is the pose hw_adapter uses
+  odom_frame: odom                 # TF odom -> base_footprint is Hiwonder's EKF (before SLAM correction)
+  base_frame: base_footprint
+  sample_hz: 20                    # rows per second in samples.csv
+  turn_rate: 0.3                   # rad/s for the in-place turn test (one pulse each way)
+  turn_s: 2.0                      # s per pulse (0.3 rad/s x 2 s = ~34 deg)
+  settle_s: 1.5                    # s of zero command after each pulse before reading the pose
+  turn_min_deg: 5.0                # a pulse below this (deg) counts as "did not turn"
+  actuator_lag_s: 0.3              # command -> gyro delay used to line them up (t_act, Nov 3 bag)
+  min_rate: 0.1                    # rad/s: ignore samples slower than this when comparing signs
+  sign_ok_fraction: 0.7            # >= this share of samples agreeing in sign counts as a clear result
+  frozen_ratio: 0.3                # pose yaw rate below this share of the gyro rate = pose not following
+  stale_pose_s: 0.5                # TF pose older than this (s) counts as stale
+  misaligned_deg: 15.0             # start heading off the path by more than this = placement problem
+  oscillation_crossings: 6         # heading error crossing zero this often = oscillation
+  bag_topics: [/controller/cmd_vel, /imu, /tf, /tf_static, /scan, /car0/odom, /car0/cmd, /car0/diag]

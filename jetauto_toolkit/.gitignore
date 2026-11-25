@@ -8,3 +8,5 @@ bags/
 __pycache__/
 *.pyc
 *.log
+# MuJoCo campus twin copied from the team branch (scripts/twin_dashboard/fetch_twin_assets.sh)
+twin_assets/
