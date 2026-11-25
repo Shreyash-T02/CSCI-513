@@ -1,0 +1,20 @@
++ python3 /home/ubuntu/share/tmp/jetauto_toolkit/scripts/camera/ros1_relay.py   (log: /tmp/ros1_relay.log)
+Lidar: Hiwonder's stack isn't using it, so starting ours
++ ros2 launch peripherals lidar.launch.py   (log: /tmp/relay_lidar.log)
++ ros2 run slam_toolbox sync_slam_toolbox_node --ros-args --params-file /home/ubuntu/ros2_ws/install/slam/share/slam/config/slam.yaml -r scan:=/scan
+TF map -> base_footprint will be available once the first scan is matched (a few seconds).
+[0m[INFO] [1795598515.438354606] [slam_toolbox]: Node using stack size 40000000[0m
+[0m[INFO] [1795598516.278407925] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver[0m
+[0m[INFO] [1795598516.280194549] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.[0m
+Registering sensor: [Custom Described Lidar]
+[0m[INFO] [1795598526.213558187] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598526.053 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598526.290451911] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598526.123 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598526.376988882] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598526.208 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598531.578293258] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598531.424 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598531.676050144] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598531.502 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598531.739805085] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598531.580 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598531.823206479] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598531.669 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598618.444063842] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598618.272 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598618.991506109] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598618.831 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598619.085726676] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598618.915 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795598619.240632339] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795598619.075 for reason 'discarding message because the queue is full'[0m

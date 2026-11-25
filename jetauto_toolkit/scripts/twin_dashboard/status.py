@@ -41,41 +41,45 @@ class Battery:
         self.hist = collections.deque()         # (t, %) for the discharge rate
         self.last_load = -1e9
         self.v_last = None
+        self.lock = threading.RLock()           # added from the control loop, read from test threads
 
     def motors_active(self, t: float) -> None:
         self.last_load = t
 
     def add(self, t: float, volts: float) -> None:
-        self.v_last = volts
-        if t - self.last_load < self.c["load_hold_s"]:
-            return
-        self.raw.append((t, volts))
-        while self.raw and t - self.raw[0][0] > self.c["smooth_s"]:
-            self.raw.popleft()
-        self.hist.append((t, self.percent()))
-        while self.hist and t - self.hist[0][0] > self.c["rate_window_s"]:
-            self.hist.popleft()
+        with self.lock:
+            self.v_last = volts
+            if t - self.last_load < self.c["load_hold_s"]:
+                return
+            self.raw.append((t, volts))
+            while self.raw and t - self.raw[0][0] > self.c["smooth_s"]:
+                self.raw.popleft()
+            self.hist.append((t, self.percent()))
+            while self.hist and t - self.hist[0][0] > self.c["rate_window_s"]:
+                self.hist.popleft()
 
     def volts(self):
-        if not self.raw:
-            return self.v_last
-        vs = sorted(v for _, v in self.raw)
-        return vs[len(vs) // 2]
+        with self.lock:
+            if not self.raw:
+                return self.v_last
+            vs = sorted(v for _, v in self.raw)
+            return vs[len(vs) // 2]
 
     def percent(self):
         v = self.volts()
         return None if v is None else percent_from_voltage(v, self.c["curve"])
 
     def rate_pct_per_min(self):
-        if len(self.hist) < 3 or self.hist[-1][0] - self.hist[0][0] < self.c["rate_min_span_s"]:
-            return None
-        n = len(self.hist)
-        mt = sum(t for t, _ in self.hist) / n
-        mp = sum(p for _, p in self.hist) / n
-        var = sum((t - mt) ** 2 for t, _ in self.hist)
-        if var <= 0:
-            return None
-        return 60.0 * sum((t - mt) * (p - mp) for t, p in self.hist) / var
+        with self.lock:
+            if len(self.hist) < 3 or self.hist[-1][0] - self.hist[0][0] < self.c["rate_min_span_s"]:
+                return None
+            n = len(self.hist)
+            mt = sum(t for t, _ in self.hist) / n
+            mp = sum(p for _, p in self.hist) / n
+            var = sum((t - mt) ** 2 for t, _ in self.hist)
+            if var <= 0:
+                return None
+            return 60.0 * sum((t - mt) * (p - mp) for t, p in self.hist) / var
 
     def minutes_left(self):
         r, p = self.rate_pct_per_min(), self.percent()
@@ -90,11 +94,12 @@ class Battery:
         return "critical" if v < self.c["critical_v"] else "low" if v < self.c["low_v"] else "ok"
 
     def view(self):
-        p, m, r = self.percent(), self.minutes_left(), self.rate_pct_per_min()
-        return {"volts": None if self.volts() is None else round(self.volts(), 2),
-                "volts_now": None if self.v_last is None else round(self.v_last, 2),
-                "percent": None if p is None else round(p), "minutes_left": None if m is None else round(m),
-                "pct_per_min": None if r is None else round(r, 3), "level": self.level()}
+        with self.lock:
+            p, m, r = self.percent(), self.minutes_left(), self.rate_pct_per_min()
+            return {"volts": None if self.volts() is None else round(self.volts(), 2),
+                    "volts_now": None if self.v_last is None else round(self.v_last, 2),
+                    "percent": None if p is None else round(p), "minutes_left": None if m is None else round(m),
+                    "pct_per_min": None if r is None else round(r, 3), "level": self.level()}
 
 
 # ------------------------------------------------------------------ topic rates

@@ -47,7 +47,10 @@ class Relay(Node):
             self.tf_static_pub = self.create_publisher(
                 TFMessage, '/tf_static', QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
             self.static = {}
+            self.odom_raw = CFG.get('odom_tf', 'ekf') == 'odom_raw'
             MultiSubscriber(CFG['master'], '/tf', 'tf2_msgs/TFMessage', self.on_tf)
+            if self.odom_raw:     # odom -> base_footprint from the wheel odometry (see ros1_relay.yaml)
+                MultiSubscriber(CFG['master'], CFG.get('odom_raw_topic', '/odom_raw'), 'nav_msgs/Odometry', self.on_odom_raw)
             MultiSubscriber(CFG['master'], '/tf_static', 'tf2_msgs/TFMessage', self.on_tf_static)
         self.out = Publisher(CFG['master'], DRV['ros1_cmd'], 'geometry_msgs/Twist')
         self.last_cmd, self.moving = 0.0, False
@@ -96,8 +99,17 @@ class Relay(Node):
         return out
 
     def on_tf(self, items):
-        self.tf_pub.publish(TFMessage(transforms=self.transforms(items)))
+        ts = self.transforms(items)
+        if self.odom_raw:                 # drop the EKF's odom -> base_footprint, on_odom_raw sends ours
+            ts = [t for t in ts if not (t.header.frame_id == 'odom' and t.child_frame_id == 'base_footprint')]
+        if ts:
+            self.tf_pub.publish(TFMessage(transforms=ts))
         self.counts['/tf'] = self.counts.get('/tf', 0) + 1
+
+    def on_odom_raw(self, m):
+        item = (m['stamp'], m['frame'] or 'odom', m['child'] or 'base_footprint', m['position'], m['orientation'])
+        self.tf_pub.publish(TFMessage(transforms=self.transforms([item])))
+        self.counts['/odom_raw'] = self.counts.get('/odom_raw', 0) + 1
 
     def on_tf_static(self, items):
         # each ROS 1 static publisher sends its own set; ROS 2 latches one message, so send them all

@@ -1,0 +1,263 @@
+{"t": 1795596581.377, "time": "08:49:41", "source": "dashboard", "severity": "info", "why": "started (ROS 2), logs in /home/ubuntu/share/tmp/jetauto_toolkit/CSCI-513/jetauto_recordings/twin_dashboard/20261125_084941_session"}
+{"t": 1795596583.581, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "lidar stale (0.0 Hz, never received) on /scan_raw"}
+{"t": 1795596583.582, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "imu stale (0.0 Hz, never received) on /imu"}
+{"t": 1795596583.582, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "camera stale (0.0 Hz, never received) on /depth_cam/rgb/camera_info"}
+{"t": 1795596583.582, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "depth stale (0.0 Hz, never received) on /depth_cam/depth/camera_info"}
+{"t": 1795596583.582, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "battery stale (0.0 Hz, never received) on /ros_robot_controller/battery"}
+{"t": 1795596583.583, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "map stale (0.0 Hz, never received) on /map"}
+{"t": 1795596583.583, "time": "08:49:43", "source": "sensor", "severity": "warn", "why": "pose stale (0.0 Hz, never received) on TF map->base_footprint"}
+{"t": 1795596583.583, "time": "08:49:43", "source": "motors", "severity": "info", "why": "publishing to /controller/cmd_vel: ['/twin_dashboard']"}
+{"t": 1795596586.072, "time": "08:49:46", "source": "services", "severity": "info", "why": "relay_slam started: ./relay_slam.sh"}
+{"t": 1795596586.753, "time": "08:49:46", "source": "check", "severity": "info", "why": "motors check OK: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795596586.791, "time": "08:49:46", "source": "check", "severity": "info", "why": "chrony check OK: chronyc tracking 2>/dev/null | grep -q 'Leap status *: Normal'"}
+{"t": 1795596614.092, "time": "08:50:14", "source": "sensor", "severity": "info", "why": "imu OK (47.1 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795596614.617, "time": "08:50:14", "source": "sensor", "severity": "info", "why": "battery OK (0.5 Hz, last 0.27 s ago) on /ros_robot_controller/battery"}
+{"t": 1795596614.617, "time": "08:50:14", "source": "battery", "severity": "info", "why": "battery 11.92 V: ok"}
+{"t": 1795596618.138, "time": "08:50:18", "source": "sensor", "severity": "info", "why": "lidar OK (12.6 Hz, last 0.04 s ago) on /scan_raw"}
+{"t": 1795596622.096, "time": "08:50:22", "source": "sensor", "severity": "info", "why": "map OK (0.5 Hz, last 0.07 s ago) on /map"}
+{"t": 1795596622.096, "time": "08:50:22", "source": "sensor", "severity": "info", "why": "pose OK (43.8 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596633.435, "time": "08:50:33", "source": "twin", "severity": "info", "why": "anchored the robot at campus (0.00, 0.00, 0 deg) (test: robot drawn where the twin is)"}
+{"t": 1795596633.852, "time": "08:50:33", "source": "tests", "severity": "warn", "why": "hil_cross_2 (robot): lane blocked by 303 lidar points: turn +120 deg to fit", "data": {"blocked": [[0.57, 0.01], [0.57, 0.01], [0.58, 0.02], [0.58, 0.02], [0.58, 0.02]]}}
+{"t": 1795596720.581, "time": "08:52:00", "source": "motors", "severity": "info", "why": "publishing to /controller/cmd_vel: ['/twin_dashboard', '/twin_dashboard']"}
+{"t": 1795596721.585, "time": "08:52:01", "source": "sensor", "severity": "warn", "why": "lidar slow (6.1 Hz, last 0.15 s ago) on /scan_raw"}
+{"t": 1795596722.579, "time": "08:52:02", "source": "sensor", "severity": "warn", "why": "imu stale (0.0 Hz, last 2.19 s ago) on /imu"}
+{"t": 1795596722.58, "time": "08:52:02", "source": "sensor", "severity": "warn", "why": "pose stale (0.0 Hz, last 2.15 s ago) on TF map->base_footprint"}
+{"t": 1795596723.121, "time": "08:52:03", "source": "sensor", "severity": "info", "why": "imu OK (75.9 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795596723.121, "time": "08:52:03", "source": "sensor", "severity": "warn", "why": "pose slow (0.5 Hz, last 0.22 s ago) on TF map->base_footprint"}
+{"t": 1795596723.645, "time": "08:52:03", "source": "sensor", "severity": "info", "why": "lidar OK (18.8 Hz, last 0.01 s ago) on /scan_raw"}
+{"t": 1795596725.082, "time": "08:52:05", "source": "sensor", "severity": "info", "why": "pose OK (21.8 Hz, last 0.68 s ago) on TF map->base_footprint"}
+{"t": 1795596740.688, "time": "08:52:20", "source": "motors", "severity": "info", "why": "publishing to /controller/cmd_vel: ['/twin_dashboard']"}
+{"t": 1795596746.975, "time": "08:52:26", "source": "drive", "severity": "info", "why": "mode sim -> drive"}
+{"t": 1795596748.297, "time": "08:52:28", "source": "drive", "severity": "warn", "why": "ARMED: keyboard drives the real robot"}
+{"t": 1795596792.546, "time": "08:53:12", "source": "tests", "severity": "info", "why": "hil_cross_2 (robot): lanes clear", "data": {"blocked": []}}
+{"t": 1795596797.852, "time": "08:53:17", "source": "tests", "severity": "warn", "why": "START hil_cross_2 / full (ROBOT moves)"}
+{"t": 1795596799.447, "time": "08:53:19", "source": "sensor", "severity": "warn", "why": "pose slow (5.2 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596801.403, "time": "08:53:21", "source": "sensor", "severity": "info", "why": "pose OK (7.3 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795596812.438, "time": "08:53:32", "source": "sensor", "severity": "warn", "why": "pose slow (4.6 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795596814.111, "time": "08:53:34", "source": "sensor", "severity": "info", "why": "pose OK (6.0 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795596815.024, "time": "08:53:35", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795596816.131, "time": "08:53:36", "source": "sensor", "severity": "info", "why": "pose OK (6.3 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596824.624, "time": "08:53:44", "source": "sensor", "severity": "warn", "why": "pose slow (5.3 Hz, last 0.07 s ago) on TF map->base_footprint"}
+{"t": 1795596824.727, "time": "08:53:44", "source": "tests", "severity": "warn", "why": "stopping hil_cross_2 at step 125: pose lost (0.58 s old)"}
+{"t": 1795596824.817, "time": "08:53:44", "source": "tests", "severity": "warn", "why": "FAIL hil_cross_2 / full: aborted, pose lost (0.58 s old)"}
+{"t": 1795596826.188, "time": "08:53:46", "source": "sensor", "severity": "info", "why": "pose OK (10.9 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795596835.222, "time": "08:53:55", "source": "tests", "severity": "info", "why": "hil_cross_2 (robot): lanes clear", "data": {"blocked": []}}
+{"t": 1795596850.116, "time": "08:54:10", "source": "tests", "severity": "warn", "why": "START hil_cross_2 / full (ROBOT moves)"}
+{"t": 1795596856.633, "time": "08:54:16", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596861.151, "time": "08:54:21", "source": "sensor", "severity": "info", "why": "pose OK (7.3 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596865.2, "time": "08:54:25", "source": "sensor", "severity": "warn", "why": "pose slow (5.5 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596868.041, "time": "08:54:28", "source": "sensor", "severity": "info", "why": "pose OK (6.9 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596872.401, "time": "08:54:32", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596876.163, "time": "08:54:36", "source": "sensor", "severity": "info", "why": "pose OK (6.0 Hz, last 0.11 s ago) on TF map->base_footprint"}
+{"t": 1795596887.401, "time": "08:54:47", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795596892.74, "time": "08:54:52", "source": "sensor", "severity": "info", "why": "pose OK (6.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596896.143, "time": "08:54:56", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.05 s ago) on TF map->base_footprint"}
+{"t": 1795596898.062, "time": "08:54:58", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596901.262, "time": "08:55:01", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596903.076, "time": "08:55:03", "source": "sensor", "severity": "info", "why": "pose OK (6.7 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596908.569, "time": "08:55:08", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596910.074, "time": "08:55:10", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.38 s ago) on TF map->base_footprint"}
+{"t": 1795596911.61, "time": "08:55:11", "source": "sensor", "severity": "warn", "why": "pose slow (5.4 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596912.388, "time": "08:55:12", "source": "sensor", "severity": "info", "why": "pose OK (6.8 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596918.689, "time": "08:55:18", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795596921.671, "time": "08:55:21", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795596927.241, "time": "08:55:27", "source": "sensor", "severity": "warn", "why": "pose slow (4.4 Hz, last 0.12 s ago) on TF map->base_footprint"}
+{"t": 1795596927.693, "time": "08:55:27", "source": "tests", "severity": "warn", "why": "stopping hil_cross_2 at step 357: stopped from the page"}
+{"t": 1795596927.805, "time": "08:55:27", "source": "tests", "severity": "warn", "why": "FAIL hil_cross_2 / full: aborted, stopped from the page"}
+{"t": 1795596928.408, "time": "08:55:28", "source": "sensor", "severity": "info", "why": "pose OK (6.0 Hz, last 0.11 s ago) on TF map->base_footprint"}
+{"t": 1795596930.284, "time": "08:55:30", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.2 s ago) on TF map->base_footprint"}
+{"t": 1795596930.787, "time": "08:55:30", "source": "sensor", "severity": "info", "why": "pose OK (7.1 Hz, last 0.06 s ago) on TF map->base_footprint"}
+{"t": 1795596938.497, "time": "08:55:38", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.88 s ago) on TF map->base_footprint"}
+{"t": 1795596939.826, "time": "08:55:39", "source": "sensor", "severity": "info", "why": "pose OK (9.5 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795596942.89, "time": "08:55:42", "source": "sensor", "severity": "warn", "why": "pose slow (4.4 Hz, last 0.11 s ago) on TF map->base_footprint"}
+{"t": 1795596944.259, "time": "08:55:44", "source": "sensor", "severity": "info", "why": "pose OK (13.1 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597012.59, "time": "08:56:52", "source": "tests", "severity": "info", "why": "corridor_2_robot (robot): lanes clear", "data": {"blocked": []}}
+{"t": 1795597022.291, "time": "08:57:02", "source": "tests", "severity": "warn", "why": "START corridor_2_robot / full (ROBOT moves)"}
+{"t": 1795597023.996, "time": "08:57:03", "source": "sensor", "severity": "warn", "why": "pose slow (3.5 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597026.836, "time": "08:57:06", "source": "sensor", "severity": "info", "why": "pose OK (6.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597030.282, "time": "08:57:10", "source": "sensor", "severity": "warn", "why": "pose slow (5.5 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597032.1, "time": "08:57:12", "source": "sensor", "severity": "info", "why": "pose OK (6.3 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597038.593, "time": "08:57:18", "source": "sensor", "severity": "warn", "why": "pose slow (5.2 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795597042.131, "time": "08:57:22", "source": "sensor", "severity": "info", "why": "pose OK (6.3 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597047.294, "time": "08:57:27", "source": "sensor", "severity": "warn", "why": "pose slow (5.3 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597049.088, "time": "08:57:29", "source": "sensor", "severity": "info", "why": "pose OK (6.6 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597053.196, "time": "08:57:33", "source": "sensor", "severity": "warn", "why": "pose slow (5.2 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597059.629, "time": "08:57:39", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597065.421, "time": "08:57:45", "source": "sensor", "severity": "warn", "why": "pose slow (5.7 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597067.14, "time": "08:57:47", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597068.402, "time": "08:57:48", "source": "sensor", "severity": "warn", "why": "pose slow (5.3 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597073.057, "time": "08:57:53", "source": "sensor", "severity": "info", "why": "pose OK (6.3 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795597080.114, "time": "08:58:00", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597082.265, "time": "08:58:02", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597084.908, "time": "08:58:04", "source": "sensor", "severity": "warn", "why": "pose slow (4.9 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597092.562, "time": "08:58:12", "source": "sensor", "severity": "info", "why": "pose OK (7.5 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597097.128, "time": "08:58:17", "source": "sensor", "severity": "warn", "why": "pose slow (5.5 Hz, last 0.09 s ago) on TF map->base_footprint"}
+{"t": 1795597104.173, "time": "08:58:24", "source": "sensor", "severity": "info", "why": "pose OK (6.7 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597112.385, "time": "08:58:32", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597113.2, "time": "08:58:33", "source": "sensor", "severity": "info", "why": "pose OK (6.5 Hz, last 0.22 s ago) on TF map->base_footprint"}
+{"t": 1795597114.143, "time": "08:58:34", "source": "sensor", "severity": "warn", "why": "pose slow (5.5 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597115.583, "time": "08:58:35", "source": "sensor", "severity": "info", "why": "pose OK (6.6 Hz, last 0.62 s ago) on TF map->base_footprint"}
+{"t": 1795597116.276, "time": "08:58:36", "source": "sensor", "severity": "warn", "why": "pose slow (4.6 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597120.303, "time": "08:58:40", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597121.293, "time": "08:58:41", "source": "sensor", "severity": "warn", "why": "pose slow (5.7 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597122.563, "time": "08:58:42", "source": "sensor", "severity": "info", "why": "pose OK (6.6 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597125.484, "time": "08:58:45", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597126.409, "time": "08:58:46", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597128.955, "time": "08:58:48", "source": "sensor", "severity": "warn", "why": "pose slow (5.7 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597129.443, "time": "08:58:49", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597132.379, "time": "08:58:52", "source": "sensor", "severity": "warn", "why": "pose slow (5.5 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597135.118, "time": "08:58:55", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597137.209, "time": "08:58:57", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597139.523, "time": "08:58:59", "source": "tests", "severity": "warn", "why": "stopping corridor_2_robot at step 498: stopped from the page"}
+{"t": 1795597139.735, "time": "08:58:59", "source": "tests", "severity": "warn", "why": "FAIL corridor_2_robot / full: aborted, stopped from the page"}
+{"t": 1795597139.929, "time": "08:58:59", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597143.335, "time": "08:59:03", "source": "sensor", "severity": "warn", "why": "imu slow (24.6 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597143.347, "time": "08:59:03", "source": "sensor", "severity": "warn", "why": "pose slow (3.8 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597143.951, "time": "08:59:03", "source": "sensor", "severity": "info", "why": "imu OK (44.0 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597143.952, "time": "08:59:03", "source": "sensor", "severity": "info", "why": "pose OK (6.6 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597162.865, "time": "08:59:22", "source": "sensor", "severity": "warn", "why": "pose slow (5.9 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597163.353, "time": "08:59:23", "source": "sensor", "severity": "info", "why": "pose OK (8.2 Hz, last 0.07 s ago) on TF map->base_footprint"}
+{"t": 1795597164.812, "time": "08:59:24", "source": "sensor", "severity": "warn", "why": "pose slow (5.2 Hz, last 0.06 s ago) on TF map->base_footprint"}
+{"t": 1795597165.367, "time": "08:59:25", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597167.344, "time": "08:59:27", "source": "sensor", "severity": "warn", "why": "pose slow (4.3 Hz, last 0.1 s ago) on TF map->base_footprint"}
+{"t": 1795597170.22, "time": "08:59:30", "source": "sensor", "severity": "info", "why": "pose OK (8.9 Hz, last 0.05 s ago) on TF map->base_footprint"}
+{"t": 1795597184.856, "time": "08:59:44", "source": "sensor", "severity": "warn", "why": "pose slow (5.9 Hz, last 0.1 s ago) on TF map->base_footprint"}
+{"t": 1795597188.911, "time": "08:59:48", "source": "sensor", "severity": "warn", "why": "imu slow (24.4 Hz, last 0.08 s ago) on /imu"}
+{"t": 1795597191.283, "time": "08:59:51", "source": "sensor", "severity": "info", "why": "imu OK (32.4 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597196.26, "time": "08:59:56", "source": "sensor", "severity": "warn", "why": "imu slow (24.5 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597207.679, "time": "09:00:07", "source": "sensor", "severity": "warn", "why": "lidar slow (6.7 Hz, last 0.2 s ago) on /scan_raw"}
+{"t": 1795597210.365, "time": "09:00:10", "source": "sensor", "severity": "info", "why": "lidar OK (8.1 Hz, last 0.14 s ago) on /scan_raw"}
+{"t": 1795597212.161, "time": "09:00:12", "source": "check", "severity": "warn", "why": "motors check failed: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795597212.768, "time": "09:00:12", "source": "sensor", "severity": "warn", "why": "lidar slow (7.1 Hz, last 0.06 s ago) on /scan_raw"}
+{"t": 1795597212.768, "time": "09:00:12", "source": "sensor", "severity": "info", "why": "pose OK (8.8 Hz, last 1.24 s ago) on TF map->base_footprint"}
+{"t": 1795597215.477, "time": "09:00:15", "source": "sensor", "severity": "warn", "why": "pose slow (0.9 Hz, last 0.25 s ago) on TF map->base_footprint"}
+{"t": 1795597217.426, "time": "09:00:17", "source": "sensor", "severity": "info", "why": "lidar OK (7.9 Hz, last 0.27 s ago) on /scan_raw"}
+{"t": 1795597219.31, "time": "09:00:19", "source": "sensor", "severity": "warn", "why": "lidar slow (6.6 Hz, last 0.04 s ago) on /scan_raw"}
+{"t": 1795597221.762, "time": "09:00:21", "source": "sensor", "severity": "info", "why": "lidar OK (8.0 Hz, last 0.11 s ago) on /scan_raw"}
+{"t": 1795597223.942, "time": "09:00:23", "source": "sensor", "severity": "warn", "why": "pose stale (0.0 Hz, last 2.14 s ago) on TF map->base_footprint"}
+{"t": 1795597225.869, "time": "09:00:25", "source": "sensor", "severity": "warn", "why": "pose slow (0.5 Hz, last 0.99 s ago) on TF map->base_footprint"}
+{"t": 1795597231.958, "time": "09:00:31", "source": "sensor", "severity": "warn", "why": "pose stale (0.0 Hz, last 3.4 s ago) on TF map->base_footprint"}
+{"t": 1795597233.773, "time": "09:00:33", "source": "sensor", "severity": "warn", "why": "pose slow (0.5 Hz, last 1.06 s ago) on TF map->base_footprint"}
+{"t": 1795597260.363, "time": "09:01:00", "source": "sensor", "severity": "warn", "why": "lidar slow (6.9 Hz, last 0.19 s ago) on /scan_raw"}
+{"t": 1795597261.228, "time": "09:01:01", "source": "sensor", "severity": "info", "why": "lidar OK (11.5 Hz, last 0.06 s ago) on /scan_raw"}
+{"t": 1795597287.43, "time": "09:01:27", "source": "sensor", "severity": "info", "why": "pose OK (11.1 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597288.36, "time": "09:01:28", "source": "sensor", "severity": "warn", "why": "pose slow (5.2 Hz, last 0.3 s ago) on TF map->base_footprint"}
+{"t": 1795597314.797, "time": "09:01:54", "source": "sensor", "severity": "info", "why": "imu OK (35.7 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597317.334, "time": "09:01:57", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.2 s ago) on TF map->base_footprint"}
+{"t": 1795597317.905, "time": "09:01:57", "source": "sensor", "severity": "warn", "why": "pose slow (4.6 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597322.258, "time": "09:02:02", "source": "sensor", "severity": "info", "why": "pose OK (6.5 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597324.824, "time": "09:02:04", "source": "sensor", "severity": "warn", "why": "pose slow (5.7 Hz, last 0.05 s ago) on TF map->base_footprint"}
+{"t": 1795597326.481, "time": "09:02:06", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.2 s ago) on TF map->base_footprint"}
+{"t": 1795597327.484, "time": "09:02:07", "source": "sensor", "severity": "warn", "why": "pose slow (4.4 Hz, last 0.57 s ago) on TF map->base_footprint"}
+{"t": 1795597327.961, "time": "09:02:07", "source": "sensor", "severity": "warn", "why": "imu slow (22.3 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597328.91, "time": "09:02:08", "source": "sensor", "severity": "info", "why": "imu OK (32.3 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597333.39, "time": "09:02:13", "source": "check", "severity": "info", "why": "motors check OK: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795597334.252, "time": "09:02:14", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795597337.076, "time": "09:02:17", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597337.741, "time": "09:02:17", "source": "sensor", "severity": "info", "why": "pose OK (6.0 Hz, last 0.19 s ago) on TF map->base_footprint"}
+{"t": 1795597347.336, "time": "09:02:27", "source": "sensor", "severity": "warn", "why": "pose slow (4.8 Hz, last 0.08 s ago) on TF map->base_footprint"}
+{"t": 1795597351.273, "time": "09:02:31", "source": "sensor", "severity": "info", "why": "pose OK (8.0 Hz, last 0.13 s ago) on TF map->base_footprint"}
+{"t": 1795597354.945, "time": "09:02:34", "source": "sensor", "severity": "warn", "why": "pose slow (4.3 Hz, last 0.08 s ago) on TF map->base_footprint"}
+{"t": 1795597359.008, "time": "09:02:39", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.06 s ago) on TF map->base_footprint"}
+{"t": 1795597360.34, "time": "09:02:40", "source": "sensor", "severity": "warn", "why": "pose slow (4.2 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597363.648, "time": "09:02:43", "source": "sensor", "severity": "warn", "why": "imu slow (22.9 Hz, last 0.06 s ago) on /imu"}
+{"t": 1795597374.185, "time": "09:02:54", "source": "sensor", "severity": "info", "why": "imu OK (36.7 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597378.886, "time": "09:02:58", "source": "sensor", "severity": "warn", "why": "imu slow (19.9 Hz, last 0.11 s ago) on /imu"}
+{"t": 1795597380.308, "time": "09:03:00", "source": "sensor", "severity": "info", "why": "imu OK (32.4 Hz, last 0.08 s ago) on /imu"}
+{"t": 1795597382.034, "time": "09:03:02", "source": "sensor", "severity": "info", "why": "pose OK (6.8 Hz, last 0.27 s ago) on TF map->base_footprint"}
+{"t": 1795597382.236, "time": "09:03:02", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597384.446, "time": "09:03:04", "source": "sensor", "severity": "warn", "why": "imu slow (28.2 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597386.329, "time": "09:03:06", "source": "sensor", "severity": "info", "why": "imu OK (31.1 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597389.478, "time": "09:03:09", "source": "sensor", "severity": "warn", "why": "imu slow (20.5 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597391.307, "time": "09:03:11", "source": "sensor", "severity": "info", "why": "imu OK (36.1 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597393.377, "time": "09:03:13", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597394.865, "time": "09:03:14", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.06 s ago) on TF map->base_footprint"}
+{"t": 1795597396.291, "time": "09:03:16", "source": "sensor", "severity": "info", "why": "pose OK (6.7 Hz, last 0.09 s ago) on TF map->base_footprint"}
+{"t": 1795597398.322, "time": "09:03:18", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597402.286, "time": "09:03:22", "source": "sensor", "severity": "info", "why": "pose OK (6.2 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597406.451, "time": "09:03:26", "source": "sensor", "severity": "warn", "why": "pose slow (3.4 Hz, last 0.12 s ago) on TF map->base_footprint"}
+{"t": 1795597409.733, "time": "09:03:29", "source": "sensor", "severity": "warn", "why": "imu slow (17.3 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597413.368, "time": "09:03:33", "source": "sensor", "severity": "info", "why": "imu OK (33.1 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597417.32, "time": "09:03:37", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.07 s ago) on TF map->base_footprint"}
+{"t": 1795597417.833, "time": "09:03:37", "source": "sensor", "severity": "warn", "why": "pose slow (5.9 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597418.374, "time": "09:03:38", "source": "sensor", "severity": "info", "why": "pose OK (7.8 Hz, last 0.16 s ago) on TF map->base_footprint"}
+{"t": 1795597422.406, "time": "09:03:42", "source": "sensor", "severity": "warn", "why": "pose slow (2.6 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597428.057, "time": "09:03:48", "source": "sensor", "severity": "warn", "why": "imu slow (20.6 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597430.593, "time": "09:03:50", "source": "sensor", "severity": "info", "why": "imu OK (33.7 Hz, last 0.07 s ago) on /imu"}
+{"t": 1795597431.706, "time": "09:03:51", "source": "sensor", "severity": "warn", "why": "imu slow (26.6 Hz, last 0.08 s ago) on /imu"}
+{"t": 1795597433.839, "time": "09:03:53", "source": "sensor", "severity": "info", "why": "imu OK (31.8 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597442.388, "time": "09:04:02", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.05 s ago) on TF map->base_footprint"}
+{"t": 1795597444.417, "time": "09:04:04", "source": "sensor", "severity": "warn", "why": "pose slow (4.2 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597446.823, "time": "09:04:06", "source": "sensor", "severity": "warn", "why": "imu slow (20.5 Hz, last 0.09 s ago) on /imu"}
+{"t": 1795597449.198, "time": "09:04:09", "source": "sensor", "severity": "info", "why": "imu OK (32.1 Hz, last 0.13 s ago) on /imu"}
+{"t": 1795597450.451, "time": "09:04:10", "source": "sensor", "severity": "warn", "why": "imu slow (21.8 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597452.37, "time": "09:04:12", "source": "sensor", "severity": "info", "why": "imu OK (29.8 Hz, last 0.05 s ago) on /imu"}
+{"t": 1795597453.861, "time": "09:04:13", "source": "sensor", "severity": "warn", "why": "imu slow (19.7 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597462.33, "time": "09:04:22", "source": "sensor", "severity": "info", "why": "imu OK (30.1 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597466.332, "time": "09:04:26", "source": "sensor", "severity": "info", "why": "pose OK (6.5 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795597468.424, "time": "09:04:28", "source": "sensor", "severity": "warn", "why": "imu slow (24.5 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597468.455, "time": "09:04:28", "source": "sensor", "severity": "warn", "why": "pose slow (3.1 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597469.814, "time": "09:04:29", "source": "sensor", "severity": "info", "why": "imu OK (32.0 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597470.467, "time": "09:04:30", "source": "sensor", "severity": "info", "why": "pose OK (7.1 Hz, last 0.06 s ago) on TF map->base_footprint"}
+{"t": 1795597473.018, "time": "09:04:33", "source": "sensor", "severity": "warn", "why": "pose slow (3.5 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597475.871, "time": "09:04:35", "source": "sensor", "severity": "info", "why": "pose OK (6.3 Hz, last 0.12 s ago) on TF map->base_footprint"}
+{"t": 1795597477.847, "time": "09:04:37", "source": "sensor", "severity": "warn", "why": "pose slow (4.8 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795597481.317, "time": "09:04:41", "source": "sensor", "severity": "warn", "why": "imu slow (23.3 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597481.794, "time": "09:04:41", "source": "sensor", "severity": "info", "why": "imu OK (29.8 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795597484.985, "time": "09:04:44", "source": "sensor", "severity": "warn", "why": "imu slow (19.8 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597485.807, "time": "09:04:45", "source": "sensor", "severity": "info", "why": "imu OK (30.3 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597491.274, "time": "09:04:51", "source": "sensor", "severity": "info", "why": "pose OK (6.6 Hz, last 0.05 s ago) on TF map->base_footprint"}
+{"t": 1795597493.352, "time": "09:04:53", "source": "sensor", "severity": "warn", "why": "pose slow (5.8 Hz, last 0.05 s ago) on TF map->base_footprint"}
+{"t": 1795597500.444, "time": "09:05:00", "source": "sensor", "severity": "warn", "why": "imu slow (27.8 Hz, last 0.08 s ago) on /imu"}
+{"t": 1795597501.901, "time": "09:05:01", "source": "sensor", "severity": "info", "why": "imu OK (38.5 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597507.843, "time": "09:05:07", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597510.047, "time": "09:05:10", "source": "sensor", "severity": "warn", "why": "pose slow (4.8 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597511.39, "time": "09:05:11", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.13 s ago) on TF map->base_footprint"}
+{"t": 1795597512.821, "time": "09:05:12", "source": "sensor", "severity": "warn", "why": "pose slow (4.5 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597513.258, "time": "09:05:13", "source": "sensor", "severity": "info", "why": "pose OK (7.6 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597516.854, "time": "09:05:16", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.01 s ago) on TF map->base_footprint"}
+{"t": 1795597520.353, "time": "09:05:20", "source": "sensor", "severity": "info", "why": "pose OK (7.4 Hz, last 0.03 s ago) on TF map->base_footprint"}
+{"t": 1795597521.601, "time": "09:05:21", "source": "sensor", "severity": "warn", "why": "pose slow (5.7 Hz, last 0.11 s ago) on TF map->base_footprint"}
+{"t": 1795597522.817, "time": "09:05:22", "source": "sensor", "severity": "warn", "why": "imu slow (15.8 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597524.101, "time": "09:05:24", "source": "sensor", "severity": "info", "why": "imu OK (38.2 Hz, last 0.07 s ago) on /imu"}
+{"t": 1795597533.321, "time": "09:05:33", "source": "sensor", "severity": "info", "why": "pose OK (6.4 Hz, last 0.49 s ago) on TF map->base_footprint"}
+{"t": 1795597535.754, "time": "09:05:35", "source": "sensor", "severity": "warn", "why": "imu slow (23.1 Hz, last 0.18 s ago) on /imu"}
+{"t": 1795597535.755, "time": "09:05:35", "source": "sensor", "severity": "warn", "why": "pose slow (0.9 Hz, last 0.11 s ago) on TF map->base_footprint"}
+{"t": 1795597537.926, "time": "09:05:37", "source": "sensor", "severity": "warn", "why": "lidar slow (6.5 Hz, last 0.1 s ago) on /scan_raw"}
+{"t": 1795597539.468, "time": "09:05:39", "source": "sensor", "severity": "info", "why": "lidar OK (11.3 Hz, last 0.05 s ago) on /scan_raw"}
+{"t": 1795597543.433, "time": "09:05:43", "source": "sensor", "severity": "warn", "why": "lidar slow (7.0 Hz, last 0.07 s ago) on /scan_raw"}
+{"t": 1795597544.692, "time": "09:05:44", "source": "sensor", "severity": "info", "why": "lidar OK (10.0 Hz, last 0.08 s ago) on /scan_raw"}
+{"t": 1795597546.183, "time": "09:05:46", "source": "sensor", "severity": "info", "why": "imu OK (32.2 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597550.069, "time": "09:05:50", "source": "sensor", "severity": "info", "why": "pose OK (6.3 Hz, last 0.02 s ago) on TF map->base_footprint"}
+{"t": 1795597551.432, "time": "09:05:51", "source": "sensor", "severity": "warn", "why": "pose slow (5.9 Hz, last 0.14 s ago) on TF map->base_footprint"}
+{"t": 1795597554.294, "time": "09:05:54", "source": "sensor", "severity": "info", "why": "pose OK (7.7 Hz, last 0.06 s ago) on TF map->base_footprint"}
+{"t": 1795597557.955, "time": "09:05:57", "source": "sensor", "severity": "warn", "why": "pose slow (3.1 Hz, last 0.04 s ago) on TF map->base_footprint"}
+{"t": 1795597558.451, "time": "09:05:58", "source": "sensor", "severity": "warn", "why": "imu slow (24.9 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597559.186, "time": "09:05:59", "source": "sensor", "severity": "info", "why": "imu OK (34.5 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597559.88, "time": "09:05:59", "source": "sensor", "severity": "info", "why": "pose OK (6.1 Hz, last 0.0 s ago) on TF map->base_footprint"}
+{"t": 1795597560.448, "time": "09:06:00", "source": "sensor", "severity": "warn", "why": "pose slow (5.6 Hz, last 0.28 s ago) on TF map->base_footprint"}
+{"t": 1795597569.703, "time": "09:06:09", "source": "sensor", "severity": "warn", "why": "imu slow (23.4 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597574.426, "time": "09:06:14", "source": "sensor", "severity": "info", "why": "imu OK (33.4 Hz, last 0.1 s ago) on /imu"}
+{"t": 1795597577.884, "time": "09:06:17", "source": "sensor", "severity": "warn", "why": "imu slow (20.6 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597579.593, "time": "09:06:19", "source": "sensor", "severity": "info", "why": "imu OK (33.4 Hz, last 0.05 s ago) on /imu"}
+{"t": 1795597580.637, "time": "09:06:20", "source": "sensor", "severity": "warn", "why": "imu slow (29.2 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597584.001, "time": "09:06:24", "source": "sensor", "severity": "info", "why": "imu OK (35.7 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597593.014, "time": "09:06:33", "source": "sensor", "severity": "warn", "why": "imu slow (21.7 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597594.621, "time": "09:06:34", "source": "sensor", "severity": "info", "why": "imu OK (30.0 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597595.479, "time": "09:06:35", "source": "sensor", "severity": "warn", "why": "imu slow (28.5 Hz, last 0.06 s ago) on /imu"}
+{"t": 1795597599.014, "time": "09:06:39", "source": "sensor", "severity": "info", "why": "imu OK (36.1 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597602.614, "time": "09:06:42", "source": "sensor", "severity": "warn", "why": "imu slow (20.8 Hz, last 0.05 s ago) on /imu"}
+{"t": 1795597605.498, "time": "09:06:45", "source": "sensor", "severity": "info", "why": "imu OK (30.7 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795597607.561, "time": "09:06:47", "source": "sensor", "severity": "warn", "why": "imu slow (26.6 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597611.829, "time": "09:06:51", "source": "sensor", "severity": "info", "why": "imu OK (31.6 Hz, last 0.09 s ago) on /imu"}
+{"t": 1795597613.112, "time": "09:06:53", "source": "sensor", "severity": "warn", "why": "imu slow (19.8 Hz, last 0.07 s ago) on /imu"}
+{"t": 1795597615.333, "time": "09:06:55", "source": "sensor", "severity": "info", "why": "imu OK (31.2 Hz, last 0.06 s ago) on /imu"}
+{"t": 1795597617.834, "time": "09:06:57", "source": "sensor", "severity": "warn", "why": "imu slow (25.1 Hz, last 0.11 s ago) on /imu"}
+{"t": 1795597620.452, "time": "09:07:00", "source": "sensor", "severity": "info", "why": "imu OK (30.5 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597622.593, "time": "09:07:02", "source": "sensor", "severity": "warn", "why": "imu slow (26.4 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795597624.538, "time": "09:07:04", "source": "sensor", "severity": "info", "why": "imu OK (29.5 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795597627.737, "time": "09:07:07", "source": "sensor", "severity": "warn", "why": "imu slow (20.3 Hz, last 0.09 s ago) on /imu"}
+{"t": 1795597633.142, "time": "09:07:13", "source": "sensor", "severity": "info", "why": "imu OK (38.5 Hz, last 0.08 s ago) on /imu"}
+{"t": 1795597640.016, "time": "09:07:20", "source": "sensor", "severity": "warn", "why": "imu slow (23.6 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795597640.122, "time": "09:07:20", "source": "dashboard", "severity": "info", "why": "stopping: zero velocity, services, logs"}
+{"t": 1795597640.719, "time": "09:07:20", "source": "services", "severity": "info", "why": "relay_slam exited with code 130"}

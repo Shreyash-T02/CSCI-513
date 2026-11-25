@@ -127,9 +127,22 @@ class RosSource:
     def start(self):
         threading.Thread(target=self.rclpy.spin, args=(self.node,), daemon=True).start()
 
+    def _pose(self, F):
+        """map -> base as latest map->odom x latest odom->base (see frames.slam_max_age_s)."""
+        max_slam = float(F.get("slam_max_age_s", 0))
+        if max_slam <= 0:
+            return self._tf(F["map"], F["base"])
+        mo, ob = self._tf(F["map"], F["odom"]), self._tf(F["odom"], F["base"])
+        if mo is None or ob is None or mo["age"] > max_slam:
+            return None
+        c, s_ = math.cos(mo["yaw"]), math.sin(mo["yaw"])
+        return {"x": mo["x"] + c * ob["x"] - s_ * ob["y"], "y": mo["y"] + s_ * ob["x"] + c * ob["y"],
+                "yaw": math.atan2(math.sin(mo["yaw"] + ob["yaw"]), math.cos(mo["yaw"] + ob["yaw"])),
+                "age": ob["age"], "stamp": ob["stamp"], "slam_age": mo["age"]}
+
     def snapshot(self):
         F = self.c["frames"]
-        pose = self._tf(F["map"], F["base"])
+        pose = self._pose(F)
         if pose and pose["stamp"] != self._last_pose_stamp:
             self._last_pose_stamp = pose["stamp"]
             self.rates.tick("pose")

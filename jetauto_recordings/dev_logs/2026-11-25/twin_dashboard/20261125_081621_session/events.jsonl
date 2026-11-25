@@ -1,0 +1,41 @@
+{"t": 1795594581.269, "time": "08:16:21", "source": "dashboard", "severity": "info", "why": "started (ROS 2), logs in /home/ubuntu/share/tmp/jetauto_toolkit/CSCI-513/jetauto_recordings/twin_dashboard/20261125_081621_session"}
+{"t": 1795594583.664, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "lidar stale (0.0 Hz, never received) on /scan_raw"}
+{"t": 1795594583.664, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "imu stale (0.0 Hz, never received) on /imu"}
+{"t": 1795594583.665, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "camera stale (0.0 Hz, never received) on /depth_cam/rgb/camera_info"}
+{"t": 1795594583.665, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "depth stale (0.0 Hz, never received) on /depth_cam/depth/camera_info"}
+{"t": 1795594583.665, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "battery stale (0.0 Hz, never received) on /ros_robot_controller/battery"}
+{"t": 1795594583.667, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "map stale (0.0 Hz, never received) on /map"}
+{"t": 1795594583.667, "time": "08:16:23", "source": "sensor", "severity": "warn", "why": "pose stale (0.0 Hz, never received) on TF map->base_footprint"}
+{"t": 1795594583.667, "time": "08:16:23", "source": "motors", "severity": "info", "why": "publishing to /controller/cmd_vel: ['/twin_dashboard']"}
+{"t": 1795594586.174, "time": "08:16:26", "source": "services", "severity": "info", "why": "relay_slam started: ./relay_slam.sh"}
+{"t": 1795594586.688, "time": "08:16:26", "source": "check", "severity": "info", "why": "motors check OK: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795594586.724, "time": "08:16:26", "source": "check", "severity": "info", "why": "chrony check OK: chronyc tracking 2>/dev/null | grep -q 'Leap status *: Normal'"}
+{"t": 1795594612.167, "time": "08:16:52", "source": "sensor", "severity": "info", "why": "imu OK (49.2 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795594613.214, "time": "08:16:53", "source": "sensor", "severity": "info", "why": "battery OK (0.5 Hz, last 0.19 s ago) on /ros_robot_controller/battery"}
+{"t": 1795594613.221, "time": "08:16:53", "source": "battery", "severity": "info", "why": "battery 11.71 V: ok"}
+{"t": 1795594881.982, "time": "08:21:21", "source": "sensor", "severity": "warn", "why": "imu slow (27.0 Hz, last 0.08 s ago) on /imu"}
+{"t": 1795594883.588, "time": "08:21:23", "source": "sensor", "severity": "info", "why": "imu OK (31.8 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795594937.922, "time": "08:22:17", "source": "sensor", "severity": "warn", "why": "imu slow (27.1 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795594940.832, "time": "08:22:20", "source": "sensor", "severity": "info", "why": "imu OK (32.4 Hz, last 0.06 s ago) on /imu"}
+{"t": 1795594942.188, "time": "08:22:22", "source": "sensor", "severity": "warn", "why": "imu slow (17.4 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795594951.751, "time": "08:22:31", "source": "sensor", "severity": "info", "why": "imu OK (34.3 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795594954.07, "time": "08:22:34", "source": "sensor", "severity": "warn", "why": "imu slow (28.5 Hz, last 0.21 s ago) on /imu"}
+{"t": 1795594954.984, "time": "08:22:34", "source": "sensor", "severity": "info", "why": "imu OK (31.8 Hz, last 0.01 s ago) on /imu"}
+{"t": 1795594956.609, "time": "08:22:36", "source": "sensor", "severity": "warn", "why": "imu slow (19.5 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795594960.341, "time": "08:22:40", "source": "check", "severity": "warn", "why": "motors check failed: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795594965.989, "time": "08:22:45", "source": "sensor", "severity": "info", "why": "imu OK (32.7 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795594971.055, "time": "08:22:51", "source": "sensor", "severity": "warn", "why": "imu slow (17.8 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795594972.84, "time": "08:22:52", "source": "sensor", "severity": "info", "why": "imu OK (34.3 Hz, last 0.09 s ago) on /imu"}
+{"t": 1795594977.652, "time": "08:22:57", "source": "sensor", "severity": "warn", "why": "imu slow (23.7 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795594984.967, "time": "08:23:04", "source": "sensor", "severity": "info", "why": "imu OK (32.9 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795594986.815, "time": "08:23:06", "source": "sensor", "severity": "warn", "why": "imu slow (27.4 Hz, last 0.05 s ago) on /imu"}
+{"t": 1795594987.645, "time": "08:23:07", "source": "sensor", "severity": "info", "why": "imu OK (38.1 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795594991.444, "time": "08:23:11", "source": "check", "severity": "info", "why": "motors check OK: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795595006.111, "time": "08:23:26", "source": "sensor", "severity": "warn", "why": "imu slow (21.8 Hz, last 0.06 s ago) on /imu"}
+{"t": 1795595008.333, "time": "08:23:28", "source": "sensor", "severity": "info", "why": "imu OK (30.1 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795595016.875, "time": "08:23:36", "source": "sensor", "severity": "warn", "why": "imu slow (16.9 Hz, last 0.03 s ago) on /imu"}
+{"t": 1795595020.28, "time": "08:23:40", "source": "sensor", "severity": "info", "why": "imu OK (31.3 Hz, last 0.04 s ago) on /imu"}
+{"t": 1795595031.034, "time": "08:23:51", "source": "sensor", "severity": "warn", "why": "imu slow (27.9 Hz, last 0.0 s ago) on /imu"}
+{"t": 1795595031.578, "time": "08:23:51", "source": "sensor", "severity": "info", "why": "imu OK (34.2 Hz, last 0.05 s ago) on /imu"}
+{"t": 1795595044.014, "time": "08:24:04", "source": "dashboard", "severity": "info", "why": "stopping: zero velocity, services, logs"}
+{"t": 1795595044.644, "time": "08:24:04", "source": "services", "severity": "info", "why": "relay_slam exited with code 130"}

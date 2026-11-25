@@ -12,6 +12,13 @@ ros1_to_ros2:                 # ROS 1 topic: [ROS 2 topics it is republished on]
   /ros_robot_controller/battery: [/ros_robot_controller/battery]
 
 tf: true                      # also relay /tf (EKF odom -> base_footprint) and /tf_static (robot frames)
+# Where odom -> base_footprint comes from:
+#   odom_raw: Hiwonder's wheel odometry (/odom_raw from jetauto_odom_publisher); the EKF's copy is dropped
+#   ekf:      Hiwonder's ekf_localization TF as is
+# Nov 25: the EKF's /odom stayed at x = y = 0 (only IMU yaw) while /odom_raw counted 32 m of driving,
+# so the SLAM pose and every robot test froze. slam_toolbox corrects odom_raw's drift with the lidar.
+odom_tf: odom_raw
+odom_raw_topic: /odom_raw
 
 drive:
   ros2_cmd: /controller/cmd_vel            # what our scripts publish

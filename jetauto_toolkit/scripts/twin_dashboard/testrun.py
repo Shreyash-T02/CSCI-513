@@ -78,7 +78,9 @@ class Tests:
         add = lambda name, ok, why="": items.append({"name": name, "ok": ok, "why": why})
         add("team code found", self.repo is not None, str(self.repo or "coord_core/fastsim missing"))
         if source == "twin":
-            add("MuJoCo twin running", a.twin is not None, a.twin_error or "")
+            # without MuJoCo (robot) the simulation still runs; only the campus obstacle check is skipped
+            add("MuJoCo twin running", True, "yes" if a.twin is not None else
+                f"no: plain simulation, no campus obstacle check ({a.twin_error})")
             return items
         b = a.battery.view()
         add("battery above minimum", b["volts"] is None or b["volts"] >= self.c["min_battery_v"],
@@ -96,6 +98,15 @@ class Tests:
         return items
 
     def check(self, scenario, variant, source):
+        try:
+            self._check(scenario, variant, source)
+        except Exception as e:                  # show it on the page instead of dying in the thread
+            import traceback
+            traceback.print_exc()
+            self.prep, self.state, self.reason = None, "idle", f"check space failed: {e!r}"
+            self.app.ev("tests", "error", self.reason)
+
+    def _check(self, scenario, variant, source):
         if self.running:
             return
         a = self.app
@@ -109,11 +120,11 @@ class Tests:
         pre = self.preflight(source)
         # where car 0 starts = where the robot stands; scenario origin in campus coordinates
         if source == "twin":
-            if a.twin is None:
-                self.state, self.reason = "idle", "no twin"
-                return
-            here = a.twin.pose()
-            scan = a.twin.scan()
+            if a.twin is not None:
+                here = a.twin.pose()
+            else:                  # no twin: lay the scenario out from where the robot is drawn (or 0,0)
+                rp = a.real_pose()
+                here = compose(a.anchor, rp) if (rp is not None and a.anchor is not None) else (rp or (0.0, 0.0, 0.0))
             map_start = None
         else:
             rp = a.real_pose()
@@ -132,7 +143,9 @@ class Tests:
         margin = self.c["margin_m"]
         hx, hy, hyaw = here
         cb, sb = math.cos(hyaw), math.sin(hyaw)
-        if source == "twin":       # every car's lane against the campus (ghosts must not cross buildings)
+        if source == "twin" and a.twin is None:      # nothing to check against: plain simulation
+            blocked_c, ok, rot, blocked = [], True, None, []
+        elif source == "twin":     # every car's lane against the campus (ghosts must not cross buildings)
             blocked_c = self.lanes_blocked(run, C, geo["radius"] + margin)
             ok = not blocked_c
             rot = None if ok else self.twin_rotation(run, here, geo["radius"] + margin)
@@ -158,7 +171,8 @@ class Tests:
         ready = ok and all(i["ok"] for i in pre if not i["name"].startswith("Drive mode"))
         self.state = "ready" if ready else "blocked"
         what = "campus obstacles" if source == "twin" else "lidar points"
-        self.reason = ("lanes clear" if ok else f"lane blocked by {len(blocked_c)} {what}"
+        self.reason = ("simulation only, no campus check (no twin here)" if source == "twin" and a.twin is None
+                       else "lanes clear" if ok else f"lane blocked by {len(blocked_c)} {what}"
                        + (f": turn {rot:+d} deg to fit" if rot is not None else ": no heading fits here"))
         self.result = None
         a.ev("tests", "info" if ok else "warn", f"{scenario} ({source}): {self.reason}",
@@ -280,6 +294,17 @@ class Tests:
             return f"pose lost ({'none' if pose is None else round(pose['age'], 2)} s old)"
         return None
 
+    def _frozen(self, twist, pose, ref):
+        """The robot has been commanded to move for frozen_s but its SLAM pose did not change."""
+        if ref is None or time.monotonic() - ref[0] < self.c["frozen_s"]:
+            return None
+        moved = math.hypot(pose["x"] - ref[1], pose["y"] - ref[2])
+        turned = abs(math.degrees(math.atan2(math.sin(pose["yaw"] - ref[3]), math.cos(pose["yaw"] - ref[3]))))
+        if moved < self.c["frozen_move_m"] and turned < self.c["frozen_turn_deg"]:
+            return (f"robot pose frozen: commanded to move for {self.c['frozen_s']} s but the SLAM pose moved "
+                    f"{moved * 100:.1f} cm / {turned:.1f} deg (check odom -> base_footprint)")
+        return None
+
     def _intrusion(self, pose_scen, s_now):
         """A lidar point on car 0's lane just ahead of the robot (robot frame check)."""
         run = self.run
@@ -304,6 +329,7 @@ class Tests:
         dt = run.dt
         nxt = time.monotonic()
         t_last_pose, last_stamp = time.monotonic(), None
+        frozen_ref = None             # (t, x, y, yaw) when the robot was first commanded to move
         why = None
         try:
             while not run.done:
@@ -326,6 +352,15 @@ class Tests:
                     if why:
                         break
                 cars, twist = run.step(pose_scen, time.monotonic())
+                if robot:
+                    why = self._frozen(twist, pose, frozen_ref)
+                    if why:
+                        break
+                    moving = twist is not None and max(abs(twist[0]), abs(twist[1]), abs(twist[2])) > self.c["frozen_cmd_mps"]
+                    if not moving:
+                        frozen_ref = None
+                    elif frozen_ref is None:
+                        frozen_ref = (time.monotonic(), pose["x"], pose["y"], pose["yaw"])
                 if robot and twist is not None:
                     a.src.send_twist(*twist)
                     a.battery.motors_active(time.monotonic())
@@ -339,6 +374,8 @@ class Tests:
                     self.live = {"t": round(run.k * dt, 2), "duration": run.sc.duration, "cars": live}
                 time.sleep(max(0.0, nxt - time.monotonic()))
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             why = f"test crashed: {e!r}"
         finally:
             if robot:
@@ -348,6 +385,19 @@ class Tests:
 
     def _finish(self, why):
         a, run, p = self.app, self.run, self.prep
+        try:
+            self._write_result(why)
+        except Exception as e:                  # never leave the page stuck on "Running…"
+            self.state, self.reason = "aborted", why or f"result failed: {e!r}"
+            a.ev("tests", "error", f"{p['scenario']} / {p['variant']}: stopped ({self.reason}); "
+                 f"no result after {run.k} steps ({e!r})")
+
+    def _write_result(self, why):
+        a, run, p = self.app, self.run, self.prep
+        if why:
+            a.ev("tests", "warn", f"stopping {p['scenario']} at step {run.k}: {why}")
+        if run.k == 0:                          # stopped before the first step: nothing to score
+            raise RuntimeError("no steps recorded")
         res = run.result()
         res.update(source=p["source"], aborted=why, started=self.started.isoformat(timespec="seconds"),
                    frames=run.frames, C=p["C"], geometry=p["geometry"])

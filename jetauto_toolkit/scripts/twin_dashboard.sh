@@ -26,9 +26,18 @@ if [ $FAKE = 0 ]; then
 fi
 
 PY=python3
+# twin (MuJoCo + campus) only where wanted: not on the robot (twin.physics_on_robot, saves RAM)
+TWIN=True
+if python3 -c "import yaml" 2>/dev/null; then
+    get() { python3 -c "import yaml;c=yaml.safe_load(open('$HERE/twin_dashboard.yaml'));print(c$1)"; }
+    TWIN=$(get "['twin']['physics']")
+    [ -f "$HOME/ros2_ws/.robotrc" ] && TWIN=$(get "['twin'].get('physics_on_robot', False)")
+fi
 # install only what is missing; numpy is pinned below 2 only where ROS 2 Humble needs it
 MISSING=()
-for pair in numpy:numpy yaml:pyyaml tornado:tornado mujoco:mujoco; do
+PKGS="numpy:numpy yaml:pyyaml tornado:tornado"
+[ "$TWIN" = "True" ] && PKGS="$PKGS mujoco:mujoco"
+for pair in $PKGS; do
     python3 -c "import ${pair%%:*}" 2>/dev/null || MISSING+=("${pair#*:}")
 done
 if [ ${#MISSING[@]} -gt 0 ]; then
@@ -37,7 +46,7 @@ if [ ${#MISSING[@]} -gt 0 ]; then
     python3 -m pip install --user "${MISSING[@]}" || \
         echo "Some packages could not be installed: without mujoco the page runs without the twin."
 fi
-if [ ! -f "$TOOLKIT/twin_assets/map_scaled/usc_drive_1to10.xml" ]; then
+if [ "$TWIN" = "True" ] && [ ! -f "$TOOLKIT/twin_assets/map_scaled/usc_drive_1to10.xml" ]; then
     echo "+ $HERE/fetch_twin_assets.sh"
     "$HERE/fetch_twin_assets.sh" || echo "Twin assets not fetched: the page runs without the campus."
 fi

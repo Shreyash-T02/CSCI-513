@@ -7,6 +7,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const hfmt = (h) => Math.abs(h) < 0.005 ? '0.00' : fmt(h);       // barrier value h (m), no '-0.00'
 const kv = (rows) => rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
 let ws, status = null, lastPose = null, view = 'chase', limits = null;
+let noTwin = false;              // robot without MuJoCo: plain floor grid, camera follows the SLAM pose
 
 const CAR_COLORS = ['#34d399', '#60a5fa', '#f59e0b', '#c084fc', '#f472b6', '#22d3ee', '#facc15', '#fb7185'];
 const LOCK = {
@@ -143,7 +144,8 @@ function renderTests(T) {
     optsFilled = true;
   }
   $('tSourceHint').textContent = tSource === 'twin'
-    ? 'The robot is simulated in the campus twin; nothing physical moves.'
+    ? (noTwin ? 'Simulation only (team fastsim + coord_core, no campus here); nothing physical moves.'
+              : 'The robot is simulated in the campus twin; nothing physical moves.')
     : 'The real robot drives its lane while ghost cars are simulated. Needs Drive mode + Arm.';
   const running = T.state === 'running', p = T.prep;
   const ready = T.state === 'ready' && p && p.source === tSource;
@@ -158,7 +160,7 @@ function renderTests(T) {
       return `<li class="${cls}"><span class="ic">${i.ok ? '✓' : cls === 'wait' ? '!' : '✕'}</span>${esc(i.name)}<span class="why">${esc(i.why || '')}</span></li>`;
     }).join('');
     $('tSpace').innerHTML = p.clear
-      ? `<div class="big ok">✓ Lane clear</div><div class="hint">${esc(p.geometry.name)}: ${p.source === 'twin' ? 'every lane checked against the campus (buildings, trunks, signs)' : "the robot's lane checked with the lidar"}, ${fmt(p.geometry.zone_half_width)} m each side.</div>`
+      ? `<div class="big ok">✓ Lane clear</div><div class="hint">${esc(p.geometry.name)}: ${p.source === 'twin' ? (noTwin ? 'no campus here, nothing to collide with' : 'every lane checked against the campus (buildings, trunks, signs)') : "the robot's lane checked with the lidar"}, ${fmt(p.geometry.zone_half_width)} m each side.</div>`
       : `<div class="big bad">✕ Blocked</div><div class="hint">${p.blocked_n} points inside the robot's lane (red in the twin).` +
         (p.rotate_deg !== null ? ` Turning ${p.rotate_deg > 0 ? 'left' : 'right'} ${Math.abs(p.rotate_deg)}° fits.` : p.source === 'twin' ? ' No heading fits here.' : ' No heading fits here: move the robot.') + '</div>';
     const canRot = !p.clear && p.rotate_deg !== null && p.source === 'twin';
@@ -360,7 +362,15 @@ async function loadScene() {
   $('twinMsg').classList.add('hide');
   setView(view);
 }
-loadScene().catch((e) => { $('twinMsg').textContent = `Twin scene not loaded: ${e}`; $('twinMsg').classList.remove('hide'); });
+loadScene().catch((e) => {
+  noTwin = true;
+  const grid = new THREE.GridHelper(40, 80, 0x7a8796, 0xaab6c3); grid.rotation.x = Math.PI / 2; scene.add(grid);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: 0xdfe6ee }));
+  floor.position.z = -0.002; scene.add(floor);
+  $('twinMsg').textContent = `No campus twin here (runs on the Mac): grid = SLAM map, 1 square = 0.5 m. ${e}`;
+  $('twinMsg').classList.remove('hide');
+  setView(view);
+});
 function showRobot(on) { bodies.forEach((b) => { b.visible = on; }); }
 
 // ---------- ghost cars: copies of the JetAuto tinted per car, with a lock-state ring and a label
@@ -399,6 +409,10 @@ function carObject(id) {
       body.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.lerp(color, 0.65); } });
       group.add(body);
     }
+  }
+  if (noTwin && id !== 0) {             // no robot model without the twin: a tinted box per car
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.12), new THREE.MeshLambertMaterial({ color }));
+    box.position.z = 0.06; group.add(box);
   }
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.26, 40), new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
   ring.position.z = 0.012; group.add(ring);
@@ -490,7 +504,7 @@ function onPose(m) {
     if (!bodies[i]) return;
     bodies[i].position.set(b[0], b[1], b[2]); bodies[i].quaternion.set(b[4], b[5], b[6], b[3]);
   });
-  realMarker.visible = !!m.real && m.mode !== 'mirror' && !m.test;
+  realMarker.visible = !!m.real && (noTwin || (m.mode !== 'mirror' && !m.test));
   if (m.real) { realMarker.position.set(m.real[0], m.real[1], 0); realMarker.rotation.set(0, 0, m.real[2]); }
   if (m.test) {
     if (replay.playing) stopReplay();
@@ -535,7 +549,11 @@ function setView(v) {
   if (v === 'orbit') { const p = robotPose(); controls.target.set(p[0], p[1], 0); camera.position.set(p[0] - 3, p[1] - 3, 3); controls.update(); }
 }
 document.querySelectorAll('#viewBtns button[data-view]').forEach((b) => b.onclick = () => setView(b.dataset.view));
-function robotPose() { if (lastPose && lastPose.twin) return lastPose.twin; return sceneInfo ? sceneInfo.home : [0, 0, 0]; }
+function robotPose() {
+  if (lastPose && lastPose.twin) return lastPose.twin;
+  if (lastPose && lastPose.real) return lastPose.real;          // no twin: follow the real robot
+  return sceneInfo ? sceneInfo.home : [0, 0, 0];
+}
 let camSmooth = null;
 function updateCamera() {
   if (view === 'orbit') { controls.update(); return; }

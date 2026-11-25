@@ -1,0 +1,9 @@
++ python3 /home/ubuntu/share/tmp/jetauto_toolkit/scripts/camera/ros1_relay.py   (log: /tmp/ros1_relay.log)
+Lidar: Hiwonder's stack isn't using it, so starting ours
++ ros2 launch peripherals lidar.launch.py   (log: /tmp/relay_lidar.log)
++ ros2 run slam_toolbox sync_slam_toolbox_node --ros-args --params-file /home/ubuntu/ros2_ws/install/slam/share/slam/config/slam.yaml -r scan:=/scan
+TF map -> base_footprint will be available once the first scan is matched (a few seconds).
+[0m[INFO] [1795594617.909215628] [slam_toolbox]: Node using stack size 40000000[0m
+[0m[INFO] [1795594618.089968320] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver[0m
+[0m[INFO] [1795594618.090795376] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.[0m
+[0m[INFO] [1795595044.062214391] [rclcpp]: signal_handler(signum=2)[0m

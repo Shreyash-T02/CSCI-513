@@ -84,7 +84,10 @@ class App:
         self.battery = Battery(CFG["battery"])
         self.jetson = Jetson(CFG["jetson"])
         self.twin, self.twin_error = None, None
-        if CFG["twin"]["physics"]:
+        on_robot = Path.home().joinpath("ros2_ws/.robotrc").exists()
+        if on_robot and not CFG["twin"].get("physics_on_robot", False):
+            self.twin_error = "twin runs on the Mac/laptop, not the robot (twin.physics_on_robot in twin_dashboard.yaml)"
+        elif CFG["twin"]["physics"]:
             try:
                 from twin import Twin
                 self.twin = Twin(CFG["twin"], TOOLKIT)
@@ -264,6 +267,8 @@ class App:
                 m["bodies"] = self.twin.poses()
                 m["twin"] = [round(x, 4) for x in self.twin.pose()]
             rt = self.real_in_twin()
+            if rt is None and self.twin is None:         # no twin (robot): draw the SLAM pose as is
+                rt = self.real_pose()
             m["real"] = None if rt is None else [round(x, 4) for x in rt]
             seen = self.snap.get("cmd_seen")
             m["cmd"] = None if not seen else [round(seen[k], 3) for k in ("vx", "vy", "wz")]

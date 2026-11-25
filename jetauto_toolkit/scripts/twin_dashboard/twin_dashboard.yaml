@@ -53,6 +53,10 @@ frames:
   map: map
   odom: odom
   base: base_footprint
+  # Robot pose = latest map->odom (slam_toolbox, slow while it matches scans) x latest odom->base
+  # (wheel odometry, 50 Hz). Its age is the odometry's age; the SLAM correction may be this old (s)
+  # before the pose counts as lost. 0 = old behaviour (one TF lookup map->base, limited by SLAM).
+  slam_max_age_s: 5.0
   lidar_yaw_deg: 180                       # lidar mounted backwards: scan angle 0 points to the rear
 
 # One status dot per sensor. Green: rate >= ok_fraction x expected and fresh; amber: slower;
@@ -103,6 +107,8 @@ twin:
   scene: usc_drive_1to10.xml  # 1:10 campus + one JetAuto (car0_), robot at real size
   robot_prefix: car0_
   physics: true               # false = no MuJoCo on this machine (Mirror still draws the robot)
+  physics_on_robot: false     # on the Jetson (~/ros2_ws/.robotrc): no MuJoCo, no campus fetch (saves RAM);
+                              # the twin runs on the Mac/laptop (./twin_dashboard.sh --fake)
   physics_hz: 50              # twin control + stream loop rate
   timestep: 0.02              # s per MuJoCo step (the scene's 0.002 costs 10x more CPU; motion is the same)
   contacts: true              # robot collides with buildings/trees; false saves ~75% of the physics CPU
@@ -144,6 +150,10 @@ tests:
   margin_m: 0.15              # free-space check: lane half-width = car radius + this
   min_battery_v: 10.8         # pre-flight: no robot test below this
   pose_timeout_s: 0.5         # robot test aborts when the SLAM pose is older than this
+  frozen_cmd_mps: 0.05        # robot test: commanded faster than this (m/s or rad/s) ...
+  frozen_s: 2.0               # ... for this long while the pose moved less than
+  frozen_move_m: 0.03         # this (m) and turned less than frozen_turn_deg = pose frozen, abort
+  frozen_turn_deg: 2.0        # (Nov 25: Hiwonder's EKF odom stuck at 0, the robot drove blind)
   intrusion_ahead_m: 1.0      # watchdog: lane length ahead of the robot checked with the lidar
   intrusion_margin_m: 0.05    # watchdog: lidar point closer than radius + this to that lane = abort
   sim_speed: 1.0              # twin tests: 1 = real time, 2 = twice as fast

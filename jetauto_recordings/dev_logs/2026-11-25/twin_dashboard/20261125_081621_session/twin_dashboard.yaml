@@ -1,0 +1,168 @@
+# JetAuto Mission Control: one page with the status bar, the MuJoCo campus twin, driving, the
+# robot's services and its sensors. Start everything with one command:
+#   ~/share/tmp/jetauto_toolkit/scripts/twin_dashboard.sh          robot (Jetson container)
+#   ./scripts/twin_dashboard.sh --fake                             laptop, synthetic robot
+# Relative paths are relative to the jetauto_toolkit folder. Edit here, not in the Python.
+
+name: Robot Shazam            # page title
+
+server:
+  port: 8092                  # http://<robot ip>:8092 (8090 = sensor dashboard, 8091 = coord dashboard)
+  status_hz: 2                # status bar updates per second
+  pose_hz: 20                 # twin poses per second sent to the page
+  scan_hz: 8                  # lidar frames per second sent to the page
+  scan_max_points: 360        # thin the lidar to at most this many points per frame (phones)
+  ping_s: 1.0                 # page <-> robot round trip measured this often
+
+# Robot software the dashboard starts itself, so the terminal only runs twin_dashboard.sh.
+# `running_if_nodes`: if one of these ROS nodes already exists, the service is shown as running
+# (started elsewhere) and not started twice. `robot_only`: skipped in --fake mode.
+services:
+  - name: relay_slam
+    title: Motors + lidar + SLAM (relay_slam.sh)
+    cmd: ./relay_slam.sh      # ROS 1 relay (/controller/cmd_vel -> motors, IMU, battery, TF) + slam_toolbox
+    cwd: scripts
+    autostart: true
+    robot_only: true
+    running_if_nodes: [ros1_relay, slam_toolbox, odom_publisher]   # odom_publisher = Hiwonder's own base stack
+  - name: camera
+    title: Depth camera + RTAB-Map (rtabmap_start.sh)
+    cmd: ./rtabmap_start.sh
+    cwd: scripts
+    autostart: false          # heavy on the 4 GB Jetson: start it from the page when needed
+    robot_only: true
+    running_if_nodes: [astra_bridge, rtabmap]
+  - name: coord_dashboard
+    title: CSCI-513 test dashboard, port 8091 (coord_dashboard.sh)
+    cmd: ./coord_dashboard.sh
+    cwd: scripts
+    autostart: false
+    robot_only: false
+    running_if_nodes: []
+stop_services_on_exit: true   # Ctrl+C on twin_dashboard.sh also stops the services it started
+
+topics:
+  battery: /ros_robot_controller/battery   # std_msgs/UInt16, millivolts
+  imu: /imu
+  scan: /scan_raw                          # full 360 deg (/scan is the front half)
+  cmd: /controller/cmd_vel                 # what reaches the motors (ros1_relay passes it on)
+  estop: /estop                            # latched e-stop shared with the Xbox driver and 8090
+  estop_also: [/car0/estop]                # CSCI-513 hw_adapter's latching e-stop
+
+frames:
+  map: map
+  odom: odom
+  base: base_footprint
+  lidar_yaw_deg: 180                       # lidar mounted backwards: scan angle 0 points to the rear
+
+# One status dot per sensor. Green: rate >= ok_fraction x expected and fresh; amber: slower;
+# red: stale or never seen. `type` is the ROS message type used to count messages.
+sensors:
+  ok_fraction: 0.6
+  stale_s: 2.0
+  list:
+    - {name: lidar,  topic: /scan_raw,                     type: sensor_msgs/msg/LaserScan, hz: 12}
+    - {name: imu,    topic: /imu,                          type: sensor_msgs/msg/Imu,       hz: 49}
+    # camera + depth are counted on their small camera_info topics (same rate as the images,
+    # no image decoding on the Jetson); both come from camera/astra_bridge.py (camera service)
+    - {name: camera, topic: /depth_cam/rgb/camera_info,    type: sensor_msgs/msg/CameraInfo, hz: 10}
+    - {name: depth,  topic: /depth_cam/depth/camera_info,  type: sensor_msgs/msg/CameraInfo, hz: 10}
+    - {name: battery, topic: /ros_robot_controller/battery, type: std_msgs/msg/UInt16,      hz: 1}
+    - {name: map,    topic: /map,                          type: nav_msgs/msg/OccupancyGrid, hz: 0.2}
+  pose_hz: 10                  # TF map -> base_footprint (SLAM pose): expected update rate
+  # Checked by shell command every `check_period_s`; exit code 0 = OK.
+  checks:
+    - {name: motors, cmd: "source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller", robot_only: true}
+    - {name: chrony, cmd: "chronyc tracking 2>/dev/null | grep -q 'Leap status *: Normal'", robot_only: true}
+  check_period_s: 10
+
+battery:
+  # 3S Li-ion pack: resting pack voltage -> %, from a typical cell discharge curve (x3).
+  # Voltage drops while the motors pull current, so samples taken while driving are skipped.
+  curve: [[12.60, 100], [12.18, 90], [11.94, 80], [11.76, 70], [11.61, 60], [11.46, 50],
+          [11.37, 40], [11.31, 30], [11.22, 20], [11.04, 10], [10.50, 5], [9.60, 0]]
+  smooth_s: 10                # median over this many seconds of resting samples
+  load_hold_s: 2.0            # skip samples until this long after the last non-zero drive command
+  rate_window_s: 300          # discharge rate (%/min) from a straight-line fit over this window
+  rate_min_span_s: 120        # no "time left" until this much resting history exists
+  low_v: 10.5                 # amber + banner below this
+  critical_v: 10.0            # red; a running test is stopped
+  empty_v: 9.6
+
+jetson:
+  tegrastats: tegrastats      # command; if missing, /proc and /sys are read instead
+  power_mode_cmd: "nvpmodel -q 2>/dev/null | head -1"
+  wifi_iface: wlan0           # RSSI from /proc/net/wireless
+  wifi_bars_dbm: [-55, -65, -75, -85]   # >= first = 4 bars ... below last = 0 bars
+
+twin:
+  source_branch: origin/shreyash-dev
+  source_dir: coordination_experiments/experiments/usc_campus_experiments/assets/map_scaled
+  assets_dir: twin_assets/map_scaled    # filled by scripts/twin_dashboard/fetch_twin_assets.sh
+  scene: usc_drive_1to10.xml  # 1:10 campus + one JetAuto (car0_), robot at real size
+  robot_prefix: car0_
+  physics: true               # false = no MuJoCo on this machine (Mirror still draws the robot)
+  physics_on_robot: false     # on the Jetson (~/ros2_ws/.robotrc): no MuJoCo, no campus fetch (saves RAM);
+                              # the twin runs on the Mac/laptop (./twin_dashboard.sh --fake)
+  physics_hz: 50              # twin control + stream loop rate
+  timestep: 0.02              # s per MuJoCo step (the scene's 0.002 costs 10x more CPU; motion is the same)
+  contacts: true              # robot collides with buildings/trees; false saves ~75% of the physics CPU
+  visible_groups: [0, 1, 2]   # MuJoCo geom groups drawn in the page (3 = robot collision boxes)
+  # The real robot reacts late and not instantly (Nov 3 / Nov 8 tests): the twin copies that.
+  dead_time_s: 0.16           # command -> first motion
+  accel: 1.2                  # m/s^2 forward/sideways (measured 1.1-1.2 mean)
+  decel: 2.0                  # m/s^2 when slowing down
+  yaw_accel: 3.0              # rad/s^2
+  occ_res: 0.1                # m, campus occupancy grid used to place tests (free space)
+  occ_chunk_m: 10.0           # grid built lazily in chunks this big (cached in twin_assets/.cache)
+  occ_top_m: 0.35             # anything between occ_floor_m and this height blocks the robot
+  occ_floor_m: 0.04           # kerbs / road surfaces lower than this do not count
+  wheel_radius: 0.049         # m, mecanum wheel animation only
+  wheel_lx: 0.097397          # m, half wheelbase
+  wheel_ly: 0.086125          # m, half track
+
+drive:
+  max_linear: 0.3             # m/s forward/back (8090 uses 0.3; HIL runs cap at 0.25)
+  max_lateral: 0.2            # m/s sideways (mecanum)
+  max_angular: 0.8            # rad/s
+  slow_factor: 0.4            # Shift held
+  timeout_s: 0.3              # keys must keep arriving (dead-man); otherwise zero
+  send_hz: 20                 # /controller/cmd_vel rate while armed
+  stop_distance_m: 0.35       # lidar stop: nothing closer than this in the travel direction
+  stop_half_width_m: 0.2      # corridor half-width checked in the travel direction
+  divergence_warn_m: 0.3      # twin vs real position difference that raises a warning
+  start_mode: sim             # sim | mirror | drive (drive still needs the Arm toggle)
+
+# CSCI-513 tests (Tests tab): the team's CBF + lease-lock code with ghost cars, live in the twin.
+tests:
+  scenarios: [hil_cross_2, intersection_4_robot, merge_2_robot, corridor_2_robot, intersection_N_robot]
+  variants: [full, cbf_only, cbf_no_margin, fifo_only]   # full = lock + CBF + margin; the rest are ablations
+  robot_scenarios: scripts/coord_dashboard/scenarios      # robot-sized copies (searched before the repo's)
+  delay: trace:config/traces/wifi_jetauto_20261108.txt    # inside the repo: measured Nov 8 Wi-Fi delays
+  v_max: 0.25                 # m/s for every car (the HIL speed cap)
+  max_lateral: 0.1            # m/s lane-keeping strafe cap for the robot (hw_adapter default)
+  max_yaw_rate: 1.0           # rad/s lane-keeping turn cap for the robot (hw_adapter default)
+  margin_m: 0.15              # free-space check: lane half-width = car radius + this
+  min_battery_v: 10.8         # pre-flight: no robot test below this
+  pose_timeout_s: 0.5         # robot test aborts when the SLAM pose is older than this
+  intrusion_ahead_m: 1.0      # watchdog: lane length ahead of the robot checked with the lidar
+  intrusion_margin_m: 0.05    # watchdog: lidar point closer than radius + this to that lane = abort
+  sim_speed: 1.0              # twin tests: 1 = real time, 2 = twice as fast
+  search_radius_m: 15.0       # twin tests: "Find free space" looks this far from the robot
+  search_step_m: 1.0          # grid step of that search
+  search_turn_deg: 30         # headings tried at each spot
+
+logging:
+  root: CSCI-513/jetauto_recordings/twin_dashboard   # a folder per session: <YYYYmmdd_HHMMSS>_session/
+  sensors_csv_hz: 1           # rows per second in sensors.csv
+  disk_warn_percent: 90       # warn when the disk holding the logs is fuller than this
+
+fake:
+  # --fake: no ROS needed. A simulated robot in a 6 x 3 m room answers drive commands with the
+  # same delay as the real one, and the battery drains so the time-left estimate can be seen.
+  # The room fits the robot-sized test scenarios; the robot starts at (0, 0) facing +x.
+  room: [-1.0, -2.0, 6.5, 2.0]      # xmin, ymin, xmax, ymax of the walls (m, map frame)
+  boxes: [[2.0, 1.1, 0.25]]         # obstacles: x, y, half-size (m)
+  battery_start_v: 11.9
+  battery_drain_v_per_min: 0.02
+  lidar_noise_m: 0.01
