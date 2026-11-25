@@ -63,6 +63,7 @@ class App:
     def __init__(self, fake: bool):
         self.fake = fake
         self.stopping = False
+        self.t_start = time.monotonic()
         self.lock = threading.RLock()
         self.clients = set()
         root = log_root()
@@ -222,6 +223,9 @@ class App:
         # events on changes
         for s in sens:
             if s["topic"] == "check":            # shell checks log their own events (run_checks)
+                continue
+            if time.monotonic() - self.t_start < CFG["sensors"]["startup_grace_s"]:
+                self.prev[f"sensor:{s['name']}"] = None      # topics are still being discovered
                 continue
             word = {"green": "OK", "amber": "slow"}.get(s["dot"], "stale")
             age = "never received" if s["age"] is None else f"last {s['age']} s ago"

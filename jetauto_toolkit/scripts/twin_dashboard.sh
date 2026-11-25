@@ -26,11 +26,17 @@ if [ $FAKE = 0 ]; then
 fi
 
 PY=python3
-python3 -c "import mujoco, tornado, yaml, numpy" 2>/dev/null || {
-    echo "+ python3 -m pip install --user mujoco tornado pyyaml \"numpy<2\""
-    python3 -m pip install --user mujoco tornado pyyaml "numpy<2" || \
-        echo "MuJoCo could not be installed here: the page runs without the twin (twin.physics)."
-}
+# install only what is missing; numpy is pinned below 2 only where ROS 2 Humble needs it
+MISSING=()
+for pair in numpy:numpy yaml:pyyaml tornado:tornado mujoco:mujoco; do
+    python3 -c "import ${pair%%:*}" 2>/dev/null || MISSING+=("${pair#*:}")
+done
+if [ ${#MISSING[@]} -gt 0 ]; then
+    [ -n "$ROS_DISTRO" ] && MISSING=("${MISSING[@]/#numpy/numpy<2}") && MISSING+=("numpy<2")
+    echo "+ python3 -m pip install --user ${MISSING[*]}"
+    python3 -m pip install --user "${MISSING[@]}" || \
+        echo "Some packages could not be installed: without mujoco the page runs without the twin."
+fi
 if [ ! -f "$TOOLKIT/twin_assets/map_scaled/usc_drive_1to10.xml" ]; then
     echo "+ $HERE/fetch_twin_assets.sh"
     "$HERE/fetch_twin_assets.sh" || echo "Twin assets not fetched: the page runs without the campus."

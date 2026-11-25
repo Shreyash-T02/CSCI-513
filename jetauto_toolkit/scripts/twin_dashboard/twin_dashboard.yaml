@@ -60,6 +60,7 @@ frames:
 sensors:
   ok_fraction: 0.6
   stale_s: 2.0
+  startup_grace_s: 5.0       # no sensor warnings in the first seconds while topics are discovered
   list:
     - {name: lidar,  topic: /scan_raw,                     type: sensor_msgs/msg/LaserScan, hz: 12}
     - {name: imu,    topic: /imu,                          type: sensor_msgs/msg/Imu,       hz: 49}
