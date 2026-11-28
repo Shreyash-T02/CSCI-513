@@ -1,3 +1,10 @@
+November 27 fleet update: `--fleet mixed` now runs a TurtleBot3 Waffle Pi
+(car 1) and AgileX LIMO Ackermann (car 2) beside the JetAcker. 443 core, 16
+synthetic, 30 campus, 17 localization and 23 graphics/isolation checks pass, plus
+391 in the original project. Uniform runs are identical to the previous commit.
+The mixed 1:10 delayed-requests lane_qp case is now safe but incomplete (deadlock).
+See [fleet validation](provenance/turtlebot_limo_fleet_validation.json).
+
 November 24 publication merge: 443 core, 30 campus and 23 graphics/isolation
 checks pass after combining the mapped-route/controller/GPU work with the
 MentorPi/mixed-fleet changes. Both mixed-fleet scaled cases complete safely in

@@ -1,6 +1,21 @@
-# Resume point — November 24, 2026
+# Resume point — November 27, 2026
 
-## Latest work: publication and mixed-fleet integration
+## Latest work: TurtleBot3 and LIMO in the mixed fleet
+
+The user asked to replace the MentorPi cars in `--fleet mixed` with a TurtleBot3
+Waffle Pi (car 1) and an AgileX LIMO Ackermann (car 2) using staged files in
+CarCSCI/internal/csci513_robots/ and NOTES.txt. Those files were not available
+anywhere, so at the user's direction the upstream ROBOTIS (humble, 90a68bd) and
+AgileX limo_ros2 (dcc5a86) descriptions were vendored instead. If NOTES.txt
+turns up, check it against assets/robot_turtlebot3, assets/robot_limo and the
+radii in config/robots.yaml. Flattened URDFs come from tools/flatten_robot_urdfs.py.
+The importer now accepts primitive visuals. MentorPi entries remain in the catalog.
+All suites pass. Uniform results are unchanged. The mixed 1:10 delay_window
+lane_qp case now deadlocks safely (backup_tubes_overlap). It passes while car 1
++ car 2 radii total ≤ 0.405 m and stalls at 0.41 m. Radii were not shrunk. See
+docs/provenance/turtlebot_limo_fleet_validation.json.
+
+## Previous work: publication and mixed-fleet integration
 
 User requested pushing all local work to shreyash-dev. Checkpoint aea1974
 contains mapped routes, scoped lane model, GPU selection and completion plan.

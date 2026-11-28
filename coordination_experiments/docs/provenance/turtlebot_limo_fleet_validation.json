@@ -1,0 +1,562 @@
+{
+  "date": "2026-11-27",
+  "base_commit": "6746331",
+  "change": "Mixed fleet: car 1 TurtleBot3 Waffle Pi, car 2 AgileX LIMO Ackermann (replacing MentorPi Mecanum/Ackermann)",
+  "robot_sources": {
+    "turtlebot3_waffle_pi": {
+      "upstream": "https://github.com/ROBOTIS-GIT/turtlebot3",
+      "branch": "humble",
+      "commit": "90a68bd2e3c61c12966779da89d8eeaec82730e9",
+      "license": "Apache-2.0",
+      "mesh_extent_m": 0.2192,
+      "footprint_radius_m": 0.22
+    },
+    "limo_acker": {
+      "upstream": "https://github.com/agilexrobotics/limo_ros2",
+      "commit": "dcc5a8637f83236ed6778af86ad826e46a20cd92",
+      "license": "none declared (package.xml TODO)",
+      "mesh_extent_m": 0.1828,
+      "footprint_radius_m": 0.19
+    }
+  },
+  "staged_notes": "CarCSCI/internal/csci513_robots/ and NOTES.txt were not available; upstream descriptions used at the user's direction",
+  "tests": {
+    "core_passed": 443,
+    "synthetic_passed": 16,
+    "campus_passed": 30,
+    "localization_passed": 17,
+    "isolation_and_graphics_passed": 23,
+    "original_project_passed": 391
+  },
+  "seed": 3,
+  "uniform_results_identical_to_base_commit": true,
+  "runs": [
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "intersection",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 2.036789922330903,
+      "min_clearance_m": 1.736789922330903,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "intersection",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 2.036789922330903,
+      "min_clearance_m": 1.736789922330903,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "delay_window",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 1.5035390499814805,
+      "min_clearance_m": 1.2035390499814804,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 1.5035390499814805,
+      "min_clearance_m": 1.2035390499814804,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "hard_brake",
+      "backend": "legacy",
+      "pass": false,
+      "safety_pass": false,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.24450972197728837,
+      "min_clearance_m": -0.055490278022711614,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "hard_brake",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.3714506455301491,
+      "min_clearance_m": 0.07145064553014913,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "merge",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 1.098373847958863,
+      "min_clearance_m": 0.7983738479588629,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "full",
+      "scene": "merge",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 1.098373847958863,
+      "min_clearance_m": 0.7983738479588629,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "scaled",
+      "scene": "intersection",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.40166744642882185,
+      "min_clearance_m": 0.10166744642882186,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "scaled",
+      "scene": "intersection",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.40166744642882185,
+      "min_clearance_m": 0.10166744642882186,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "scaled",
+      "scene": "delay_window",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.39699224611183465,
+      "min_clearance_m": 0.09699224611183466,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "scaled",
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.39699224611183465,
+      "min_clearance_m": 0.09699224611183466,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "scaled",
+      "scene": "hard_brake",
+      "backend": "legacy",
+      "pass": false,
+      "safety_pass": false,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.24450972198013776,
+      "min_clearance_m": -0.05549027801986223,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "uniform",
+      "map": "scaled",
+      "scene": "hard_brake",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.37145064553020907,
+      "min_clearance_m": 0.07145064553020908,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "intersection",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 2.026789922330903,
+      "min_clearance_m": 1.7267899223309031,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "intersection",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 2.026789922330903,
+      "min_clearance_m": 1.7267899223309031,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "delay_window",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 2.027097763359921,
+      "min_clearance_m": 1.727097763359921,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 2.027097763359921,
+      "min_clearance_m": 1.727097763359921,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "hard_brake",
+      "backend": "legacy",
+      "pass": false,
+      "safety_pass": false,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.25773700052246484,
+      "min_clearance_m": -0.042262999477535146,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "hard_brake",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.37156712875930314,
+      "min_clearance_m": 0.07156712875930316,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "merge",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 1.0883740668712543,
+      "min_clearance_m": 0.7883740668712542,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "full",
+      "scene": "merge",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 1.0883740668712543,
+      "min_clearance_m": 0.7883740668712542,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "scaled",
+      "scene": "intersection",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.41166744642882186,
+      "min_clearance_m": 0.11166744642882187,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "scaled",
+      "scene": "intersection",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.41166744642882186,
+      "min_clearance_m": 0.11166744642882187,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "scaled",
+      "scene": "delay_window",
+      "backend": "legacy",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [
+        0,
+        1,
+        2
+      ],
+      "min_body_gap_m": 0.4106243441930108,
+      "min_clearance_m": 0.11062434419301082,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "scaled",
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "pass": false,
+      "safety_pass": true,
+      "objective_pass": false,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.6996479412350454,
+      "min_clearance_m": 0.3996479412350454,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "scaled",
+      "scene": "hard_brake",
+      "backend": "legacy",
+      "pass": false,
+      "safety_pass": false,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.2577370005031694,
+      "min_clearance_m": -0.0422629994968306,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    },
+    {
+      "fleet": "mixed",
+      "map": "scaled",
+      "scene": "hard_brake",
+      "backend": "lane_qp",
+      "pass": true,
+      "safety_pass": true,
+      "objective_pass": true,
+      "finished_car_ids": [],
+      "min_body_gap_m": 0.37156712876035153,
+      "min_clearance_m": 0.07156712876035154,
+      "physical_contact_steps": 0,
+      "region_overlap_seconds": 0.0,
+      "mapped_surface_pass": true
+    }
+  ],
+  "open_failures": [
+    {
+      "map": "scaled",
+      "scene": "hard_brake",
+      "backend": "legacy",
+      "fleets": [
+        "uniform",
+        "mixed"
+      ],
+      "reason": "clearance below d_min; pre-existing verdict"
+    },
+    {
+      "map": "full",
+      "scene": "hard_brake",
+      "backend": "legacy",
+      "fleets": [
+        "uniform",
+        "mixed"
+      ],
+      "reason": "clearance below d_min; pre-existing verdict"
+    },
+    {
+      "map": "scaled",
+      "scene": "delay_window",
+      "backend": "lane_qp",
+      "fleets": [
+        "mixed"
+      ],
+      "reason": "safe but no car finishes: car 1 holds the junction stopped on backup_tubes_overlap with waiting car 2. Radius sweep: passes while r1 + r2 <= 0.405 m, stalls from 0.41 m; MentorPi fleet (0.30 m) passed."
+    }
+  ]
+}
