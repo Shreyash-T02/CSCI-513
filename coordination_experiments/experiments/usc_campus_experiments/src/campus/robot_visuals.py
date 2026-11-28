@@ -72,30 +72,47 @@ def origin(element):
     return transform
 
 
-def material_colors(source, spec):
+def material_colors(source, spec, root):
     materials = {}
+    defined = list(root.findall('material'))
     if spec.get('materials'):
-        for material in ET.parse(source / spec['materials']).getroot().findall('material'):
-            color = material.find('color')
-            if color is not None:
-                materials[material.get('name')] = [float(x) for x in color.get('rgba').split()]
+        defined = ET.parse(source / spec['materials']).getroot().findall('material') + defined
+    for material in defined:
+        color = material.find('color')
+        if color is not None:
+            materials.setdefault(material.get('name'), [float(x) for x in color.get('rgba').split()])
     return materials
+
+
+def primitive(geometry):
+    """MuJoCo type and size for a URDF box/cylinder/sphere visual, else None."""
+    for kind in ('box', 'cylinder', 'sphere'):
+        shape = geometry.find(kind)
+        if shape is None:
+            continue
+        if kind == 'box':
+            return kind, [float(x) / 2 for x in shape.get('size').split()]
+        if kind == 'cylinder':
+            return kind, [float(shape.get('radius')), float(shape.get('length')) / 2]
+        return kind, [float(shape.get('radius'))]
+    return None
 
 
 @lru_cache(maxsize=None)
 def visuals(name='jetacker', reduced=True):
     """Read literal URDF links/joints from the robot's chassis file at zero joint angles.
 
-    The chosen chassis files contain numeric visual/ancestor origins. Their inertia
-    macros are deliberately not evaluated or used by this visual-only importer.
+    The chosen chassis files contain numeric visual/ancestor origins; Xacro-only
+    descriptions are read from their `flat_urdf` (tools/flatten_robot_urdfs.py).
+    Inertia is deliberately not evaluated or used by this visual-only importer.
     With `reduced`, a display copy in the robot's `visual_meshes` folder replaces
     a source mesh of the same relative path (tools/reduce_robot_meshes.py).
     """
     spec = robot(name)
     source = (ROOT / spec['source']).resolve()
     display = (ROOT / spec['visual_meshes']).resolve() if reduced and spec.get('visual_meshes') else None
-    root = ET.parse(source / spec['urdf']).getroot()
-    materials = material_colors(source, spec)
+    root = ET.parse(ROOT / spec['flat_urdf'] if spec.get('flat_urdf') else source / spec['urdf']).getroot()
+    materials = material_colors(source, spec, root)
     parents = {joint.find('child').get('link'): joint for joint in root.findall('joint')}
     transforms = {'base_footprint': np.eye(4)}
 
@@ -113,17 +130,23 @@ def visuals(name='jetacker', reduced=True):
     result = []
     for link in root.findall('link'):
         for index, visual in enumerate(link.findall('visual')):
-            mesh = visual.find('geometry/mesh')
+            geometry = visual.find('geometry')
+            mesh = geometry.find('mesh') if geometry is not None else None
             if mesh is None:
-                raise ValueError(f'{name}: expected a mesh visual in the selected chassis')
-            filename = mesh.get('filename')
-            if not filename.startswith(prefix):
-                raise ValueError(f'Unexpected mesh package: {filename}')
-            path = (source / filename[len(prefix):]).resolve()
-            if not path.is_relative_to(source) or not path.is_file():
-                raise ValueError(f'Missing or invalid mesh: {path}')
-            if display is not None and (display / path.relative_to(source)).is_file():
-                path = display / path.relative_to(source)
+                shape = primitive(geometry) if geometry is not None else None
+                if shape is None:
+                    raise ValueError(f'{name}: expected a mesh, box, cylinder or sphere visual')
+                shape = {'type': shape[0], 'size': shape[1]}
+            else:
+                filename = mesh.get('filename')
+                if not filename.startswith(prefix):
+                    raise ValueError(f'Unexpected mesh package: {filename}')
+                path = (source / filename[len(prefix):]).resolve()
+                if not path.is_relative_to(source) or not path.is_file():
+                    raise ValueError(f'Missing or invalid mesh: {path}')
+                if display is not None and (display / path.relative_to(source)).is_file():
+                    path = display / path.relative_to(source)
+                shape = {'type': 'mesh', 'file': str(path), 'scale': mesh.get('scale', '1 1 1')}
             transform = link_transform(link.get('name')) @ origin(visual.find('origin'))
             material = visual.find('material')
             color = [.5, .5, .5, 1]
@@ -132,9 +155,17 @@ def visuals(name='jetacker', reduced=True):
                 color = ([float(x) for x in inline.get('rgba').split()] if inline is not None
                          else materials.get(material.get('name'), color))
             result.append({'name': f"{spec['geom_prefix']}_{link.get('name')}_{index}", 'link': link.get('name'),
-                           'file': str(path), 'scale': mesh.get('scale', '1 1 1'),
-                           'transform': transform, 'rgba': color})
+                           **shape, 'transform': transform, 'rgba': color})
     return result
+
+
+def local_vertices(visual):
+    """Visual points in the visual's own frame; primitives use their bounding-box corners."""
+    if visual['type'] == 'mesh':
+        return stl_vertices(visual['file']) * [float(x) for x in visual['scale'].split()]
+    size = visual['size']
+    half = {'box': size, 'cylinder': [size[0], size[0], size[1]], 'sphere': size * 3}[visual['type']]
+    return np.array([[sx, sy, sz] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]) * half
 
 
 def stl_vertices(path):
@@ -153,8 +184,7 @@ def mesh_extent(name):
     """Largest horizontal distance (m) from base_footprint to any source visual vertex."""
     extent = 0.
     for visual in visuals(name, reduced=False):
-        vertices = stl_vertices(visual['file']) * [float(x) for x in visual['scale'].split()]
-        world = vertices @ visual['transform'][:3, :3].T + visual['transform'][:3, 3]
+        world = local_vertices(visual) @ visual['transform'][:3, :3].T + visual['transform'][:3, 3]
         extent = max(extent, float(np.max(np.linalg.norm(world[:, :2], axis=1))))
     return extent
 
@@ -162,7 +192,8 @@ def mesh_extent(name):
 def add_assets(asset, names=('jetacker',)):
     for name in dict.fromkeys(names):
         for visual in visuals(name):
-            ET.SubElement(asset, 'mesh', name=visual['name'], file=visual['file'], scale=visual['scale'])
+            if visual['type'] == 'mesh':
+                ET.SubElement(asset, 'mesh', name=visual['name'], file=visual['file'], scale=visual['scale'])
 
 
 def attach(body, cid, color, name='jetacker', *, body_height=.13):
@@ -173,7 +204,9 @@ def attach(body, cid, color, name='jetacker', *, body_height=.13):
         quaternion = np.zeros(4)
         mujoco.mju_mat2Quat(quaternion, transform[:3, :3].flatten())
         rgba = color if visual['link'] == accent else visual['rgba']
-        ET.SubElement(body, 'geom', name=f"car{cid}_{visual['name']}", type='mesh',
-                      mesh=visual['name'], pos=' '.join(map(str, position)),
+        shape = ({'mesh': visual['name']} if visual['type'] == 'mesh'
+                 else {'size': ' '.join(map(str, visual['size']))})
+        ET.SubElement(body, 'geom', name=f"car{cid}_{visual['name']}", type=visual['type'],
+                      **shape, pos=' '.join(map(str, position)),
                       quat=' '.join(map(str, quaternion)), rgba=' '.join(map(str, rgba)),
                       contype='0', conaffinity='0', mass='0', group='4')

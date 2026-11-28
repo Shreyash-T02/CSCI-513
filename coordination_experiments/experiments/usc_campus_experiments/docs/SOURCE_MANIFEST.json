@@ -1623,6 +1623,66 @@
       "sha256": "b3e9b148837cebb9b09755f7782838e41b435dd920b42b3deeeb279263f4fbce"
     },
     {
+      "path": "assets/robot_flat/limo_ackerman.urdf",
+      "bytes": 9338,
+      "sha256": "0f098f9b7320896c8c9c3af2cbc4d76d98284ee87bebb9fc387141cf04142d46"
+    },
+    {
+      "path": "assets/robot_flat/turtlebot3_waffle_pi.urdf",
+      "bytes": 6643,
+      "sha256": "5a85e73204757f3b91e63bbf71ff46655c93f58e6cfdfd3ddde0ec8295f17f57"
+    },
+    {
+      "path": "assets/robot_limo/meshes/limo_base.stl",
+      "bytes": 37789534,
+      "sha256": "a81645b4993623216b0d84e3cd5e7e447bc471fe701c5f54f6e91050b61db66f"
+    },
+    {
+      "path": "assets/robot_limo/meshes/limo_wheel.stl",
+      "bytes": 7014584,
+      "sha256": "16950c56148b1bac41b04053d09de5027cde137c983bb65f0dd4a93a9ab1dccf"
+    },
+    {
+      "path": "assets/robot_limo/package.xml",
+      "bytes": 875,
+      "sha256": "2458fd5d537e6ebd99b48203f843d3b897c07e3ec8b23bd7fcbc61f5c09f43d5"
+    },
+    {
+      "path": "assets/robot_limo/urdf/limo_ackerman.gazebo",
+      "bytes": 2409,
+      "sha256": "a423d102aa42e08dcf014052e00b3dcbabe6b2d54a5145b69f548d07bf34d312"
+    },
+    {
+      "path": "assets/robot_limo/urdf/limo_ackerman.xacro",
+      "bytes": 5077,
+      "sha256": "f424cbe73cecd110b80b2ebbd25f9320ac2cef5b8cc976d96520e89da602b885"
+    },
+    {
+      "path": "assets/robot_limo/urdf/limo_gazebo.gazebo",
+      "bytes": 5880,
+      "sha256": "fa7792bf95e2fe49b9633a02d9a7e57a9b0070cc58274f3ec67e4da184179e7f"
+    },
+    {
+      "path": "assets/robot_limo/urdf/limo_steering_hinge.xacro",
+      "bytes": 4533,
+      "sha256": "4b697eb4671ea03c1c00725261c713d5f7811e43aa1babd7a803c1239666d16b"
+    },
+    {
+      "path": "assets/robot_limo/urdf/limo_xacro.xacro",
+      "bytes": 6249,
+      "sha256": "40d5b6e9ca4b76e4cc52a1733f2038c43d2f3a825d9cb8dd8bbf9a6d52990ba3"
+    },
+    {
+      "path": "assets/robot_limo_visual/meshes/limo_base.stl",
+      "bytes": 795434,
+      "sha256": "659e3a7d098eb6b0322e91539de7001723b52e2af811a1759b125513bb422585"
+    },
+    {
+      "path": "assets/robot_limo_visual/meshes/limo_wheel.stl",
+      "bytes": 809384,
+      "sha256": "ee33698f095b8dcb9b94140fb1ab024e8fb89d0865458ea412eb3d7f2ea1b2b9"
+    },
+    {
       "path": "assets/robot_mentorpi/launch/display.launch.py",
       "bytes": 3147,
       "sha256": "5729563ca04646b20db6d883c0d9ae0c0e50a01b59d96edc0ceeb8171d24e320"
@@ -2028,6 +2088,56 @@
       "sha256": "3dbbb155a81bae537ef67c20ebdaddd61112d44110acea63d6def692893daae4"
     },
     {
+      "path": "assets/robot_turtlebot3/LICENSE",
+      "bytes": 11361,
+      "sha256": "f9946796a8a5bd5981565142fa42e3b0cc36aef6f80e86beaf5905b3c0fef1b5"
+    },
+    {
+      "path": "assets/robot_turtlebot3/meshes/bases/waffle_pi_base.stl",
+      "bytes": 7878884,
+      "sha256": "706230121a287ff953c4c84d344014a147fc27615b0e95221aaf04cb0dca7e42"
+    },
+    {
+      "path": "assets/robot_turtlebot3/meshes/sensors/lds.stl",
+      "bytes": 728384,
+      "sha256": "98f0bd7046159f83caab9509293112ef13534368535669124b91b5114c3132f6"
+    },
+    {
+      "path": "assets/robot_turtlebot3/meshes/wheels/left_tire.stl",
+      "bytes": 1083684,
+      "sha256": "578c9452ee51c2f71e5e6723b503d784e58a6ac317fa53ee308e645f204c8d6a"
+    },
+    {
+      "path": "assets/robot_turtlebot3/meshes/wheels/right_tire.stl",
+      "bytes": 1083684,
+      "sha256": "407aaf271ba7051c6186b220e1dc36b2a6eca688fced66a3347f49747b684596"
+    },
+    {
+      "path": "assets/robot_turtlebot3/package.xml",
+      "bytes": 957,
+      "sha256": "6c208f957addb35bbf2ee2abc1da354796d638b63da1d7d95ade693403bdcbb6"
+    },
+    {
+      "path": "assets/robot_turtlebot3/urdf/turtlebot3_waffle_pi.urdf",
+      "bytes": 7431,
+      "sha256": "33c201d21492246e9eba8ecd7f1ca9ae4bd7c88a1da5bc360584002ba61ab9ce"
+    },
+    {
+      "path": "assets/robot_turtlebot3_visual/meshes/bases/waffle_pi_base.stl",
+      "bytes": 720984,
+      "sha256": "da0258e86f0219f3fa6fcccaa70bf351d9899557cb9127bb259b0b15a10a96f2"
+    },
+    {
+      "path": "assets/robot_turtlebot3_visual/meshes/wheels/left_tire.stl",
+      "bytes": 975384,
+      "sha256": "1d689602611fa48b0ed1a11732f398071aa3fce192ceb5672a3900d644cb6020"
+    },
+    {
+      "path": "assets/robot_turtlebot3_visual/meshes/wheels/right_tire.stl",
+      "bytes": 975384,
+      "sha256": "eca5479f4181d9de91e6c86518df8ed939437ab1f0a20e04fe92bcae19f52d09"
+    },
+    {
       "path": "data/pointcloud/usc_pointcloud.laz",
       "bytes": 60230730,
       "sha256": "9fc269647a9938b8ff23e1a63d560624c7efb89693ef81af8289b75634ec1f5f"
@@ -2190,11 +2300,21 @@
       "date": "2026-11-24",
       "change": "Merge MentorPi/mixed-fleet support with explicit lane contract; propagate each car radius through controller, physics and preflight",
       "upstream_commit": "76aa3837fb32716a8e2dd9c4893873a2044ad9e9"
+    },
+    {
+      "date": "2026-11-27",
+      "change": "Mixed fleet cars 1 and 2 replaced: MentorPi Mecanum/Ackermann -> TurtleBot3 Waffle Pi (0.22 m) and AgileX LIMO Ackermann (0.19 m); importer reads flattened URDFs and box/cylinder/sphere visuals. MentorPi entries remain in the catalog.",
+      "numeric_safety_bounds_changed": false
     }
   ],
   "robot_sources": {
     "assets/robot_mentorpi": "Unmodified copy of 'Robot_Description files/Robot_we_are_going_to_buy' (mentorpi_description, commit 7c42310).",
     "assets/robot_mentorpi_visual": "Display-only meshes derived by tools/reduce_robot_meshes.py (vertex clustering to <=20,000 faces); footprints are measured on the source meshes.",
-    "config/robots.yaml": "Robot catalog and fleets; car geometry only, controller and limits unchanged."
+    "config/robots.yaml": "Robot catalog and fleets; car geometry only, controller and limits unchanged.",
+    "assets/robot_turtlebot3": "Unmodified subset of ROBOTIS-GIT/turtlebot3 turtlebot3_description (humble branch, commit 90a68bd2e3c61c12966779da89d8eeaec82730e9, Apache-2.0): package.xml, LICENSE, the Waffle Pi URDF and the four STL meshes it references.",
+    "assets/robot_limo": "Unmodified subset of agilexrobotics/limo_ros2 limo_description (commit dcc5a8637f83236ed6778af86ad826e46a20cd92): package.xml, the Ackermann Xacro chain and the upstream STL meshes (the DAE copies are omitted; MuJoCo cannot load them). Upstream declares no license (package.xml: TODO).",
+    "assets/robot_flat": "Literal URDFs expanded from the TurtleBot3 and LIMO sources by tools/flatten_robot_urdfs.py (PyPI xacro); LIMO DAE references point at the same-named upstream STL at scale 0.001.",
+    "assets/robot_turtlebot3_visual": "Display-only meshes derived by tools/reduce_robot_meshes.py (vertex clustering to <=20,000 faces); footprints are measured on the source meshes.",
+    "assets/robot_limo_visual": "Display-only meshes derived by tools/reduce_robot_meshes.py (vertex clustering to <=20,000 faces); footprints are measured on the source meshes."
   }
 }

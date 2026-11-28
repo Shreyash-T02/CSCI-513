@@ -2,7 +2,7 @@
 """Write display copies of oversized robot meshes by vertex clustering.
 
 MuJoCo rejects STL files above 200,000 faces, and the MentorPi mecanum rollers
-exceed that. Source packages stay unchanged; reduced copies go to the robot's
+and the LIMO base exceed that. Source packages stay unchanged; reduced copies go to the robot's
 `visual_meshes` folder (config/robots.yaml) under the same relative path, and the
 importer prefers them. Footprint radii are measured on the original meshes.
 """
@@ -49,11 +49,15 @@ def write_stl(path, vertices, faces):
 
 
 report = []
+done = set()
 for name, spec in robot_visuals.catalog()['robots'].items():
     if not spec.get('visual_meshes'):
         continue
     source, target = ROOT / spec['source'], ROOT / spec['visual_meshes']
     for visual in robot_visuals.visuals(name, reduced=False):
+        if visual['type'] != 'mesh' or visual['file'] in done:
+            continue
+        done.add(visual['file'])
         original = Path(visual['file'])
         corners = robot_visuals.stl_vertices(original)
         if len(corners) // 3 <= args.max_faces:
@@ -68,5 +72,6 @@ for name, spec in robot_visuals.catalog()['robots'].items():
         out = target / original.relative_to(source)
         write_stl(out, *reduced)
         report.append({'source': str(original.relative_to(ROOT)), 'copy': str(out.relative_to(ROOT)),
-                       'faces': [len(faces), len(reduced[1])], 'cell_mm': round(cell * 1e3, 3)})
+                       'faces': [len(faces), len(reduced[1])],
+                       'cell_mm': round(cell * float(visual['scale'].split()[0]) * 1e3, 3)})
 print(json.dumps(report, indent=2))

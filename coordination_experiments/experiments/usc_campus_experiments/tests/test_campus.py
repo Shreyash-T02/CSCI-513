@@ -146,10 +146,11 @@ class CampusTests(unittest.TestCase):
         scenario, extra = definition('hard_brake')
         params = load_params(ROOT / 'config/params.yaml')
         model = mujoco.MjModel.from_xml_string(build_model_xml(scenario, extra, params, fleet='mixed'))
-        for cid, prefix in enumerate(('shaili', 'mentorpi_mecanum', 'mentorpi_acker')):
+        for cid, prefix in enumerate(('shaili', 'turtlebot3_waffle_pi', 'limo_acker')):
             self.assertGreaterEqual(model.geom(f'car{cid}_{prefix}_base_link_0').id, 0)
+        self.assertEqual(model.geom('car2_limo_acker_laser_link_0').type, mujoco.mjtGeom.mjGEOM_CYLINDER)
         exp = experiment('hard_brake', backend='lane_qp', fleet='mixed')
-        radii = {0: .20, 1: .15, 2: .15}
+        radii = {0: .20, 1: .22, 2: .19}
         for cid, radius in radii.items():
             self.assertAlmostEqual(float(exp.model.geom(f'car{cid}_collision').size[0]), radius)
             self.assertAlmostEqual(exp.runners[cid].agent.radius, radius)

@@ -3,7 +3,10 @@
 # collision cylinder and the evaluator; null means params.yaml vehicle.radius. It
 # must cover every visual vertex of the robot (tests check this). Every car runs the
 # same coordination/CBF algorithm and the same params.yaml limits; only geometry
-# differs. Measured mesh extents: JetAcker 0.2008 m, both MentorPi variants 0.1286 m.
+# differs. Measured mesh extents: JetAcker 0.2008 m, both MentorPi variants 0.1286 m,
+# TurtleBot3 Waffle Pi 0.2192 m, LIMO Ackermann 0.1828 m (all about base_footprint).
+# flat_urdf, when set, is the literal URDF that tools/flatten_robot_urdfs.py expands
+# from the Xacro `urdf`; the importer reads it instead of the source file.
 robots:
   jetacker:
     label: JetAcker (Shaili)
@@ -32,6 +35,26 @@ robots:
     geom_prefix: mentorpi_acker
     accent_link: base_link
     footprint_radius: 0.15
+  turtlebot3_waffle_pi:
+    label: TurtleBot3 Waffle Pi
+    source: assets/robot_turtlebot3
+    urdf: urdf/turtlebot3_waffle_pi.urdf
+    flat_urdf: assets/robot_flat/turtlebot3_waffle_pi.urdf   # ${namespace} link prefixes expanded
+    package: turtlebot3_description
+    visual_meshes: assets/robot_turtlebot3_visual
+    geom_prefix: turtlebot3_waffle_pi
+    accent_link: base_link
+    footprint_radius: 0.22     # base_footprint sits on the wheel axle, 0.064 m ahead of the chassis centre
+  limo_acker:
+    label: AgileX LIMO Ackermann
+    source: assets/robot_limo
+    urdf: urdf/limo_ackerman.xacro
+    flat_urdf: assets/robot_flat/limo_ackerman.urdf          # DAE visuals mapped to upstream STL copies
+    package: limo_description
+    visual_meshes: assets/robot_limo_visual                  # base mesh exceeds MuJoCo's STL limit
+    geom_prefix: limo_acker
+    accent_link: base_link
+    footprint_radius: 0.19
 fleets:
   uniform: [jetacker, jetacker, jetacker]
-  mixed: [jetacker, mentorpi_mecanum, mentorpi_acker]
+  mixed: [jetacker, turtlebot3_waffle_pi, limo_acker]

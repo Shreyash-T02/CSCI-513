@@ -84,8 +84,8 @@ all running the same coordination/CBF algorithm and `params.yaml` limits:
 | Car | Robot | Source | Footprint radius |
 |---|---|---|---:|
 | 0 | JetAcker (Shaili) | `assets/robot_shaili` | 0.20 m (`params.yaml`) |
-| 1 | MentorPi Mecanum | `assets/robot_mentorpi`, `urdf/mecanum.xacro` | 0.15 m |
-| 2 | MentorPi Ackermann | `assets/robot_mentorpi`, `urdf/ack.xacro` | 0.15 m |
+| 1 | TurtleBot3 Waffle Pi | `assets/robot_turtlebot3`, `urdf/turtlebot3_waffle_pi.urdf` | 0.22 m |
+| 2 | AgileX LIMO Ackermann | `assets/robot_limo`, `urdf/limo_ackerman.xacro` | 0.19 m |
 
 ```bash
 ../../.venv/bin/python run.py --scene merge --backend legacy --fleet mixed --viewer
@@ -94,26 +94,48 @@ all running the same coordination/CBF algorithm and `params.yaml` limits:
 The default `--fleet uniform` keeps three JetAckers and the recorded baselines.
 Each car's radius feeds its own agent (and so the radius peers receive in its
 state messages), its collision cylinder, and the evaluator's pairwise gaps,
-region occupancy and surface checks. The MentorPi radius covers its meshes'
-0.1286 m horizontal extent. Only geometry is imported: every car keeps the
-same planar holonomic plant, so mecanum versus Ackermann drive is not modelled.
-Fleets and robots are listed in `config/robots.yaml`. MentorPi wheel and camera
-meshes are shown through reduced copies in `assets/robot_mentorpi_visual`
-(`tools/reduce_robot_meshes.py`) because the mecanum rollers exceed MuJoCo's
-200,000-face STL limit. Results go under `results/fleet_mixed/`.
+region occupancy and surface checks. Radii cover the meshes' horizontal extent
+about `base_footprint`: TurtleBot3 0.2192 m (its `base_footprint` is on the
+wheel axle, 0.064 m ahead of the chassis centre) and LIMO 0.1828 m. Only
+geometry is imported: every car keeps the same planar holonomic plant, so
+differential versus Ackermann drive is not modelled.
 
-Seed 3, Nov 22. Minimum body gap, uniform → mixed; both backends gave the same
-numbers except braking:
+The TurtleBot3 files are an unmodified subset of ROBOTIS `turtlebot3_description`
+(humble, `90a68bd`, Apache-2.0); the LIMO files are an unmodified subset of
+AgileX `limo_ros2/limo_description` (`dcc5a86`, which declares no license).
+`tools/flatten_robot_urdfs.py` (needs `pip install xacro`) expands both into
+`assets/robot_flat/`, pointing LIMO's COLLADA visuals at the upstream STL copies
+of the same geometry. The importer also reads URDF box/cylinder/sphere visuals
+(LIMO's lidar and depth camera). Large meshes are shown through reduced copies in
+`assets/robot_*_visual` (`tools/reduce_robot_meshes.py`); the LIMO base exceeds
+MuJoCo's 200,000-face STL limit. The MentorPi variants remain in
+`config/robots.yaml`. Results go under `results/fleet_mixed/`.
 
-| Scene | Uniform | Mixed | Result (mixed) |
-|---|---:|---:|---|
-| Intersection | 2.037 m | 2.137 m | PASS |
-| Delayed requests, 150 ms | 1.504 m | 1.554 m | PASS |
-| Braking, lane_qp | 0.371 m | 0.373 m | PASS |
-| Braking, legacy | 0.245 m | 0.270 m | FAIL: clearance (unchanged verdict) |
-| Merge | 1.098 m | 1.150 m | PASS |
+Seed 3, Nov 27. Minimum body gap, uniform → mixed. Both backends gave the same
+numbers except where a row names one. Uniform numbers are unchanged.
 
-![Car 0 JetAcker, car 1 MentorPi Mecanum, car 2 MentorPi Ackermann](../../docs/figures/mixed_fleet.png)
+| Map | Scene | Uniform | Mixed | Result (mixed) |
+|---|---|---:|---:|---|
+| Full | Intersection | 2.037 m | 2.027 m | PASS |
+| Full | Delayed requests, 150 ms | 1.504 m | 2.027 m | PASS |
+| Full | Braking, lane_qp | 0.371 m | 0.372 m | PASS |
+| Full | Braking, legacy | 0.245 m | 0.258 m | FAIL: clearance (unchanged verdict) |
+| Full | Merge | 1.098 m | 1.088 m | PASS |
+| 1:10 | Intersection | 0.402 m | 0.412 m | PASS |
+| 1:10 | Delayed requests, legacy | 0.397 m | 0.411 m | PASS |
+| 1:10 | Delayed requests, lane_qp | 0.397 m | 0.700 m | FAIL: no car finishes (deadlock) |
+| 1:10 | Braking, lane_qp | 0.371 m | 0.372 m | PASS |
+| 1:10 | Braking, legacy | 0.245 m | 0.258 m | FAIL: clearance (unchanged verdict) |
+
+The 1:10 delayed-requests lane_qp failure is safe (no contact or region overlap)
+but incomplete. The TurtleBot's larger radius gives it the first grant. It stops
+inside the junction 0.70 m from the LIMO waiting at its stop line, with
+`backup_tubes_overlap`, and the LIMO cannot enter until the TurtleBot leaves.
+Holding everything else fixed, the case passes while car 1 + car 2 radii total
+≤ 0.405 m and stalls from 0.41 m (0.22 + 0.19). The MentorPi fleet (0.30 m)
+passed. Radii are not shrunk below the meshes to recover the result.
+
+![Car 0 JetAcker, car 1 TurtleBot3 Waffle Pi, car 2 AgileX LIMO Ackermann](../../docs/figures/mixed_fleet.png)
 
 ## Clouds and checks
 

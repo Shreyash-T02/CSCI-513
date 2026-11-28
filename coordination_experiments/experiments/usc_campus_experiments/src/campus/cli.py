@@ -69,7 +69,7 @@ def main(argv=None):
     import yaml
     fleets = tuple(yaml.safe_load((ROOT / 'config/robots.yaml').read_text())['fleets'])
     parser.add_argument('--fleet', choices=fleets, default='uniform',
-                        help='robot geometry per car from config/robots.yaml (mixed: JetAcker, MentorPi Mecanum, MentorPi Ackermann)')
+                        help='robot geometry per car from config/robots.yaml (mixed: JetAcker, TurtleBot3 Waffle Pi, AgileX LIMO Ackermann)')
     parser.add_argument('--viewer', action='store_true')
     parser.add_argument('--graphics', choices=('auto', 'system', 'nvidia'),
                         default=os.environ.get('COORD_GRAPHICS', 'auto'),
