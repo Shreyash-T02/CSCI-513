@@ -68,6 +68,7 @@ class Tests:
     def view(self):
         return {"state": self.state, "reason": self.reason, "error": self.error,
                 "scenarios": self.c["scenarios"], "variants": self.c["variants"],
+                "sites": [s["name"] for s in self.c.get("sites", [])],
                 "prep": None if not self.prep else {k: self.prep[k] for k in
                         ("scenario", "variant", "source", "preflight", "clear", "blocked_n", "rotate_deg", "geometry")},
                 "result": self.result and {k: v for k, v in self.result.items() if k != "frames"}}
@@ -97,16 +98,19 @@ class Tests:
             "switch to Drive and tick Arm before Start")
         return items
 
-    def check(self, scenario, variant, source):
+    def check(self, scenario, variant, source, place=None):
         try:
-            self._check(scenario, variant, source)
+            self._check(scenario, variant, source, place)
         except Exception as e:                  # show it on the page instead of dying in the thread
             import traceback
             traceback.print_exc()
             self.prep, self.state, self.reason = None, "idle", f"check space failed: {e!r}"
             self.app.ev("tests", "error", self.reason)
 
-    def _check(self, scenario, variant, source):
+    def site(self, name):
+        return next((s for s in self.c.get("sites", []) if s["name"] == name), None)
+
+    def _check(self, scenario, variant, source, place=None):
         if self.running:
             return
         a = self.app
@@ -118,8 +122,19 @@ class Tests:
             a.ev("tests", "error", self.reason)
             return
         pre = self.preflight(source)
+        site = self.site(place) if source == "twin" else None
         # where car 0 starts = where the robot stands; scenario origin in campus coordinates
-        if source == "twin":
+        if site is not None:
+            # on the road: the scenario's conflict box sits on the intersection, lanes along the roads
+            b = next(iter(run.sc.boxes.values()))
+            centre = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0.0)
+            C_site = compose((site["x"], site["y"], math.radians(site["yaw_deg"])), inverse(centre))
+            here = compose(C_site, run.start0)
+            if a.twin is not None:
+                with a.lock:
+                    a.twin.set_pose(here)
+            map_start = None
+        elif source == "twin":
             if a.twin is not None:
                 here = a.twin.pose()
             else:                  # no twin: lay the scenario out from where the robot is drawn (or 0,0)
@@ -145,6 +160,8 @@ class Tests:
         cb, sb = math.cos(hyaw), math.sin(hyaw)
         if source == "twin" and a.twin is None:      # nothing to check against: plain simulation
             blocked_c, ok, rot, blocked = [], True, None, []
+        elif site is not None:     # on the road: campus objects (stop-sign poles, kerbs) are only shown
+            blocked_c, ok, rot, blocked = self.lanes_blocked(run, C, geo["radius"] + margin), True, None, []
         elif source == "twin":     # every car's lane against the campus (ghosts must not cross buildings)
             blocked_c = self.lanes_blocked(run, C, geo["radius"] + margin)
             ok = not blocked_c
@@ -171,7 +188,9 @@ class Tests:
         ready = ok and all(i["ok"] for i in pre if not i["name"].startswith("Drive mode"))
         self.state = "ready" if ready else "blocked"
         what = "campus obstacles" if source == "twin" else "lidar points"
-        self.reason = ("simulation only, no campus check (no twin here)" if source == "twin" and a.twin is None
+        self.reason = (f"on the road at {site['name']}" + (f" ({len(blocked_c)} lane points touch campus objects; twin only, the test runs)" if blocked_c else "")
+                       if site is not None else
+                       "simulation only, no campus check (no twin here)" if source == "twin" and a.twin is None
                        else "lanes clear" if ok else f"lane blocked by {len(blocked_c)} {what}"
                        + (f": turn {rot:+d} deg to fit" if rot is not None else ": no heading fits here"))
         self.result = None
@@ -329,6 +348,7 @@ class Tests:
         t_last_pose, last_stamp = time.monotonic(), None
         frozen_ref = None             # (t, x, y, yaw) when the robot was first commanded to move
         hold_since, self.holds, self.hold_s = None, 0, 0.0
+        block_since = None            # when a real obstacle entered the lane ahead
         why = None
         try:
             while not run.done:
@@ -366,9 +386,25 @@ class Tests:
                         hold_since = None
                     pose_scen = compose(inverse(self.T_map_scen), (pose["x"], pose["y"], pose["yaw"]))
                     hit = self._intrusion(pose_scen, run.w.bodies[0].s)
-                    if hit:
-                        why = f"obstacle in the lane at {hit} m (robot frame)"
-                        break
+                    if hit:            # something real in the lane ahead: stop, wait, go on when it is gone
+                        a.src.send_twist(0.0, 0.0, 0.0)
+                        frozen_ref = None
+                        if block_since is None:
+                            block_since = now
+                            a.ev("tests", "warn", f"obstacle in the lane at {hit} m (robot frame): robot held, scenario paused")
+                        elif now - block_since > self.c["obstacle_timeout_s"]:
+                            why = f"lane blocked for {now - block_since:.0f} s by an obstacle at {hit} m"
+                            break
+                        with a.lock:
+                            if self.live:
+                                self.live = dict(self.live, paused=f"obstacle in the lane at {hit} m")
+                        time.sleep(dt)
+                        nxt = time.monotonic()
+                        continue
+                    if block_since is not None:
+                        a.ev("tests", "info", f"lane clear again after {now - block_since:.1f} s: resumed")
+                        self.hold_s += now - block_since
+                        block_since = None
                 else:
                     why = self._watchdog(False, 0)
                     if why:

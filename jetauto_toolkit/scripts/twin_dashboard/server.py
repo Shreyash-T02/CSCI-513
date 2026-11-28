@@ -374,7 +374,7 @@ class App:
                 return {"t": "svc_log", "name": m.get("name"), "log": s.view(200)["log"] if s else []}
             elif a == "test_check":
                 threading.Thread(target=self.tests.check, args=(m["scenario"], m.get("variant", "full"),
-                                 m.get("source", "twin")), daemon=True).start()
+                                 m.get("source", "twin"), m.get("place")), daemon=True).start()
             elif a == "test_find":
                 threading.Thread(target=self.tests.find_space, args=(m["scenario"], m.get("variant", "full")),
                                  daemon=True).start()

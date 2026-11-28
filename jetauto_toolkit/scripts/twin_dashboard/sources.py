@@ -271,11 +271,21 @@ class FakeSource:
         r = 0.18
         if not (xmin + r < x < xmax - r and ymin + r < y < ymax - r):
             return True
-        return any(abs(x - bx) < h + r and abs(y - by) < h + r for bx, by, h in self.f["boxes"])
+        return any(abs(x - bx) < h + r and abs(y - by) < h + r for bx, by, h in self._boxes())
+
+    def _boxes(self):
+        """Static boxes plus the optional walker: a box going back and forth across the room."""
+        boxes = list(self.f["boxes"])
+        w = self.f.get("walker")
+        if w:
+            x, amp, period, h = w
+            boxes.append((x, amp * math.sin(2 * math.pi * (time.monotonic() - self.t0) / period), h))
+        return boxes
 
     def _scan_now(self):
         x0, y0, th = self.pose
         xmin, ymin, xmax, ymax = self.f["room"]
+        boxes = self._boxes()
         pts = []
         for i in range(360):
             a = math.radians(i)
@@ -284,7 +294,7 @@ class FakeSource:
             for t in ((xmin - x0) / dx if dx < 0 else (xmax - x0) / dx if dx > 0 else 1e9,
                       (ymin - y0) / dy if dy < 0 else (ymax - y0) / dy if dy > 0 else 1e9):
                 best = min(best, t)
-            for bx, by, h in self.f["boxes"]:
+            for bx, by, h in boxes:
                 for t in self._ray_box(x0, y0, dx, dy, bx - h, by - h, bx + h, by + h):
                     best = min(best, t)
             if best < 12.0:

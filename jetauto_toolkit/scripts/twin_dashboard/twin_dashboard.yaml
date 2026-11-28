@@ -158,6 +158,13 @@ tests:
   intrusion_ahead_m: 1.0      # watchdog: lane length ahead of the robot checked with the lidar
   intrusion_margin_m: 0.05    # watchdog: lidar point closer than radius + this to that lane = abort
   sim_speed: 1.0              # twin tests: 1 = real time, 2 = twice as fast
+  obstacle_timeout_s: 30.0    # robot test: something real in the lane ahead holds the robot; abort after this
+  # Twin tests run on the road here: the scenario's conflict box on the intersection centre, its
+  # x axis along the first road. Centre = the 4 stop signs of the 4-way stop (stop_signs.csv, x 0.1
+  # for the 1:10 map); Downey Way runs at -28 deg, Watt Way at +60 deg.
+  sites:
+    - {name: "Downey Way / Watt Way 4-way stop", x: -20.675, y: -13.345, yaw_deg: -28}
+  default_site: "Downey Way / Watt Way 4-way stop"
   search_radius_m: 15.0       # twin tests: "Find free space" looks this far from the robot
   search_step_m: 1.0          # grid step of that search
   search_turn_deg: 30         # headings tried at each spot
@@ -172,9 +179,11 @@ fake:
   # same delay as the real one, and the battery drains so the time-left estimate can be seen.
   # The room fits the robot-sized test scenarios; the robot starts at (0, 0) facing +x.
   room: [-1.0, -2.0, 8.0, 2.0]      # xmin, ymin, xmax, ymax of the walls (m, map frame)
-  boxes: [[2.0, 1.1, 0.25]]         # obstacles: x, y, half-size (m)
+  boxes: [[2.0, -1.5, 0.25]]        # obstacles: x, y, half-size (m); clear of every robot lane
   battery_start_v: 11.9
   battery_drain_v_per_min: 0.02
   lidar_noise_m: 0.01
   pose_stall_every_s: 0         # >0: the fake SLAM pose freezes every this many seconds ...
   pose_stall_s: 0.8             # ... for this long (tests the hold-and-resume watchdog)
+  walker: []                    # [x, amplitude, period_s, half-size]: a box crossing the room
+                                # (e.g. [1.3, 1.6, 14, 0.15]: tests the obstacle hold)

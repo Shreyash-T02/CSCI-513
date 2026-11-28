@@ -21,16 +21,26 @@ const lockPill = (s) => { const [c, t] = LOCK[s] || LOCK.NONE; return `<span cla
 function connect() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.t === 'status') onStatus(m);
-    else if (m.t === 'pose') onPose(m);
-    else if (m.t === 'scan') onScan(m);
-    else if (m.t === 'pong') onPong(m);
-    else if (m.t === 'svc_log') showSvcLog(m);
-    else if (m.t === 'test_result' && m.result) onResult(m.result);
+    let m;
+    try {
+      m = JSON.parse(e.data);
+      if (m.t === 'status') onStatus(m);
+      else if (m.t === 'pose') onPose(m);
+      else if (m.t === 'scan') onScan(m);
+      else if (m.t === 'pong') onPong(m);
+      else if (m.t === 'svc_log') showSvcLog(m);
+      else if (m.t === 'test_result' && m.result) onResult(m.result);
+    } catch (err) { pageError(m && m.t, err); }      // one bad message never stops the page
   };
   ws.onopen = () => send({ t: 'test_result' });
   ws.onclose = () => { $('rtt').textContent = 'offline'; setTimeout(connect, 1000); };
+}
+let errCount = 0;
+function pageError(where, err) {
+  errCount += 1;
+  console.error(where, err);
+  $('pageErr').textContent = `page: ${errCount} display error(s), last in ${where || 'render'}: ${err && err.message ? err.message : err} (the robot is not affected)`;
+  $('pageErr').classList.remove('hide');
 }
 const send = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const pings = {};
@@ -89,7 +99,10 @@ function onStatus(s) {
   $('logDir').textContent = `Session logs: ${s.log_dir}`;
   $('events').innerHTML = s.events.slice().reverse().map((e) =>
     `<div class="ev ${e.severity}"><span class="s">${e.time}</span><span class="src">${esc(e.source)}</span><span>${esc(e.why)}</span></div>`).join('');
-  if (s.twin_error) { $('twinMsg').textContent = `Twin not running: ${s.twin_error}`; $('twinMsg').classList.remove('hide'); }
+  if (s.twin_error) {                 // no campus here: a small note in the corner, never over the robot
+    $('twinMsg').textContent = `No campus twin here: ${s.twin_error}. Grid = SLAM map, 1 square = 0.5 m.`;
+    $('twinMsg').classList.add('corner'); $('twinMsg').classList.remove('hide');
+  }
   renderTests(s.tests);
 }
 
@@ -129,7 +142,8 @@ document.querySelectorAll('#tSource button').forEach((b) => b.onclick = () => {
   document.querySelectorAll('#tSource button').forEach((x) => x.classList.toggle('on', x === b));
   renderTests(lastTests);
 });
-$('tCheck').onclick = () => send({ t: 'test_check', scenario: $('tScen').value, variant: $('tVar').value, source: tSource });
+$('tCheck').onclick = () => send({ t: 'test_check', scenario: $('tScen').value, variant: $('tVar').value, source: tSource,
+  place: tSource === 'twin' && $('tPlace').value !== 'here' ? $('tPlace').value : null });
 $('tStart').onclick = () => { stopReplay(); send({ t: 'test_start' }); };
 $('tStop').onclick = () => send({ t: 'test_stop' });
 $('tRotate').onclick = () => send({ t: 'test_rotate', deg: +$('tRotate').dataset.deg });
@@ -140,6 +154,8 @@ function renderTests(T) {
   lastTests = T;
   if (!optsFilled) {
     $('tScen').innerHTML = T.scenarios.map((s) => `<option>${esc(s)}</option>`).join('');
+    $('tPlace').innerHTML = (T.sites || []).map((s) => `<option>${esc(s)}</option>`).join('') +
+      '<option value="here">Where the twin robot is now</option>';
     $('tVar').innerHTML = T.variants.map((v) => `<option value="${v}">${v === 'full' ? 'full (lock + CBF + margin)' : v + ' (ablation)'}</option>`).join('');
     optsFilled = true;
   }
@@ -147,6 +163,7 @@ function renderTests(T) {
     ? (noTwin ? 'Simulation only (team fastsim + coord_core, no campus here); nothing physical moves.'
               : 'The robot is simulated in the campus twin; nothing physical moves.')
     : 'The real robot drives its lane while ghost cars are simulated. Needs Drive mode + Arm.';
+  $('tPlaceWrap').classList.toggle('hide', tSource !== 'twin');
   const running = T.state === 'running', p = T.prep;
   const ready = T.state === 'ready' && p && p.source === tSource;
   $('tStart').disabled = !ready || running;
@@ -367,7 +384,8 @@ loadScene().catch((e) => {
   const grid = new THREE.GridHelper(40, 80, 0x7a8796, 0xaab6c3); grid.rotation.x = Math.PI / 2; scene.add(grid);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: 0xdfe6ee }));
   floor.position.z = -0.002; scene.add(floor);
-  $('twinMsg').textContent = `No campus twin here (runs on the Mac): grid = SLAM map, 1 square = 0.5 m. ${e}`;
+  $('twinMsg').textContent = 'No campus twin here: grid = SLAM map, 1 square = 0.5 m.';
+  $('twinMsg').classList.add('corner');
   $('twinMsg').classList.remove('hide');
   setView(view);
 });
@@ -410,7 +428,7 @@ function carObject(id) {
       group.add(body);
     }
   }
-  if (noTwin && id !== 0) {             // no robot model without the twin: a tinted box per car
+  if (noTwin) {                         // no robot model without the twin: a tinted box per car
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.12), new THREE.MeshLambertMaterial({ color }));
     box.position.z = 0.06; group.add(box);
   }
@@ -550,6 +568,8 @@ function setView(v) {
 }
 document.querySelectorAll('#viewBtns button[data-view]').forEach((b) => b.onclick = () => setView(b.dataset.view));
 function robotPose() {
+  const c0 = lastPose && lastPose.test && lastPose.test.cars.find((c) => c.id === 0);
+  if (c0) return [c0.x, c0.y, c0.yaw];
   if (lastPose && lastPose.twin) return lastPose.twin;
   if (lastPose && lastPose.real) return lastPose.real;          // no twin: follow the real robot
   return sceneInfo ? sceneInfo.home : [0, 0, 0];
@@ -624,9 +644,11 @@ function resize() {
   }
 }
 function frame() {
-  resize(); updateCamera(); renderer.render(scene, camera);
-  if (!document.hidden && $('tab-sensors').classList.contains('on')) drawGyro();
-  requestAnimationFrame(frame);
+  try {
+    resize(); updateCamera(); renderer.render(scene, camera);
+    if (!document.hidden && $('tab-sensors').classList.contains('on')) drawGyro();
+  } catch (err) { pageError('3D view', err); }
+  requestAnimationFrame(frame);                    // keep drawing even after an error
 }
 connect();
 frame();
