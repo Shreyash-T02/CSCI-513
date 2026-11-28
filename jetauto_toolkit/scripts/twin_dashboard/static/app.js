@@ -579,16 +579,27 @@ function robotPose() {
 }
 // During a test the whole scenario is shown from above: Chase only looked ahead of the robot, so the
 // ghosts coming from the sides or from behind were never on screen (Nov 28: "ghosts not moving").
-function scenarioFit() {                // [x, y, height] that frames every lane of the running test
+function scenarioFit() {                // [x, y, height, upx, upy]: frames the running test from above
   const g = window.__geo;
   if (!g || !g.paths) return null;
-  // a floor scenario's projected rectangle is shown exactly (no margin), else every lane with a margin
-  const pts = g.frame ? g.frame : [].concat(...Object.values(g.paths)), pad = g.frame ? 0 : 0.8;
+  const aspect = camera.aspect || 1.5;
+  if (g.frame) {
+    // floor picture: its long side (the robot's direction) to the screen's right, filling the screen
+    // exactly, so the projected 9 x 5 ft matches the floor even when the road is turned on the map
+    const [p0, p1, p2] = g.frame;
+    const ex = [p1[0] - p0[0], p1[1] - p0[1]], ey = [p2[0] - p1[0], p2[1] - p1[1]];
+    const L = Math.hypot(ex[0], ex[1]), W = Math.hypot(ey[0], ey[1]);
+    const cx = (p0[0] + p2[0]) / 2, cy = (p0[1] + p2[1]) / 2;
+    const half = Math.max(L / 2 / aspect, W / 2);
+    return [cx, cy, half / Math.tan(30 * Math.PI / 180), ey[0] / W, ey[1] / W];
+  }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  for (const pts of Object.values(g.paths)) for (const [x, y] of pts) {
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
   if (!isFinite(x0)) return null;
-  const aspect = camera.aspect || 1.5, half = Math.max((x1 - x0) / 2 / aspect, (y1 - y0) / 2) + pad;
-  return [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(4, half / Math.tan(30 * Math.PI / 180))];
+  const half = Math.max((x1 - x0) / 2 / aspect, (y1 - y0) / 2) + 0.8;
+  return [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(4, half / Math.tan(30 * Math.PI / 180)), 0, 1];
 }
 let viewBeforeTest = null;              // the view to go back to when the test ends
 function followTest(testing) {
@@ -603,7 +614,7 @@ function updateCamera() {
   let pos, look;
   const testing = lastPose && lastPose.test;
   const fit = (testing || PROJECTOR) && view === 'top' ? scenarioFit() : null;
-  if (fit) { pos = [fit[0], fit[1] - 0.01, fit[2]]; look = [fit[0], fit[1], 0]; camera.fov = 60; }
+  if (fit) { pos = [fit[0] - 0.01 * fit[3], fit[1] - 0.01 * fit[4], fit[2]]; look = [fit[0], fit[1], 0]; camera.fov = 60; }
   else if (view === 'top') { const h = testing ? 7.5 : 9; pos = [x, y - 0.01, h]; look = [x, y, 0]; camera.fov = 60; }
   else if (view === 'chase') { pos = [x - 1.1 * c, y - 1.1 * s, 1.0]; look = [x + 0.6 * c, y + 0.6 * s, 0.05]; camera.fov = 60; }
   else { pos = [x + 0.12 * c, y + 0.12 * s, 0.22]; look = [x + 2 * c, y + 2 * s, 0.18]; camera.fov = 58; }

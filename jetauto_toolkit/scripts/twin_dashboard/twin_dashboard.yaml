@@ -156,9 +156,10 @@ drive:
 tests:
   # campus_*: 14-16 m lanes for filming on campus (robot waits 5-13 s, ~1-2 min per run); the rest are
   # the short robot-sized ones (2.8-6 m) for a hallway
-  # floor_*: fit the 9 x 5 ft (2.74 x 1.52 m) floor projection; campus_*: 14-16 m for outdoors
-  scenarios: [floor_cross_2, floor_intersection_4, floor_merge_2, campus_cross_2, campus_intersection_4, campus_merge_2, hil_cross_2, intersection_4_robot,
-              merge_2_robot, corridor_2_robot, intersection_N_robot]
+  # Only the 9 x 5 ft floor-projection scenarios (2.74 x 1.52 m): in each one the robot stands still at
+  # its line and a ghost goes first (robot_waits_for). The campus_* (14-16 m) and *_robot files are still
+  # in coord_dashboard/scenarios; add their names here to use them again.
+  scenarios: [floor_cross_2, floor_intersection_4, floor_merge_2, floor_corridor_2]
   variants: [full, cbf_only, cbf_no_margin, fifo_only]   # full = lock + CBF + margin; the rest are ablations
   robot_scenarios: scripts/coord_dashboard/scenarios      # robot-sized copies (searched before the repo's)
   delay: trace:config/traces/wifi_jetauto_20261108.txt    # inside the repo: measured Nov 8 Wi-Fi delays
@@ -171,6 +172,13 @@ tests:
   # robot's SLAM pose tied to its start there, so the laptop viewer (twin_dashboard.sh --view) draws the
   # real robot and the ghosts on the MuJoCo USC map. '' = lay it out where the robot is drawn (no map).
   robot_site: "Downey Way / Watt Way 4-way stop"
+  # Fairness (Nov 28 hardware-bias audit). The lock orders cars by (ETA, car id); the robot is car 0.
+  # seed: null = a fresh random seed every run (network delays, step order, clock offsets); a number
+  #   replays one run exactly (the seed is saved in result.json).
+  # async_mode: true = each car steps at its own random clock offset, so equal ETAs (and the car-id
+  #   tie-break that always favoured the robot) cannot happen. false = lockstep (robot wins every tie).
+  seed: null
+  async_mode: true
   check_space_required: false # false: Start works without Check space and a blocked lane does not stop it
                               # (Nov 28, indoor demo: we make the space safe ourselves); the in-run lidar
                               # hold, E-STOP and the other watchdogs stay on. true = old behaviour
@@ -213,3 +221,15 @@ fake:
   pose_stall_s: 0.8             # ... for this long (tests the hold-and-resume watchdog)
   walker: []                    # [x, amplitude, period_s, half-size]: a box crossing the room
                                 # (e.g. [1.3, 1.6, 14, 0.15]: tests the obstacle hold)
+
+# fairness_check.py: who enters the box first, over many runs, with a modelled real robot as car 0
+# (same code path as a hardware test). Results: <checkout>/jetauto_recordings/fairness/<time>/.
+fairness:
+  trials: 200                 # runs per scenario and setting
+  scenarios: [floor_cross_2, floor_intersection_4, floor_merge_2, floor_corridor_2]
+  placement_sigma_m: 0.02     # robot placed by hand: start error along and across the lane (1 sigma)
+  placement_yaw_deg: 2.0      # ... and heading error (1 sigma)
+  pose_noise_m: 0.005         # SLAM pose noise per update (1 sigma)
+  dead_time_s: 0.16           # command -> first motion (twin.dead_time_s, Nov 8 robot)
+  accel: 1.2                  # m/s^2 (twin.accel, Nov 8 robot)
+  max_sim_s: 30.0             # stop a run after this long without anyone entering the box

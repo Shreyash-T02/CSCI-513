@@ -1,24 +1,26 @@
-# Floor-projection merge (9 x 5 ft = 2.74 x 1.52 m picture, robot along the 2.74 m side).
-# Put the robot 0.15 m in from the left (short) edge, centred, facing along the long side. It drives
-# 0.5 m to its stop line and yields; the ghost comes in from the bottom edge, merges into the robot's
-# lane at 45 degrees about 1.7 m ahead and drives off the far edge; the robot follows (the CBF keeps
-# the gap) to 2.45 m. Only the robot's lane is on the floor: the ghost's lane runs past the picture.
-# A robot waiting at its line stays > 0.7 m (2 r + d_min) from the ghost's side path (closest 0.85 m).
+# Floor-projection merge (9 x 5 ft = 2.74 x 1.52 m picture, robot along the 2.74 m side), robot
+# centred across the width. The robot (main lane) and a ghost (side lane from the bottom edge, merging
+# at 45 degrees about 1.7 m ahead) reach their stop lines together; the lock picks who merges first, the
+# other follows (the CBF keeps the gap). A car waiting at its line stays > 0.7 m from the other path.
 # params: overrides of the team's config/params.yaml for this scenario only (read by our scenario_run.py):
-#   the lock is requested 0.3 m before the stop line instead of 2 m, there is no room for 2 m here.
-# start_after_car0_s: a ghost waits parked (off the picture) until the robot has driven that far.
+#   the lock is requested 0.6 m before the stop line instead of 2 m (no room for 2 m on the floor):
+#   every car starts inside that zone, so all ask on their first step and starting faster (the real
+#   robot reacts in 0.16 s, simulated cars in 0.30 s) cannot decide the order.
+# FAIR START (Nov 28): every car starts at the same time, the same distance before its stop line and
+# at the same speed, so they reach the box together and the lock decides who goes first. No car is
+# favoured: with a fresh seed and async clock offsets per run (tests.seed / tests.async_mode) the
+# winner varies from run to run (check: fairness_check.py). PLACE THE ROBOT at the start of its lane,
+# 0.15 m in from the picture's left (short) edge, facing along the long side.
 name: floor_merge_2
 duration: 60.0
-projection: [-0.15, -0.76, 2.59, 0.76]   # the 2.74 x 1.52 m picture from the robot's start (robot centred):
-                                      # the page's Top view shows exactly this during a test
+projection: [-0.15, -0.76, 2.59, 0.76]
 params:
-  lock.approach_horizon: 0.3
+  lock.approach_horizon: 0.6
 paths:
   - {id: 0, points: [[0.0, 0.0], [2.45, 0.0]]}                             # main lane (REAL ROBOT)
   - {id: 1, points: [[0.9, -2.6], [0.9, -0.8], [1.7, 0.0], [4.0, 0.0]]}    # side lane (ghost)
 regions:
   - {id: 0, box: [0.8, -1.0, 1.9, 0.4], stop_offset: 0.3}
 cars:
-  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # robot: stop line s = 0.5 m, requests at 0.2 m
-  - {id: 1, path: 1, s0: 0.98, v0: 0.0, v_des: 0.2, start_after_car0_s: 0.0}  # ghost: off the picture,
-    # 0.02 m outside its request range, starts at once and merges first
+  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # the real robot
+  - {id: 1, path: 1, s0: 0.8, v0: 0.0, v_des: 0.25}   # ghost

@@ -40,7 +40,7 @@ def clean(v):
 class ScenarioRun:
     def __init__(self, repo: Path, scenario_file: str, variant: str = "full", delay: str = "const:0",
                  loss: str = "none", seed: int = 0, overrides: dict | None = None, robot_car0: bool = False,
-                 caps: dict | None = None):
+                 caps: dict | None = None, async_mode: bool = True):
         import_team(repo)
         from coord_core.config import load_params
         from fastsim.scenarios import load_scenario
@@ -59,10 +59,20 @@ class ScenarioRun:
         # (Nov 28: the robot reached its line at 35 s instead of 28 s and never stopped).
         # projection: [x0, y0, x1, y1] (scenario frame), the floor area a projector shows (page Top view)
         self.projection = raw.get("projection")
+        # robot_waits_for: <ghost id>. The robot stands still at its line and its Agent is told it is just
+        # outside the lock-request range until that ghost holds the lock; then it asks, waits for the ghost
+        # to clear the box and goes. So a ghost always goes first and the robot never moves first (Nov 28).
+        self.robot_waits_for = raw.get("robot_waits_for")
+        self._hold0 = self.robot_waits_for is not None
         self.hold = {int(c["id"]): float(c["start_after_car0_s"]) for c in raw.get("cars", [])
                      if c.get("start_after_car0_s") is not None and int(c["id"]) != 0}
         self.variant = variant
-        self.w = World(self.sc, self.params, variant=variant, seed=seed, delay=delay, loss=loss)
+        # async_mode: every car steps at its own random clock offset in [0, dt) (the team's World option).
+        # Without it all agents step in lockstep, symmetric cars compute identical ETAs and the lock's
+        # tie-break (lowest car id) always picks car 0, the real robot (Nov 28 hardware-bias audit).
+        self.seed = seed
+        self.w = World(self.sc, self.params, variant=variant, seed=seed, delay=delay, loss=loss,
+                       async_mode=async_mode)
         self.dt = self.params.dt
         self.k = 0
         self.n_steps = int(round(self.sc.duration / self.dt))
@@ -72,6 +82,11 @@ class ScenarioRun:
         self.ids = sorted(self.w.bodies)
         c0 = next(c for c in self.sc.cars if c.id == 0)
         self.path0 = self.sc.paths[c0.path]
+        if self._hold0:
+            from coord_core.agent import OwnState
+            self._OwnState = OwnState
+            self._s_hold0 = (self.sc.regions[0].s_stop(self.path0.id)
+                             - self.params.lock.approach_horizon - 0.1)   # just outside the request range
         x0, y0 = self.path0.pos(c0.s0)
         self.start0 = (x0, y0, self.path0.heading(c0.s0))      # car 0's start pose, scenario frame
         self.frames = []                                       # replay: [t, [[x, y, yaw, lock], ...]]
@@ -108,6 +123,10 @@ class ScenarioRun:
         order.sort(key=lambda i: w.phase[i])
         accel, diags, twist = {}, {}, None
         own0 = e_lat = e_head = None
+        if self._hold0 and self.last:            # release the robot once its ghost holds the lock
+            g = next((c for c in self.last["cars"] if c["id"] == self.robot_waits_for), None)
+            if g is not None and g["lock"] in ("GRANTED", "INSIDE", "RELEASED"):
+                self._hold0 = False
         if self.robot and robot_pose is not None:
             x, y, yaw = robot_pose
             s, e_lat, e_head = self.tracker.locate(x, y, yaw)
@@ -125,12 +144,14 @@ class ScenarioRun:
                 w.inboxes[dst].extend(msgs)
             inbox, w.inboxes[i] = w.inboxes[i], []
             own = own0 if (i == 0 and own0 is not None) else w.own_state(i)
+            if i == 0 and self._hold0:           # not asking yet: the ghost asks first
+                own = self._OwnState(own.path_id, min(own.s, self._s_hold0), 0.0, own.x, own.y, own.yaw, False)
             u, outbox, diag = w.agents[i].step(t_i, own, inbox)
             for msg, dst in outbox:
                 w.channel.send(msg, i, dst, t_i)
             accel[i], diags[i] = u[0], diag
             if i == 0 and own0 is not None:
-                twist = self._robot_twist(own0, u[0], e_lat, e_head)
+                twist = (0.0, 0.0, 0.0) if self._hold0 else self._robot_twist(own0, u[0], e_lat, e_head)
         w._record(t, accel, diags)
         v = p.vehicle
         for i in self.ids:
@@ -138,6 +159,9 @@ class ScenarioRun:
             w.actuators[i].append(accel[i])
             applied = w.actuators[i].popleft()
             if body.finished or (i == 0 and self.robot):
+                continue
+            if i == 0 and self._hold0:           # the robot stands still until its ghost has the lock
+                body.v = 0.0
                 continue
             if i in self.hold:                   # parked until the robot passes its trigger point
                 if w.bodies[0].s < self.hold[i]:

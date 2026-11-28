@@ -117,7 +117,7 @@ class Tests:
         a = self.app
         try:
             run = ScenarioRun(self.repo, self.scenario_file(scenario), variant, self.delay(), "none", 0,
-                              self.overrides(), robot_car0=(source == "robot"))
+                              self.overrides(), robot_car0=(source == "robot"), async_mode=self.c.get("async_mode", True))
         except Exception as e:
             self.prep, self.state, self.reason = None, "idle", f"cannot load {scenario}: {e}"
             a.ev("tests", "error", self.reason)
@@ -310,8 +310,11 @@ class Tests:
                 return
             a.ev("tests", "warn", f"lane check: {self.reason} (ignored: tests.check_space_required is false)")
         caps = {"v": self.c["v_max"], "lateral": self.c["max_lateral"], "yaw_rate": self.c["max_yaw_rate"]}
-        self.run = ScenarioRun(self.repo, self.scenario_file(p["scenario"]), p["variant"], self.delay(), "none", 0,
-                               self.overrides(), robot_car0=(p["source"] == "robot"), caps=caps)
+        seed = self.c.get("seed")
+        seed = int(seed) if seed is not None else int.from_bytes(os.urandom(4), "little")   # fresh per run
+        self.run = ScenarioRun(self.repo, self.scenario_file(p["scenario"]), p["variant"], self.delay(), "none", seed,
+                               self.overrides(), robot_car0=(p["source"] == "robot"), caps=caps,
+                               async_mode=self.c.get("async_mode", True))
         self.T_map_scen = compose(p["map_start"], inverse(self.run.start0)) if p["map_start"] else None
         self.state, self.reason, self.result, self.stop_flag = "running", "", None, False
         self.started = datetime.now()
@@ -488,7 +491,7 @@ class Tests:
         if run.k == 0:                          # stopped before the first step: nothing to score
             raise RuntimeError("no steps recorded")
         res = run.result()
-        res.update(source=p["source"], aborted=why, started=self.started.isoformat(timespec="seconds"),
+        res.update(source=p["source"], seed=run.seed, async_mode=self.c.get("async_mode", True), aborted=why, started=self.started.isoformat(timespec="seconds"),
                    frames=run.frames, C=p["C"], geometry=p["geometry"],
                    pose_holds=getattr(self, "holds", 0), pose_hold_s=round(getattr(self, "hold_s", 0.0), 2))
         if why:
