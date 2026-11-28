@@ -524,6 +524,7 @@ function onPose(m) {
   });
   realMarker.visible = !!m.real && (noTwin || (m.mode !== 'mirror' && !m.test));
   if (m.real) { realMarker.position.set(m.real[0], m.real[1], 0); realMarker.rotation.set(0, 0, m.real[2]); }
+  followTest(!!m.test);
   if (m.test) {
     if (replay.playing) stopReplay();
     showRobot(true);
@@ -574,13 +575,33 @@ function robotPose() {
   if (lastPose && lastPose.real) return lastPose.real;          // no twin: follow the real robot
   return sceneInfo ? sceneInfo.home : [0, 0, 0];
 }
+// During a test the whole scenario is shown from above: Chase only looked ahead of the robot, so the
+// ghosts coming from the sides or from behind were never on screen (Nov 28: "ghosts not moving").
+function scenarioFit() {                // [x, y, height] that frames every lane of the running test
+  const g = window.__geo;
+  if (!g || !g.paths) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const pts of Object.values(g.paths)) for (const [x, y] of pts) {
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  if (!isFinite(x0)) return null;
+  const aspect = camera.aspect || 1.5, half = Math.max((x1 - x0) / 2 / aspect, (y1 - y0) / 2) + 0.8;
+  return [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(4, half / Math.tan(30 * Math.PI / 180))];
+}
+let viewBeforeTest = null;              // the view to go back to when the test ends
+function followTest(testing) {
+  if (testing && viewBeforeTest === null) { viewBeforeTest = view; if (view !== 'top') setView('top'); }
+  else if (!testing && viewBeforeTest !== null) { const v = viewBeforeTest; viewBeforeTest = null; if (view === 'top' && v !== 'top') setView(v); }
+}
 let camSmooth = null;
 function updateCamera() {
   if (view === 'orbit') { controls.update(); return; }
   const [x, y, th] = robotPose(), c = Math.cos(th), s = Math.sin(th);
   let pos, look;
   const testing = lastPose && lastPose.test;
-  if (view === 'top') { const h = testing ? 7.5 : 9; pos = [x, y - 0.01, h]; look = [x, y, 0]; camera.fov = 60; }
+  const fit = testing && view === 'top' ? scenarioFit() : null;
+  if (fit) { pos = [fit[0], fit[1] - 0.01, fit[2]]; look = [fit[0], fit[1], 0]; camera.fov = 60; }
+  else if (view === 'top') { const h = testing ? 7.5 : 9; pos = [x, y - 0.01, h]; look = [x, y, 0]; camera.fov = 60; }
   else if (view === 'chase') { pos = [x - 1.1 * c, y - 1.1 * s, 1.0]; look = [x + 0.6 * c, y + 0.6 * s, 0.05]; camera.fov = 60; }
   else { pos = [x + 0.12 * c, y + 0.12 * s, 0.22]; look = [x + 2 * c, y + 2 * s, 0.18]; camera.fov = 58; }
   const k = view === 'fp' ? 1 : 0.15;

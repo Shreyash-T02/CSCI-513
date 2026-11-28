@@ -57,6 +57,11 @@ frames:
   # (wheel odometry, 50 Hz). Its age is the odometry's age; the SLAM correction may be this old (s)
   # before the pose counts as lost. 0 = old behaviour (one TF lookup map->base, limited by SLAM).
   slam_max_age_s: 5.0
+  # odom -> base read from this nav_msgs/Odometry topic (published by camera/ros1_relay.py, newest message
+  # only, own thread) instead of TF: the TF thread lagged 0.4-0.8 s behind /tf at load 10 (Nov 28) and
+  # every robot test was held. '' = TF only. Falls back to TF when the topic is older than the max age (s).
+  odom_topic: /odom_raw
+  odom_topic_max_age_s: 1.0
   lidar_yaw_deg: 180                       # lidar mounted backwards: scan angle 0 points to the rear
 
 # One status dot per sensor. Green: rate >= ok_fraction x expected and fresh; amber: slower;
@@ -65,13 +70,20 @@ sensors:
   ok_fraction: 0.6
   stale_s: 2.0
   startup_grace_s: 5.0       # no sensor warnings in the first seconds while topics are discovered
+  never_seen_grace_s: 75.0   # a sensor never received yet is not "stale" before this (s after start):
+                             # relay_slam needs ~30-50 s on the Jetson (Nov 28: lidar + pose at 51 s)
+  rate_window_s: 5.0         # rates are averaged over this (s); 2 s flickered "imu slow" at load 11
+  qos_depth: 50              # subscription queue per sensor: a busy dashboard catches up instead of
+                             # losing messages, so the measured rate is the real one (IMU read 20-37 Hz
+                             # of 50 with the default depth 5, Nov 28)
   list:
     - {name: lidar,  topic: /scan_raw,                     type: sensor_msgs/msg/LaserScan, hz: 12}
     - {name: imu,    topic: /imu,                          type: sensor_msgs/msg/Imu,       hz: 49}
     # camera + depth are counted on their small camera_info topics (same rate as the images,
     # no image decoding on the Jetson); both come from camera/astra_bridge.py (camera service)
-    - {name: camera, topic: /depth_cam/rgb/camera_info,    type: sensor_msgs/msg/CameraInfo, hz: 10}
-    - {name: depth,  topic: /depth_cam/depth/camera_info,  type: sensor_msgs/msg/CameraInfo, hz: 10}
+    # service: the dot is grey "off" (no warning) while that service is not running
+    - {name: camera, topic: /depth_cam/rgb/camera_info,    type: sensor_msgs/msg/CameraInfo, hz: 10, service: camera}
+    - {name: depth,  topic: /depth_cam/depth/camera_info,  type: sensor_msgs/msg/CameraInfo, hz: 10, service: camera}
     - {name: battery, topic: /ros_robot_controller/battery, type: std_msgs/msg/UInt16,      hz: 1}
     - {name: map,    topic: /map,                          type: nav_msgs/msg/OccupancyGrid, hz: 0.2}
   pose_hz: 10                  # TF map -> base_footprint (SLAM pose): expected update rate
@@ -80,6 +92,8 @@ sensors:
     - {name: motors, cmd: "source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller", robot_only: true}
     - {name: chrony, cmd: "chronyc tracking 2>/dev/null | grep -q 'Leap status *: Normal'", robot_only: true}
   check_period_s: 10
+  check_fail_count: 2        # failures in a row before a check counts as failed (one XML-RPC query to
+                             # the ROS 1 master can time out under load: "motors check failed", Nov 28)
 
 battery:
   # 3S Li-ion pack: resting pack voltage -> %, from a typical cell discharge curve (x3).

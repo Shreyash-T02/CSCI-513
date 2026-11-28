@@ -16,7 +16,7 @@ from pathlib import Path
 
 SENSOR_COLS = ["time", "battery_v", "battery_pct", "minutes_left", "cpu_pct", "gpu_pct", "ram_used_mb",
                "temp_c", "wifi_dbm", "mode", "armed", "estop", "pose_x", "pose_y", "pose_yaw",
-               "twin_x", "twin_y", "twin_yaw", "cmd_vx", "cmd_vy", "cmd_wz", "divergence_m"]
+               "twin_x", "twin_y", "twin_yaw", "cmd_vx", "cmd_vy", "cmd_wz", "divergence_m", "pose_age_s", "slam_age_s"]
 
 
 def git_info(path: Path):

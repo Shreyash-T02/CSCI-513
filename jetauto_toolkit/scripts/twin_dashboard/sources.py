@@ -39,7 +39,7 @@ class RosSource:
         import rclpy
         from geometry_msgs.msg import Twist
         from rclpy.node import Node
-        from rclpy.qos import qos_profile_sensor_data
+        from rclpy.qos import QoSProfile, qos_profile_sensor_data
         from rosidl_runtime_py.utilities import get_message
         from sensor_msgs.msg import Imu, LaserScan
         from std_msgs.msg import Bool, UInt16
@@ -47,7 +47,12 @@ class RosSource:
 
         self.c = cfg
         self.rclpy = rclpy
-        self.rates = Rates()
+        # deeper queue than the default 5: a busy process catches up instead of dropping (sensors.qos_depth)
+        sensor_qos = QoSProfile(depth=int(cfg["sensors"].get("qos_depth", 5)),
+                                reliability=qos_profile_sensor_data.reliability,
+                                durability=qos_profile_sensor_data.durability,
+                                history=qos_profile_sensor_data.history)
+        self.rates = Rates(float(cfg["sensors"].get("rate_window_s", 2.0)))
         self.lock = threading.Lock()
         self.s = {"battery_v": None, "imu": None, "cmd_seen": None, "estop": False}
         self._scan = []
@@ -61,6 +66,17 @@ class RosSource:
         self.tf = Buffer()
         self.tf_node = Node("twin_dashboard_tf")
         self.tf_listener = TransformListener(self.tf, self.tf_node)
+        # odom -> base straight from the relay's Odometry topic, newest message only, own thread: the
+        # TF thread fell 0.4-0.8 s behind the /tf stream at load 10 (Nov 28) and every test was held
+        self._odom = None
+        self.odom_node = None
+        if cfg["frames"].get("odom_topic"):
+            from nav_msgs.msg import Odometry
+            from rclpy.qos import HistoryPolicy, ReliabilityPolicy
+            self.odom_node = Node("twin_dashboard_odom")
+            self.odom_node.create_subscription(
+                Odometry, cfg["frames"]["odom_topic"], self._on_odom,
+                QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.BEST_EFFORT))
         # one counting subscription per status dot (special handlers for the ones we read)
         special = {T["battery"]: (UInt16, self._on_battery), T["imu"]: (Imu, self._on_imu),
                    T["scan"]: (LaserScan, self._on_scan)}
@@ -71,11 +87,11 @@ class RosSource:
                 continue
             try:
                 n.create_subscription(get_message(sdef["type"]), sdef["topic"],
-                                      lambda _m, k=sdef["name"]: self.rates.tick(k), qos_profile_sensor_data)
+                                      lambda _m, k=sdef["name"]: self.rates.tick(k), sensor_qos)
             except (AttributeError, ModuleNotFoundError, ValueError) as e:
                 print(f"sensor {sdef['name']}: cannot subscribe ({e})")
         for topic, (typ, cb) in special.items():
-            n.create_subscription(typ, topic, cb, qos_profile_sensor_data if typ is not UInt16 else 10)
+            n.create_subscription(typ, topic, cb, sensor_qos if typ is not UInt16 else 10)
         n.create_subscription(Twist, T["cmd"], self._on_cmd, 10)
         n.create_subscription(Bool, T["estop"], self._on_estop, 10)
         self.pub_cmd = n.create_publisher(Twist, T["cmd"], 1)
@@ -135,13 +151,31 @@ class RosSource:
         self.tf_exec = SingleThreadedExecutor()
         self.tf_exec.add_node(self.tf_node)
         threading.Thread(target=self.tf_exec.spin, daemon=True, name="tf").start()
+        if self.odom_node is not None:
+            self.odom_exec = SingleThreadedExecutor()
+            self.odom_exec.add_node(self.odom_node)
+            threading.Thread(target=self.odom_exec.spin, daemon=True, name="odom").start()
+
+    def _on_odom(self, m):
+        p, q = m.pose.pose.position, m.pose.pose.orientation
+        st = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
+        self._odom = (p.x, p.y, _yaw(q), st)
+
+    def _odom_pose(self, F):
+        """odom -> base from the Odometry topic when it is fresh, else from TF."""
+        o = self._odom
+        if o is not None:
+            age = self.node.get_clock().now().nanoseconds * 1e-9 - o[3]
+            if age < float(F.get("odom_topic_max_age_s", 1.0)):
+                return {"x": o[0], "y": o[1], "yaw": o[2], "age": age, "stamp": o[3]}
+        return self._tf(F["odom"], F["base"])
 
     def _pose(self, F):
         """map -> base as latest map->odom x latest odom->base (see frames.slam_max_age_s)."""
         max_slam = float(F.get("slam_max_age_s", 0))
         if max_slam <= 0:
             return self._tf(F["map"], F["base"])
-        mo, ob = self._tf(F["map"], F["odom"]), self._tf(F["odom"], F["base"])
+        mo, ob = self._tf(F["map"], F["odom"]), self._odom_pose(F)
         if mo is None or ob is None or mo["age"] > max_slam:
             return None
         c, s_ = math.cos(mo["yaw"]), math.sin(mo["yaw"])
@@ -187,6 +221,9 @@ class RosSource:
         try:
             self.send_twist(0, 0, 0)
             self.tf_exec.shutdown()
+            if self.odom_node is not None:
+                self.odom_exec.shutdown()
+                self.odom_node.destroy_node()
             self.tf_node.destroy_node()
             self.node.destroy_node()
             self.rclpy.try_shutdown()

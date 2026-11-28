@@ -25,6 +25,7 @@ from sensor_msgs.msg import Imu, LaserScan
 from geometry_msgs.msg import TransformStamped
 from std_msgs.msg import UInt16
 from tf2_msgs.msg import TFMessage
+from nav_msgs.msg import Odometry
 
 from ros1_sub import MultiSubscriber, Publisher
 
@@ -50,6 +51,9 @@ class Relay(Node):
             self.odom_raw = CFG.get('odom_tf', 'ekf') == 'odom_raw'
             MultiSubscriber(CFG['master'], '/tf', 'tf2_msgs/TFMessage', self.on_tf)
             if self.odom_raw:     # odom -> base_footprint from the wheel odometry (see ros1_relay.yaml)
+                # also as a plain ROS 2 topic: readers that need it fresh skip the busy /tf stream
+                t2 = CFG.get('odom_ros2_topic', '')
+                self.odom_pub = self.create_publisher(Odometry, t2, qos_profile_sensor_data) if t2 else None
                 MultiSubscriber(CFG['master'], CFG.get('odom_raw_topic', '/odom_raw'), 'nav_msgs/Odometry', self.on_odom_raw)
             MultiSubscriber(CFG['master'], '/tf_static', 'tf2_msgs/TFMessage', self.on_tf_static)
         self.out = Publisher(CFG['master'], DRV['ros1_cmd'], 'geometry_msgs/Twist')
@@ -109,6 +113,15 @@ class Relay(Node):
     def on_odom_raw(self, m):
         item = (m['stamp'], m['frame'] or 'odom', m['child'] or 'base_footprint', m['position'], m['orientation'])
         self.tf_pub.publish(TFMessage(transforms=self.transforms([item])))
+        if self.odom_pub is not None:
+            o = Odometry()
+            o.header.stamp, o.header.frame_id, o.child_frame_id = self.stamp(m['stamp']), item[1].lstrip('/'), item[2].lstrip('/')
+            o.pose.pose.position.x, o.pose.pose.position.y, o.pose.pose.position.z = m['position']
+            q = o.pose.pose.orientation
+            q.x, q.y, q.z, q.w = m['orientation']
+            o.twist.twist.linear.x, o.twist.twist.linear.y, o.twist.twist.linear.z = m['linear']
+            o.twist.twist.angular.x, o.twist.twist.angular.y, o.twist.twist.angular.z = m['angular']
+            self.odom_pub.publish(o)
         self.counts['/odom_raw'] = self.counts.get('/odom_raw', 0) + 1
 
     def on_tf_static(self, items):

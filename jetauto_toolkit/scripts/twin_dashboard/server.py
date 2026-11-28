@@ -101,6 +101,7 @@ class App:
         self.snap = {}
         self.divergence = None
         self.checks = {}
+        self.check_fails = {}                            # failures in a row per check (check_fail_count)
         self.prev = {}                                   # last value per watched item, for events
         env = ""
         if not fake and Path.home().joinpath("ros2_ws/.robotrc").exists():
@@ -200,8 +201,12 @@ class App:
             sens = []
             for s in S["list"]:
                 r = self.src.rate(s["name"])
+                d = dot(r, s["hz"], S["ok_fraction"], S["stale_s"])
+                svc = self.services.by.get(s.get("service", ""))
+                if svc is not None and not svc.state().startswith("running") and d != "green":
+                    d = "grey"                   # its service is off: not a fault (sensors.list service)
                 sens.append({"name": s["name"], "topic": s["topic"], "hz": r["hz"], "age": r["age"],
-                             "expected": s["hz"], "dot": dot(r, s["hz"], S["ok_fraction"], S["stale_s"])})
+                             "expected": s["hz"], "dot": d})
             r = self.src.rate("pose")
             sens.append({"name": "pose", "topic": f"TF {CFG['frames']['map']}->{CFG['frames']['base']}",
                          "hz": r["hz"], "age": r["age"], "expected": S["pose_hz"],
@@ -227,8 +232,13 @@ class App:
         for s in sens:
             if s["topic"] == "check":            # shell checks log their own events (run_checks)
                 continue
-            if time.monotonic() - self.t_start < CFG["sensors"]["startup_grace_s"]:
-                self.prev[f"sensor:{s['name']}"] = None      # topics are still being discovered
+            up = time.monotonic() - self.t_start
+            if up < CFG["sensors"]["startup_grace_s"] or (
+                    s["age"] is None and up < CFG["sensors"].get("never_seen_grace_s", 0)):
+                self.prev[f"sensor:{s['name']}"] = None      # still starting (relay_slam takes ~30-50 s)
+                continue
+            if s["dot"] == "grey":                           # its service is off on purpose
+                self.prev[f"sensor:{s['name']}"] = "grey"
                 continue
             word = {"green": "OK", "amber": "slow"}.get(s["dot"], "stale")
             age = "never received" if s["age"] is None else f"last {s['age']} s ago"
@@ -258,7 +268,9 @@ class App:
                     "pose_x": rp and rp[0], "pose_y": rp and rp[1], "pose_yaw": rp and rp[2],
                     "twin_x": tp and tp[0], "twin_y": tp and tp[1], "twin_yaw": tp and tp[2],
                     "cmd_vx": seen.get("vx"), "cmd_vy": seen.get("vy"), "cmd_wz": seen.get("wz"),
-                    "divergence_m": self.divergence}
+                    "divergence_m": self.divergence,
+                    "pose_age_s": (self.snap.get("pose") or {}).get("age"),
+                    "slam_age_s": (self.snap.get("pose") or {}).get("slam_age")}
 
     def poses_msg(self):
         with self.lock:
@@ -299,6 +311,10 @@ class App:
                                         timeout=20).returncode == 0
                 except subprocess.TimeoutExpired:
                     ok = False
+                fails = 0 if ok else self.check_fails.get(c["name"], 0) + 1
+                self.check_fails[c["name"]] = fails
+                if not ok and fails < CFG["sensors"].get("check_fail_count", 1):
+                    continue                     # one slow query under load is not a failure yet
                 if self.checks.get(c["name"]) != ok:
                     self.ev("check", "info" if ok else "warn", f"{c['name']} check {'OK' if ok else 'failed'}: {c['cmd']}")
                 self.checks[c["name"]] = ok
@@ -534,6 +550,11 @@ def main():
         loop.start()
     finally:
         APP.shutdown()
+        # everything is stopped and logged; exit now so the rclpy spin threads are not torn down
+        # by the interpreter (that aborted with "terminate called without an active exception")
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(0)
 
 
 if __name__ == "__main__":

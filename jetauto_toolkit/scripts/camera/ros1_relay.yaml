@@ -19,6 +19,8 @@ tf: true                      # also relay /tf (EKF odom -> base_footprint) and 
 # so the SLAM pose and every robot test froze. slam_toolbox corrects odom_raw's drift with the lidar.
 odom_tf: odom_raw
 odom_raw_topic: /odom_raw
+odom_ros2_topic: /odom_raw  # odom_raw also published as nav_msgs/Odometry in ROS 2 ('' = off): Mission Control
+                            # reads the pose from it (fresh) instead of the busy /tf stream (Nov 28)
 
 drive:
   ros2_cmd: /controller/cmd_vel            # what our scripts publish
