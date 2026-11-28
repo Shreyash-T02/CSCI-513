@@ -154,7 +154,10 @@ drive:
 
 # CSCI-513 tests (Tests tab): the team's CBF + lease-lock code with ghost cars, live in the twin.
 tests:
-  scenarios: [hil_cross_2, intersection_4_robot, merge_2_robot, corridor_2_robot, intersection_N_robot]
+  # campus_*: 14-16 m lanes for filming on campus (robot waits 5-13 s, ~1-2 min per run); the rest are
+  # the short robot-sized ones (2.8-6 m) for a hallway
+  scenarios: [campus_cross_2, campus_intersection_4, campus_merge_2, hil_cross_2, intersection_4_robot,
+              merge_2_robot, corridor_2_robot, intersection_N_robot]
   variants: [full, cbf_only, cbf_no_margin, fifo_only]   # full = lock + CBF + margin; the rest are ablations
   robot_scenarios: scripts/coord_dashboard/scenarios      # robot-sized copies (searched before the repo's)
   delay: trace:config/traces/wifi_jetauto_20261108.txt    # inside the repo: measured Nov 8 Wi-Fi delays
@@ -178,6 +181,7 @@ tests:
   # for the 1:10 map); Downey Way runs at -28 deg, Watt Way at +60 deg.
   sites:
     - {name: "Downey Way / Watt Way 4-way stop", x: -20.675, y: -13.345, yaw_deg: -28}
+    - {name: "Downey Way straight (west of Watt)", x: -28.75, y: -9.14, yaw_deg: -28}   # team site hard_brake
   default_site: "Downey Way / Watt Way 4-way stop"
   search_radius_m: 15.0       # twin tests: "Find free space" looks this far from the robot
   search_step_m: 1.0          # grid step of that search
@@ -192,7 +196,7 @@ fake:
   # --fake: no ROS needed. A simulated robot in a 6 x 3 m room answers drive commands with the
   # same delay as the real one, and the battery drains so the time-left estimate can be seen.
   # The room fits the robot-sized test scenarios; the robot starts at (0, 0) facing +x.
-  room: [-1.0, -2.0, 8.0, 2.0]      # xmin, ymin, xmax, ymax of the walls (m, map frame)
+  room: [-1.0, -9.0, 17.0, 9.0]     # xmin, ymin, xmax, ymax of the walls (m, map frame); fits the campus_* lanes
   boxes: [[2.0, -1.5, 0.25]]        # obstacles: x, y, half-size (m); clear of every robot lane
   battery_start_v: 11.9
   battery_drain_v_per_min: 0.02

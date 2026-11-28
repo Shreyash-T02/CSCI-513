@@ -1,0 +1,15 @@
+# Campus-length hil_cross_2 for filming on a real campus road (Watt Way / Downey Way, or any
+# straight walkway with a crossing). The JetAuto (car 0) drives 14 m straight ahead; a ghost
+# crosses its lane 8 m ahead and asks for the lock first, so the robot visibly stops at its line
+# (s = 6.95 m, about 28 s in), waits ~7 s for the ghost to clear the box, then drives on.
+# Same box size and stop offset as hil_cross_2 (each stop line ~1 m from the other lane).
+name: campus_cross_2
+duration: 120.0
+paths:
+  - {id: 0, points: [[0.0, 0.0], [14.0, 0.0]]}     # the real robot, straight ahead (+x)
+  - {id: 1, points: [[8.0, -8.0], [8.0, 8.0]]}     # the ghost, crossing 8 m ahead
+regions:
+  - {id: 0, box: [7.25, -0.75, 8.75, 0.75], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # requests the lock at s = 4.95 m (~20 s)
+  - {id: 1, path: 1, s0: 0.5, v0: 0.25, v_des: 0.25}  # requests at ~18 s, in the box ~27-35 s: the robot waits

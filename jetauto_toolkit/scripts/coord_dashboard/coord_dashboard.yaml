@@ -31,7 +31,8 @@ tests:
   ros_fake_runs: true        # include the fake-robot ROS runs in "Run all tests"
   # Original (simulation-sized) scenarios tested offline; robot_* are the robot-sized copies.
   scenarios: [intersection_4, intersection_N, merge_2, corridor_2, hil_cross_2]
-  robot_scenarios: [intersection_4_robot, intersection_N_robot, merge_2_robot, corridor_2_robot]
+  robot_scenarios: [intersection_4_robot, intersection_N_robot, merge_2_robot, corridor_2_robot,
+                    campus_cross_2, campus_intersection_4, campus_merge_2]
 
 # spin_diag.py: why the robot spins in place during a run (./spin_diag.sh turn | watch)
 spin_diag:
