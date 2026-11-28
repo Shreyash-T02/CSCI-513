@@ -7,6 +7,8 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const hfmt = (h) => Math.abs(h) < 0.005 ? '0.00' : fmt(h);       // barrier value h (m), no '-0.00'
 const kv = (rows) => rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
 let ws, status = null, lastPose = null, view = 'chase', limits = null;
+// ?projector: only the 3D view, from above, framed on the floor picture (laptop viewer -> floor projector)
+const PROJECTOR = new URLSearchParams(location.search).has('projector');
 let noTwin = false;              // robot without MuJoCo: plain floor grid, camera follows the SLAM pose
 
 const CAR_COLORS = ['#34d399', '#60a5fa', '#f59e0b', '#c084fc', '#f472b6', '#22d3ee', '#facc15', '#fb7185'];
@@ -144,7 +146,7 @@ document.querySelectorAll('#tSource button').forEach((b) => b.onclick = () => {
 });
 $('tCheck').onclick = () => send({ t: 'test_check', scenario: $('tScen').value, variant: $('tVar').value, source: tSource,
   place: tSource === 'twin' && $('tPlace').value !== 'here' ? $('tPlace').value : null });
-$('tStart').onclick = () => { stopReplay(); send({ t: 'test_start' }); };
+$('tStart').onclick = () => { stopReplay(); send({ t: 'test_start', scenario: $('tScen').value, variant: $('tVar').value, source: tSource }); };
 $('tStop').onclick = () => send({ t: 'test_stop' });
 $('tRotate').onclick = () => send({ t: 'test_rotate', deg: +$('tRotate').dataset.deg });
 $('tFind').onclick = () => send({ t: 'test_find', scenario: $('tScen').value, variant: $('tVar').value });
@@ -166,7 +168,7 @@ function renderTests(T) {
   $('tPlaceWrap').classList.toggle('hide', tSource !== 'twin');
   const running = T.state === 'running', p = T.prep;
   const ready = T.state === 'ready' && p && p.source === tSource;
-  $('tStart').disabled = !ready || running;
+  $('tStart').disabled = running || (T.check_required !== false && !ready);   // no Check space needed when not required
   $('tStop').disabled = !running;
   $('tCheck').disabled = running || T.state === 'searching';
   $('tState').textContent = T.error ? T.error : running ? 'Running…' : T.reason || '';
@@ -580,16 +582,17 @@ function robotPose() {
 function scenarioFit() {                // [x, y, height] that frames every lane of the running test
   const g = window.__geo;
   if (!g || !g.paths) return null;
+  // a floor scenario's projected rectangle is shown exactly (no margin), else every lane with a margin
+  const pts = g.frame ? g.frame : [].concat(...Object.values(g.paths)), pad = g.frame ? 0 : 0.8;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const pts of Object.values(g.paths)) for (const [x, y] of pts) {
-    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-  }
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   if (!isFinite(x0)) return null;
-  const aspect = camera.aspect || 1.5, half = Math.max((x1 - x0) / 2 / aspect, (y1 - y0) / 2) + 0.8;
+  const aspect = camera.aspect || 1.5, half = Math.max((x1 - x0) / 2 / aspect, (y1 - y0) / 2) + pad;
   return [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(4, half / Math.tan(30 * Math.PI / 180))];
 }
 let viewBeforeTest = null;              // the view to go back to when the test ends
 function followTest(testing) {
+  if (PROJECTOR) return;                // the projector always stays on Top
   if (testing && viewBeforeTest === null) { viewBeforeTest = view; if (view !== 'top') setView('top'); }
   else if (!testing && viewBeforeTest !== null) { const v = viewBeforeTest; viewBeforeTest = null; if (view === 'top' && v !== 'top') setView(v); }
 }
@@ -599,7 +602,7 @@ function updateCamera() {
   const [x, y, th] = robotPose(), c = Math.cos(th), s = Math.sin(th);
   let pos, look;
   const testing = lastPose && lastPose.test;
-  const fit = testing && view === 'top' ? scenarioFit() : null;
+  const fit = (testing || PROJECTOR) && view === 'top' ? scenarioFit() : null;
   if (fit) { pos = [fit[0], fit[1] - 0.01, fit[2]]; look = [fit[0], fit[1], 0]; camera.fov = 60; }
   else if (view === 'top') { const h = testing ? 7.5 : 9; pos = [x, y - 0.01, h]; look = [x, y, 0]; camera.fov = 60; }
   else if (view === 'chase') { pos = [x - 1.1 * c, y - 1.1 * s, 1.0]; look = [x + 0.6 * c, y + 0.6 * s, 0.05]; camera.fov = 60; }
@@ -670,6 +673,11 @@ function frame() {
     if (!document.hidden && $('tab-sensors').classList.contains('on')) drawGyro();
   } catch (err) { pageError('3D view', err); }
   requestAnimationFrame(frame);                    // keep drawing even after an error
+}
+if (PROJECTOR) {
+  document.body.classList.add('projector');
+  $('showScan').checked = false; scanPts.visible = false;   // real room walls do not belong on the campus
+  setView('top');
 }
 connect();
 frame();

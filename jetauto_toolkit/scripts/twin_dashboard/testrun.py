@@ -69,6 +69,7 @@ class Tests:
         return {"state": self.state, "reason": self.reason, "error": self.error,
                 "scenarios": self.c["scenarios"], "variants": self.c["variants"],
                 "sites": [s["name"] for s in self.c.get("sites", [])],
+                "check_required": bool(self.c.get("check_space_required", True)),
                 "prep": None if not self.prep else {k: self.prep[k] for k in
                         ("scenario", "variant", "source", "preflight", "clear", "blocked_n", "rotate_deg", "geometry")},
                 "result": self.result and {k: v for k, v in self.result.items() if k != "frames"}}
@@ -147,9 +148,19 @@ class Tests:
                 self.prep, self.state, self.reason = None, "idle", "no robot pose: start relay_slam (Services)"
                 a.ev("tests", "warn", self.reason)
                 return
-            if a.anchor is None:
-                a.set_anchor(why="(test: robot drawn where the twin is)")
-            here = compose(a.anchor, rp)
+            rsite = self.site(self.c.get("robot_site") or "")
+            if rsite is not None:
+                # robot on the campus map: the scenario's box sits on that intersection and the robot's
+                # SLAM pose is tied to its start there, so the laptop viewer draws it on the real road
+                b = next(iter(run.sc.boxes.values()))
+                centre = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0.0)
+                here = compose(compose((rsite["x"], rsite["y"], math.radians(rsite["yaw_deg"])), inverse(centre)),
+                               run.start0)
+                a.set_anchor(here, why=f"(robot test placed at {rsite['name']})")
+            else:
+                if a.anchor is None:
+                    a.set_anchor(why="(test: robot drawn where the twin is)")
+                here = compose(a.anchor, rp)
             scan = a.src.scan_xy()
             map_start = rp
         C = compose(here, inverse(run.start0))
@@ -180,6 +191,10 @@ class Tests:
             "stops": [dict(s, xy=list(to_campus(C, *s["xy"])[:2]), yaw=to_campus(C, *s["xy"], s["yaw"])[2]) for s in geo["stops"]],
             "zone": [list(to_campus(C, x, y)[:2]) for x, y in samples[::2]],
             "zone_half_width": geo["radius"] + margin,
+            # the projected floor rectangle (corners in campus frame) when the scenario has one
+            "frame": None if not geo.get("projection") else [list(to_campus(C, x, y)[:2]) for x, y in (
+                (geo["projection"][0], geo["projection"][1]), (geo["projection"][2], geo["projection"][1]),
+                (geo["projection"][2], geo["projection"][3]), (geo["projection"][0], geo["projection"][3]))],
             "blocked": [[round(x, 3), round(y, 3)] for x, y in blocked_c[:300]],
         }
         self.prep = {"scenario": scenario, "variant": variant, "source": source, "preflight": pre,
@@ -261,9 +276,22 @@ class Tests:
         self.check(self.prep["scenario"], self.prep["variant"], "twin")
 
     # ---------------------------------------------------------------- run
-    def start(self):
-        a, p = self.app, self.prep
-        if self.running or not p:
+    def start(self, scenario=None, variant="full", source=None):
+        a = self.app
+        if self.running:
+            return
+        must_check = self.c.get("check_space_required", True)
+        if not must_check and scenario and source:
+            # no Check space needed: lay the scenario out from where the robot stands now
+            p = self.prep
+            rp = a.real_pose()
+            stale = (not p or (p["scenario"], p["variant"], p["source"]) != (scenario, variant, source)
+                     or (source == "robot" and (rp is None or not p["map_start"] or
+                         math.hypot(rp[0] - p["map_start"][0], rp[1] - p["map_start"][1]) > 0.15)))
+            if stale:
+                self._check(scenario, variant, source)
+        p = self.prep
+        if not p:
             return
         if p["source"] == "robot":
             pre = self.preflight("robot")
@@ -272,12 +300,15 @@ class Tests:
                 a.ev("tests", "warn", f"not started: {', '.join(bad)}")
                 return
             rp = a.real_pose()
-            if rp is None or (p["map_start"] and math.hypot(rp[0] - p["map_start"][0], rp[1] - p["map_start"][1]) > 0.15):
+            if rp is None or (must_check and p["map_start"] and
+                              math.hypot(rp[0] - p["map_start"][0], rp[1] - p["map_start"][1]) > 0.15):
                 a.ev("tests", "warn", "not started: the robot moved since the space check; check again")
                 return
         if not p["clear"]:
-            a.ev("tests", "warn", "not started: the lane is not clear (check again after clearing or rotating)")
-            return
+            if must_check:
+                a.ev("tests", "warn", "not started: the lane is not clear (check again after clearing or rotating)")
+                return
+            a.ev("tests", "warn", f"lane check: {self.reason} (ignored: tests.check_space_required is false)")
         caps = {"v": self.c["v_max"], "lateral": self.c["max_lateral"], "yaw_rate": self.c["max_yaw_rate"]}
         self.run = ScenarioRun(self.repo, self.scenario_file(p["scenario"]), p["variant"], self.delay(), "none", 0,
                                self.overrides(), robot_car0=(p["source"] == "robot"), caps=caps)

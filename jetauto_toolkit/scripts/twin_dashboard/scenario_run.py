@@ -46,8 +46,21 @@ class ScenarioRun:
         from fastsim.scenarios import load_scenario
         from fastsim.world import World
 
-        self.params = load_params(overrides=overrides or {})
+        import yaml
+        raw = yaml.safe_load(open(scenario_file)) if Path(str(scenario_file)).suffix else {}
+        # Our scenario files may carry `params:` (e.g. lock.approach_horizon for the 2.7 m floor
+        # projection); they override the team's config/params.yaml for this run only (file unchanged).
+        self.params = load_params(overrides={**(raw.get("params") or {}), **(overrides or {})})
         self.sc = load_scenario(scenario_file)
+        # Our scenario files may hold a ghost at its start until car 0 (the robot) has driven
+        # `start_after_car0_s` metres along its lane. The team's loader ignores the key. That ties the
+        # ghost's timing to the robot's real progress, so the ghost always asks for the lock first and is
+        # still in the box when the robot reaches its line, however fast the real robot drives
+        # (Nov 28: the robot reached its line at 35 s instead of 28 s and never stopped).
+        # projection: [x0, y0, x1, y1] (scenario frame), the floor area a projector shows (page Top view)
+        self.projection = raw.get("projection")
+        self.hold = {int(c["id"]): float(c["start_after_car0_s"]) for c in raw.get("cars", [])
+                     if c.get("start_after_car0_s") is not None and int(c["id"]) != 0}
         self.variant = variant
         self.w = World(self.sc, self.params, variant=variant, seed=seed, delay=delay, loss=loss)
         self.dt = self.params.dt
@@ -83,7 +96,7 @@ class ScenarioRun:
         return {"name": self.sc.name, "paths": paths, "boxes": {k: list(b) for k, b in self.sc.boxes.items()},
                 "stops": stops, "cars": [{"id": c.id, "path": c.path} for c in self.sc.cars],
                 "radius": self.params.vehicle.radius, "start0": list(self.start0), "duration": self.sc.duration,
-                "variant": self.variant, "robot": self.robot}
+                "variant": self.variant, "robot": self.robot, "projection": self.projection}
 
     # ---------------------------------------------------------------- one control step
     def step(self, robot_pose=None, t_robot=None):
@@ -126,6 +139,11 @@ class ScenarioRun:
             applied = w.actuators[i].popleft()
             if body.finished or (i == 0 and self.robot):
                 continue
+            if i in self.hold:                   # parked until the robot passes its trigger point
+                if w.bodies[0].s < self.hold[i]:
+                    body.v = 0.0
+                    continue
+                del self.hold[i]
             body.integrate(applied, self.dt, v.a_max, v.a_brake, v.v_max)
             if body.s >= body.path.length:
                 body.finished = True

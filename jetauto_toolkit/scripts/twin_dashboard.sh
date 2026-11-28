@@ -4,10 +4,12 @@
 # services list in twin_dashboard/twin_dashboard.yaml).
 #   ./twin_dashboard.sh          on the robot (Jetson container)
 #   ./twin_dashboard.sh --fake   on a laptop: simulated robot, no ROS needed
+#   ./twin_dashboard.sh --view ROBOT_IP   on a laptop: the robot's live tests on the MuJoCo USC campus
+#        (open http://localhost:8092/?projector on the floor projector; read-only)
 # Ctrl+C stops the dashboard, sends zero velocity and stops the services it started.
 TOOLKIT="$(cd "$(dirname "$0")/.." && pwd)"
 HERE="$TOOLKIT/scripts/twin_dashboard"
-FAKE=0; for a in "$@"; do [ "$a" = "--fake" ] && FAKE=1; done
+FAKE=0; for a in "$@"; do [ "$a" = "--fake" ] || [ "$a" = "--view" ] && FAKE=1; done   # --view: no ROS either
 
 if [ $FAKE = 0 ]; then
     # robot: env.sh loads ROS 2 Humble + the JetAuto workspaces (and fixes /dev/lidar)

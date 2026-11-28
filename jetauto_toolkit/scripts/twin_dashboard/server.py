@@ -26,6 +26,7 @@ import threading
 import time
 from pathlib import Path
 
+import tornado.gen
 import tornado.ioloop
 import tornado.web
 import tornado.websocket
@@ -397,7 +398,7 @@ class App:
             elif a == "test_rotate":
                 threading.Thread(target=self.tests.rotate, args=(float(m.get("deg", 0)),), daemon=True).start()
             elif a == "test_start":
-                self.tests.start()
+                self.tests.start(m.get("scenario"), m.get("variant", "full"), m.get("source"))
             elif a == "test_stop":
                 self.tests.stop()
             elif a == "test_result":
@@ -432,6 +433,67 @@ class App:
         self.jetson.close()
         self.src.close()
         self.book.close()
+
+
+class ViewerApp:
+    """--view ROBOT: the robot's live dashboard drawn on this machine's MuJoCo USC campus (read-only).
+
+    The robot (no MuJoCo, 4 GB) runs the tests; this connects to its page socket, moves the local twin's
+    JetAuto to the real robot's campus pose and passes everything on to the pages opened here
+    (?projector for the floor projector). Buttons on these pages do nothing: drive and start tests on
+    the robot's own page."""
+
+    def __init__(self, robot: str):
+        self.robot = robot if ":" in robot else f"{robot}:{CFG['server']['port']}"
+        self.clients = set()
+        self.lock = threading.RLock()
+        self.last_status = None
+        self.twin, self.twin_error = None, None
+        try:
+            from twin import Twin
+            self.twin = Twin(CFG["twin"], TOOLKIT)
+        except Exception as e:
+            self.twin_error = str(e)
+            print(f"no MuJoCo campus here: {e}", flush=True)
+
+    def status(self):
+        return self.last_status
+
+    def action(self, m):
+        return {"t": "pong", "id": m.get("id")} if m.get("t") == "ping" else None
+
+    def disconnected(self):
+        pass
+
+    def relay(self, raw):
+        d = json.loads(raw)
+        if d.get("t") == "status":
+            d["twin_error"], d["viewer"] = self.twin_error, self.robot
+            self.last_status = d
+        elif d.get("t") == "pose" and self.twin is not None and d.get("real"):
+            with self.lock:                          # the campus JetAuto follows the real robot
+                self.twin.set_pose(tuple(d["real"]))
+                d["bodies"], d["twin"] = self.twin.poses(), d["real"]
+        broadcast(d)
+
+    async def run(self):
+        url = f"ws://{self.robot}/ws"
+        while True:
+            try:
+                conn = await tornado.websocket.websocket_connect(url, max_message_size=64 << 20)
+                print(f"connected to the robot: {url}", flush=True)
+                while True:
+                    raw = await conn.read_message()
+                    if raw is None:
+                        break
+                    try:
+                        self.relay(raw)
+                    except Exception as e:
+                        print(f"bad message from the robot: {e}", flush=True)
+                print("robot connection closed, reconnecting...", flush=True)
+            except Exception as e:
+                print(f"cannot reach the robot at {url} ({e}); retrying in 2 s", flush=True)
+            await tornado.gen.sleep(2.0)
 
 
 APP: App = None
@@ -473,7 +535,9 @@ class WS(tornado.websocket.WebSocketHandler):
 
     def open(self):
         APP.clients.add(self)
-        self.write_message(json.dumps(APP.status(), default=str))
+        st = APP.status()
+        if st:
+            self.write_message(json.dumps(st, default=str))
 
     def on_message(self, raw):
         try:
@@ -505,7 +569,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fake", action="store_true", help="simulated robot, no ROS needed")
     ap.add_argument("--no-services", action="store_true", help="do not autostart services")
+    ap.add_argument("--view", metavar="ROBOT_IP", help="show that robot's dashboard on the local MuJoCo campus")
     a = ap.parse_args()
+    if a.view:
+        return view_main(a.view)
     APP = App(a.fake)
     APP.src.start()
     if not a.no_services:
@@ -555,6 +622,30 @@ def main():
         sys.stdout.flush()
         sys.stderr.flush()
         os._exit(0)
+
+
+def view_main(robot):
+    global APP
+    APP = ViewerApp(robot)
+    vendor = HERE.parent / "dashboard" / "static" / "vendor"
+    app = tornado.web.Application([
+        (r"/", Index),
+        (r"/ws", WS),
+        (r"/scene\.(json|bin)", SceneFile),
+        (r"/static/(.*)", Static, {"path": str(HERE / "static")}),
+        (r"/vendor/(.*)", Static, {"path": str(vendor)}),
+    ], compress_response=True)
+    port = CFG["server"]["port"]
+    app.listen(port)
+    loop = tornado.ioloop.IOLoop.current()
+    loop.add_callback(APP.run)
+    print(f"Viewer for the robot at {APP.robot} on port {port}:", flush=True)
+    print(f"  projector (campus map only, full screen): http://localhost:{port}/?projector", flush=True)
+    print(f"  full page (read-only):                   http://localhost:{port}/", flush=True)
+    signal.signal(signal.SIGINT, lambda *_: loop.asyncio_loop.call_soon_threadsafe(loop.stop))
+    signal.signal(signal.SIGTERM, lambda *_: loop.asyncio_loop.call_soon_threadsafe(loop.stop))
+    loop.start()
+    os._exit(0)
 
 
 if __name__ == "__main__":

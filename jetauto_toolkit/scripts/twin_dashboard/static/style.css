@@ -148,3 +148,9 @@ canvas#gyro { margin-top: 8px; }
 .metrics b { overflow-wrap: anywhere; }
 #pageErr { position: absolute; left: 10px; bottom: 92px; max-width: 60%; padding: 6px 10px; font-size: 11.5px; color: #fcd34d; }
 #twinMsg.corner { top: 96px; left: 10px; transform: none; max-width: 360px; padding: 6px 10px; font-size: 11.5px; text-align: left; color: var(--muted); }
+
+/* ?projector: the 3D view alone, full screen, for the floor projector */
+body.projector #bar, body.projector #panel, body.projector #banner, body.projector #viewBtns,
+body.projector #toolBtns, body.projector #hud, body.projector #twinMsg, body.projector #estop,
+body.projector #scenHud, body.projector #pageErr { display: none !important; }
+body.projector #view { flex: 1; height: 100vh; }

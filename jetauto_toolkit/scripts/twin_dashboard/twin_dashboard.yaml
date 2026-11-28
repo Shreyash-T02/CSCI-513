@@ -156,7 +156,8 @@ drive:
 tests:
   # campus_*: 14-16 m lanes for filming on campus (robot waits 5-13 s, ~1-2 min per run); the rest are
   # the short robot-sized ones (2.8-6 m) for a hallway
-  scenarios: [campus_cross_2, campus_intersection_4, campus_merge_2, hil_cross_2, intersection_4_robot,
+  # floor_*: fit the 9 x 5 ft (2.74 x 1.52 m) floor projection; campus_*: 14-16 m for outdoors
+  scenarios: [floor_cross_2, floor_intersection_4, floor_merge_2, campus_cross_2, campus_intersection_4, campus_merge_2, hil_cross_2, intersection_4_robot,
               merge_2_robot, corridor_2_robot, intersection_N_robot]
   variants: [full, cbf_only, cbf_no_margin, fifo_only]   # full = lock + CBF + margin; the rest are ablations
   robot_scenarios: scripts/coord_dashboard/scenarios      # robot-sized copies (searched before the repo's)
@@ -166,6 +167,13 @@ tests:
   max_yaw_rate: 1.0           # rad/s lane-keeping turn cap for the robot (hw_adapter default)
   margin_m: 0.15              # free-space check: lane half-width = car radius + this
   min_battery_v: 10.8         # pre-flight: no robot test below this
+  # Robot tests laid out on this campus site (tests.sites): the scenario's box on the intersection, the
+  # robot's SLAM pose tied to its start there, so the laptop viewer (twin_dashboard.sh --view) draws the
+  # real robot and the ghosts on the MuJoCo USC map. '' = lay it out where the robot is drawn (no map).
+  robot_site: "Downey Way / Watt Way 4-way stop"
+  check_space_required: false # false: Start works without Check space and a blocked lane does not stop it
+                              # (Nov 28, indoor demo: we make the space safe ourselves); the in-run lidar
+                              # hold, E-STOP and the other watchdogs stay on. true = old behaviour
   pose_hold_s: 0.3            # robot test: pose older than this -> robot held at zero, scenario paused
   pose_timeout_s: 3.0         # ... and aborted only if that lasts this long (Nov 25: 0.5 s abort was too eager)
   frozen_cmd_mps: 0.05        # robot test: commanded faster than this (m/s or rad/s) ...

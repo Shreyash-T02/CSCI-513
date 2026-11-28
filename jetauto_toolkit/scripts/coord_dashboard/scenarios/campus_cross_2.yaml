@@ -3,13 +3,18 @@
 # crosses its lane 8 m ahead and asks for the lock first, so the robot visibly stops at its line
 # (s = 6.95 m, about 28 s in), waits ~7 s for the ghost to clear the box, then drives on.
 # Same box size and stop offset as hil_cross_2 (each stop line ~1 m from the other lane).
+# Nov 28: ghosts with start_after_car0_s wait parked until the robot has driven that far, so their
+# timing follows the real robot: the robot drives, stops at its line while the ghost crosses, then goes
+# (offline, robot at 0.15-0.25 m/s, it always waits at its line). Read by our scenario_run.py only.
 name: campus_cross_2
-duration: 120.0
+duration: 180.0
 paths:
   - {id: 0, points: [[0.0, 0.0], [14.0, 0.0]]}     # the real robot, straight ahead (+x)
   - {id: 1, points: [[8.0, -8.0], [8.0, 8.0]]}     # the ghost, crossing 8 m ahead
 regions:
   - {id: 0, box: [7.25, -0.75, 8.75, 0.75], stop_offset: 0.3}
 cars:
-  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # requests the lock at s = 4.95 m (~20 s)
-  - {id: 1, path: 1, s0: 0.5, v0: 0.25, v_des: 0.25}  # requests at ~18 s, in the box ~27-35 s: the robot waits
+  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # robot: stop line s = 6.95 m, requests at 4.95 m
+  - {id: 1, path: 1, s0: 4.8, v0: 0.0, v_des: 0.15, start_after_car0_s: 4.35}  # ghost: parked 0.15 m outside
+    # its request range, starts when the robot is at 4.35 m and asks first; offline the robot then waits
+    # 7-18 s at its line (robot at 0.12-0.25 m/s)
