@@ -16,6 +16,8 @@ import random
 import threading
 import time
 
+import numpy as np
+
 from geometry import body_to_world, wrap
 from status import Rates
 
@@ -53,8 +55,12 @@ class RosSource:
         self.node = n = Node("twin_dashboard")
         self.Twist, self.Bool = Twist, Bool
         T = cfg["topics"]
+        # The robot pose comes from TF. TF gets its own node and its own executor thread, so it is
+        # never queued behind the IMU / lidar callbacks when the Jetson is busy (Nov 25: the pose
+        # reached the page at ~6 Hz and 0.5-0.75 s old under load 17, the tests kept stopping).
         self.tf = Buffer()
-        self.tf_listener = TransformListener(self.tf, n)
+        self.tf_node = Node("twin_dashboard_tf")
+        self.tf_listener = TransformListener(self.tf, self.tf_node)
         # one counting subscription per status dot (special handlers for the ones we read)
         special = {T["battery"]: (UInt16, self._on_battery), T["imu"]: (Imu, self._on_imu),
                    T["scan"]: (LaserScan, self._on_scan)}
@@ -97,13 +103,12 @@ class RosSource:
 
     def _on_scan(self, m):
         self._tick(self.c["topics"]["scan"])
-        pts, a = [], m.angle_min + self.lidar_yaw
-        for r in m.ranges:
-            if m.range_min < r < m.range_max and math.isfinite(r):
-                pts.append((r * math.cos(a), r * math.sin(a)))
-            a += m.angle_increment
+        r = np.asarray(m.ranges, dtype=np.float32)          # numpy: no per-point Python loop
+        a = m.angle_min + self.lidar_yaw + m.angle_increment * np.arange(len(r), dtype=np.float32)
+        ok = np.isfinite(r) & (r > m.range_min) & (r < m.range_max)
+        pts = np.stack([r[ok] * np.cos(a[ok]), r[ok] * np.sin(a[ok])], axis=1)
         with self.lock:
-            self._scan = pts
+            self._scan = pts.tolist()
 
     def _on_cmd(self, m):
         with self.lock:
@@ -125,7 +130,11 @@ class RosSource:
         return {"x": t.translation.x, "y": t.translation.y, "yaw": _yaw(t.rotation), "age": now - st, "stamp": st}
 
     def start(self):
+        from rclpy.executors import SingleThreadedExecutor
         threading.Thread(target=self.rclpy.spin, args=(self.node,), daemon=True).start()
+        self.tf_exec = SingleThreadedExecutor()
+        self.tf_exec.add_node(self.tf_node)
+        threading.Thread(target=self.tf_exec.spin, daemon=True, name="tf").start()
 
     def _pose(self, F):
         """map -> base as latest map->odom x latest odom->base (see frames.slam_max_age_s)."""
@@ -177,6 +186,8 @@ class RosSource:
     def close(self):
         try:
             self.send_twist(0, 0, 0)
+            self.tf_exec.shutdown()
+            self.tf_node.destroy_node()
             self.node.destroy_node()
             self.rclpy.try_shutdown()
         except Exception:
@@ -195,6 +206,7 @@ class FakeSource:
         self.lock = threading.Lock()
         self.pose = [0.0, 0.0, 0.0]
         self.pose_t = time.monotonic()
+        self.pose_rep = [0.0, 0.0, 0.0]               # what the "SLAM" reports
         self.v = [0.0, 0.0, 0.0]
         self._act = (0.0, 0.0, 0.0)
         self.cmd = (0.0, 0.0, 0.0)
@@ -206,6 +218,7 @@ class FakeSource:
         self.publishers = set()
         self._scan = []
         self.stop = False
+        self.t0 = time.monotonic()
 
     def start(self):
         threading.Thread(target=self._run, daemon=True).start()
@@ -232,7 +245,10 @@ class FakeSource:
                 if not self._hits(nx, ny):
                     self.pose[0], self.pose[1] = nx, ny
                 self.pose[2] = wrap(self.pose[2] + self.v[2] * dt)
-                self.pose_t = now
+                stall = self.f.get("pose_stall_every_s", 0)
+                if not (stall and (now - self.t0) % stall < self.f["pose_stall_s"]):
+                    self.pose_t = now                     # the reported pose freezes during a stall
+                    self.pose_rep = list(self.pose)
                 self.gz = self.v[2]
                 moving = any(abs(x) > 1e-3 for x in self.v)
                 drain = self.f["battery_drain_v_per_min"] / 60 * dt * (3 if moving else 1)
@@ -291,7 +307,7 @@ class FakeSource:
 
     def snapshot(self):
         with self.lock:
-            pose = {"x": self.pose[0], "y": self.pose[1], "yaw": self.pose[2],
+            pose = {"x": self.pose_rep[0], "y": self.pose_rep[1], "yaw": self.pose_rep[2],
                     "age": time.monotonic() - self.pose_t, "stamp": self.pose_t}
             seen = None if time.monotonic() - self.t_cmd > 1.0 else {
                 "vx": self.cmd[0], "vy": self.cmd[1], "wz": self.cmd[2], "t": self.t_cmd}

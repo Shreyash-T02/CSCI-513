@@ -289,10 +289,7 @@ class Tests:
         b = a.battery.view()
         if b["volts"] is not None and b["volts"] < a.battery.c["critical_v"]:
             return f"battery critical {b['volts']} V"
-        pose = a.snap.get("pose")
-        if pose is None or pose["age"] > self.c["pose_timeout_s"] or time.monotonic() - t_last_pose > self.c["pose_timeout_s"] + 0.5:
-            return f"pose lost ({'none' if pose is None else round(pose['age'], 2)} s old)"
-        return None
+        return None                     # a late pose pauses the test instead (see _loop)
 
     def _frozen(self, twist, pose, ref):
         """The robot has been commanded to move for frozen_s but its SLAM pose did not change."""
@@ -313,13 +310,14 @@ class Tests:
         if not ahead:
             return None
         inv = inverse(pose_scen)
-        lane = [compose(inv, (x, y, 0.0))[:2] for x, y in ahead]
+        lane = np.array([compose(inv, (x, y, 0.0))[:2] for x, y in ahead])
+        scan = np.asarray(self.app.src.scan_xy(), dtype=float).reshape(-1, 2)
+        if not len(scan):
+            return None
         reach = run.params.vehicle.radius + self.c["intrusion_margin_m"]
-        for px, py in self.app.src.scan_xy():
-            for lx, ly in lane:
-                if math.hypot(px - lx, py - ly) < reach:
-                    return (round(px, 2), round(py, 2))
-        return None
+        d = np.hypot(scan[:, None, 0] - lane[None, :, 0], scan[:, None, 1] - lane[None, :, 1]).min(axis=1)
+        hit = scan[d < reach]
+        return (round(float(hit[0, 0]), 2), round(float(hit[0, 1]), 2)) if len(hit) else None
 
     def _loop(self):
         a, run, p = self.app, self.run, self.prep
@@ -330,18 +328,42 @@ class Tests:
         nxt = time.monotonic()
         t_last_pose, last_stamp = time.monotonic(), None
         frozen_ref = None             # (t, x, y, yaw) when the robot was first commanded to move
+        hold_since, self.holds, self.hold_s = None, 0, 0.0
         why = None
         try:
             while not run.done:
                 nxt += dt / speed
                 pose_scen = None
                 if robot:
-                    pose = a.snap.get("pose")
-                    if pose is not None and pose["stamp"] != last_stamp:
-                        last_stamp, t_last_pose = pose["stamp"], time.monotonic()
                     why = self._watchdog(True, t_last_pose)
                     if why:
                         break
+                    # Late pose: hold the robot at zero and pause the whole scenario (ghosts too),
+                    # resume when a fresh pose arrives; abort only after pose_timeout_s of that.
+                    pose, now = a.snap.get("pose"), time.monotonic()
+                    if pose is not None and pose["stamp"] != last_stamp:
+                        last_stamp, t_last_pose = pose["stamp"], now
+                    late = now - t_last_pose
+                    if pose is None or pose["age"] > self.c["pose_hold_s"] or late > self.c["pose_hold_s"]:
+                        a.src.send_twist(0.0, 0.0, 0.0)
+                        frozen_ref = None
+                        age = None if pose is None else round(pose["age"], 2)
+                        if hold_since is None:
+                            hold_since, self.holds = now, self.holds + 1
+                            a.ev("tests", "warn", f"pose {age} s old: robot held at zero, scenario paused")
+                        elif now - hold_since > self.c["pose_timeout_s"]:
+                            why = f"pose lost for {now - hold_since:.1f} s (last pose {age} s old)"
+                            break
+                        with a.lock:
+                            if self.live:
+                                self.live = dict(self.live, paused=f"waiting for the robot pose ({age} s old)")
+                        time.sleep(dt)
+                        nxt = time.monotonic()
+                        continue
+                    if hold_since is not None:
+                        self.hold_s += now - hold_since
+                        a.ev("tests", "info", f"pose back after {now - hold_since:.2f} s: resumed")
+                        hold_since = None
                     pose_scen = compose(inverse(self.T_map_scen), (pose["x"], pose["y"], pose["yaw"]))
                     hit = self._intrusion(pose_scen, run.w.bodies[0].s)
                     if hit:
@@ -400,7 +422,8 @@ class Tests:
             raise RuntimeError("no steps recorded")
         res = run.result()
         res.update(source=p["source"], aborted=why, started=self.started.isoformat(timespec="seconds"),
-                   frames=run.frames, C=p["C"], geometry=p["geometry"])
+                   frames=run.frames, C=p["C"], geometry=p["geometry"],
+                   pose_holds=getattr(self, "holds", 0), pose_hold_s=round(getattr(self, "hold_s", 0.0), 2))
         if why:
             res["pass"] = False
         out = a.book.dir / "tests" / f"{self.started:%H%M%S}_{p['scenario']}_{p['variant']}_{p['source']}"

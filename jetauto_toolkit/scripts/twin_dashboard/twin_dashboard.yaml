@@ -149,7 +149,8 @@ tests:
   max_yaw_rate: 1.0           # rad/s lane-keeping turn cap for the robot (hw_adapter default)
   margin_m: 0.15              # free-space check: lane half-width = car radius + this
   min_battery_v: 10.8         # pre-flight: no robot test below this
-  pose_timeout_s: 0.5         # robot test aborts when the SLAM pose is older than this
+  pose_hold_s: 0.3            # robot test: pose older than this -> robot held at zero, scenario paused
+  pose_timeout_s: 3.0         # ... and aborted only if that lasts this long (Nov 25: 0.5 s abort was too eager)
   frozen_cmd_mps: 0.05        # robot test: commanded faster than this (m/s or rad/s) ...
   frozen_s: 2.0               # ... for this long while the pose moved less than
   frozen_move_m: 0.03         # this (m) and turned less than frozen_turn_deg = pose frozen, abort
@@ -170,8 +171,10 @@ fake:
   # --fake: no ROS needed. A simulated robot in a 6 x 3 m room answers drive commands with the
   # same delay as the real one, and the battery drains so the time-left estimate can be seen.
   # The room fits the robot-sized test scenarios; the robot starts at (0, 0) facing +x.
-  room: [-1.0, -2.0, 6.5, 2.0]      # xmin, ymin, xmax, ymax of the walls (m, map frame)
+  room: [-1.0, -2.0, 8.0, 2.0]      # xmin, ymin, xmax, ymax of the walls (m, map frame)
   boxes: [[2.0, 1.1, 0.25]]         # obstacles: x, y, half-size (m)
   battery_start_v: 11.9
   battery_drain_v_per_min: 0.02
   lidar_noise_m: 0.01
+  pose_stall_every_s: 0         # >0: the fake SLAM pose freezes every this many seconds ...
+  pose_stall_s: 0.8             # ... for this long (tests the hold-and-resume watchdog)

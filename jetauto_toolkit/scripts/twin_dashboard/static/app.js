@@ -181,7 +181,7 @@ function renderTests(T) {
 function renderLive(test, geo) {
   const pct = 100 * test.t / test.duration;
   $('tProg').style.width = `${Math.min(100, pct)}%`;
-  $('tTime').textContent = `t = ${fmt(test.t, 1)} s of ${fmt(test.duration, 0)} s`;
+  $('tTime').textContent = `t = ${fmt(test.t, 1)} s of ${fmt(test.duration, 0)} s` + (test.paused ? ` · PAUSED: ${test.paused}` : '');
   $('tCars').innerHTML = '<tr><th>car</th><th>lock</th><th>v m/s</th><th>min h</th><th>cbf</th></tr>' +
     test.cars.map((c) => `<tr><td><span class="sw" style="background:${CAR_COLORS[c.id % 8]}"></span>${carName(c.id)}${c.finished ? ' ✓' : ''}</td>
       <td>${lockPill(c.lock)}${c.fail_safe ? ' <span class="lk" style="color:#ef4444;border:1px solid #ef4444">FS</span>' : ''}</td>
