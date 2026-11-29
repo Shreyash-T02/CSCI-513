@@ -358,6 +358,8 @@ class Tests:
     def _intrusion(self, pose_scen, s_now):
         """A lidar point on car 0's lane just ahead of the robot (robot frame check)."""
         run = self.run
+        if not self.c.get("obstacle_hold", True):
+            return None                          # tests.obstacle_hold: false, the space is kept clear by hand
         ahead = [run.path0.pos(s) for s in [s_now + 0.1 * i for i in range(1, int(self.c["intrusion_ahead_m"] / 0.1) + 1)]
                  if s <= run.path0.length]
         if not ahead:
@@ -365,6 +367,8 @@ class Tests:
         inv = inverse(pose_scen)
         lane = np.array([compose(inv, (x, y, 0.0))[:2] for x, y in ahead])
         scan = np.asarray(self.app.src.scan_xy(), dtype=float).reshape(-1, 2)
+        front = float(self.app.guard.c.get("body_half_length_m", 0.0))
+        scan = scan[scan[:, 0] > front]          # level with the robot's own body: not in the lane ahead
         if not len(scan):
             return None
         reach = run.params.vehicle.radius + self.c["intrusion_margin_m"]

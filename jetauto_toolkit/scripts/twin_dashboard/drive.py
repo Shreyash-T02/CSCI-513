@@ -60,8 +60,9 @@ class DriveGuard:
             return 0.0, 0.0, 0.0
         vx, vy, wz = self.req
         self.reason = ""
-        if scan_xy is not None and (vx or vy):
-            hit = blocked(scan_xy, vx, vy, self.c["stop_distance_m"], self.c["stop_half_width_m"])
+        if scan_xy is not None and (vx or vy) and self.c.get("lidar_stop", True):
+            hit = blocked(scan_xy, vx, vy, self.c["stop_distance_m"], self.c["stop_half_width_m"],
+                          self.c.get("body_half_length_m", 0.0), self.c.get("body_half_width_m", 0.0))
             if hit is not None:
                 self.reason = f"lidar stop: obstacle {hit:.2f} m ahead in the travel direction"
                 vx = vy = 0.0
@@ -74,16 +75,20 @@ class DriveGuard:
         return self.command(t, scan_xy)
 
 
-def blocked(scan_xy, vx: float, vy: float, dist: float, half_width: float):
+def blocked(scan_xy, vx: float, vy: float, dist: float, half_width: float,
+            body_half_length: float = 0.0, body_half_width: float = 0.0):
     """Distance to the nearest lidar point (robot frame, x ahead, y left) inside the corridor
-    of length `dist` and half-width `half_width` along the travel direction, or None."""
+    of length `dist` and half-width `half_width` along the travel direction, or None.
+    Points level with the robot's own body (closer than its front edge in the travel direction:
+    a person or a stand beside it) are not ahead of it and are ignored (Nov 29: "obstacle 0.00 m")."""
     n = math.hypot(vx, vy)
     if n < 1e-6:
         return None
     dx, dy = vx / n, vy / n
+    front = abs(dx) * body_half_length + abs(dy) * body_half_width
     best = None
     for x, y in scan_xy:
         along = x * dx + y * dy
-        if 0.0 < along <= dist and abs(-x * dy + y * dx) <= half_width:
+        if front < along <= dist and along > 0.0 and abs(-x * dy + y * dx) <= half_width:
             best = along if best is None else min(best, along)
     return best

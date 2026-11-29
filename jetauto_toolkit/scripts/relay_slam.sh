@@ -75,4 +75,23 @@ SLAM_PARAMS="$(ros2 pkg prefix slam)/share/slam/config/slam.yaml"
 echo "+ ros2 run slam_toolbox sync_slam_toolbox_node --ros-args --params-file $SLAM_PARAMS -r scan:=/scan"
 ros2 run slam_toolbox sync_slam_toolbox_node --ros-args --params-file "$SLAM_PARAMS" -r scan:=/scan -r __node:=slam_toolbox & pids+=($!)
 echo "TF map -> base_footprint will be available once the first scan is matched (a few seconds)."
+if [ -n "$LIDAR_PID" ] && [ "$(get "['lidar_replug_watch']")" = "True" ]; then
+    # Keep watching the lidar's USB port: when it is unplugged and plugged back in (it comes back
+    # as another ttyUSB), restart the lidar driver on the new port; SLAM carries on with the scans.
+    # Nov 29: the lidar stopped mid-session, was replugged, and the old driver never saw it again.
+    LIDAR_TTY="$(readlink -f /dev/lidar)"
+    PERIOD="$(get "['lidar_watch_period_s']")"; SETTLE="$(get "['lidar_settle_s']")"
+    echo "Lidar: watching $LIDAR_TTY (replug it any time; the driver restarts by itself)"
+    while true; do
+        sleep "$PERIOD"
+        [ -e "$LIDAR_TTY" ] && continue
+        echo "Lidar: $LIDAR_TTY is gone (unplugged); waiting for it to come back"
+        kill_tree "$LIDAR_PID"; wait "$LIDAR_PID" 2>/dev/null
+        until [ -e /dev/lidar ]; do sleep 1; ensure_lidar >/dev/null 2>&1; done
+        sleep "$SETTLE"
+        LIDAR_TTY="$(readlink -f /dev/lidar)"
+        echo "Lidar: back on $LIDAR_TTY, restarting the driver"
+        start_lidar
+    done
+fi
 wait

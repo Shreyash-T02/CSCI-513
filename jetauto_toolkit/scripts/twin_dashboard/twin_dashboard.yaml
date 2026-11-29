@@ -149,6 +149,10 @@ drive:
   send_hz: 20                 # /controller/cmd_vel rate while armed
   stop_distance_m: 0.35       # lidar stop: nothing closer than this in the travel direction
   stop_half_width_m: 0.2      # corridor half-width checked in the travel direction
+  lidar_stop: false           # false: keyboard driving is never stopped by lidar points (Nov 29: we keep
+                              # the floor clear ourselves); true = no motion toward anything within stop_distance_m
+  body_half_length_m: 0.15    # lidar stop starts at the robot's front edge: points level with its own
+  body_half_width_m: 0.13     # body (a person or a stand beside it) are not ahead (Nov 29 "0.00 m")
   divergence_warn_m: 0.3      # twin vs real position difference that raises a warning
   start_mode: sim             # sim | mirror | drive (drive still needs the Arm toggle)
 
@@ -179,6 +183,8 @@ tests:
   #   tie-break that always favoured the robot) cannot happen. false = lockstep (robot wins every tie).
   seed: null
   async_mode: true
+  obstacle_hold: false        # false: a robot test never pauses for lidar points in its lane (Nov 29: we keep
+                              # the space clear ourselves; E-STOP, disarm, pose and battery watchdogs stay on)
   check_space_required: false # false: Start works without Check space and a blocked lane does not stop it
                               # (Nov 28, indoor demo: we make the space safe ourselves); the in-run lidar
                               # hold, E-STOP and the other watchdogs stay on. true = old behaviour

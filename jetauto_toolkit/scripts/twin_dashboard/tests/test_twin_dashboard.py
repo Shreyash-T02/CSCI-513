@@ -164,9 +164,15 @@ def test_lidar_stop_only_in_travel_direction():
     assert blocked(wall_ahead, -0.2, 0, 0.35, 0.2) is None          # reversing away
     assert blocked(wall_ahead, 0, 0.2, 0.35, 0.2) is None           # strafing sideways
     g = guard()
+    g.c = dict(g.c, lidar_stop=True)              # the yaml may switch it off; test the stop itself
     g.request(0.0, 0.2, 0, 0.5)
     vx, vy, wz = g.command(0.0, wall_ahead)
     assert vx == 0 and wz == pytest.approx(0.5) and "lidar stop" in g.reason
+    beside = [(0.05, -0.18), (0.0, 0.18)]           # a person or stand level with the robot's body
+    assert blocked(beside, 0.2, 0, 0.35, 0.2, 0.15, 0.13) is None
+    g.c = dict(g.c, lidar_stop=False)
+    g.request(0.0, 0.2, 0, 0.5)
+    assert g.command(0.0, wall_ahead)[0] == pytest.approx(0.2)    # off: never stopped by the lidar
 
 
 # ------------------------------------------------------------------ twin (needs mujoco + fetched assets)
