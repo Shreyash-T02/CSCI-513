@@ -1,0 +1,92 @@
+# render_video.py: one video per CSCI-513 scenario on the 1:10 USC campus twin, for editing
+# (Final Cut Pro, iMovie, Premiere). Each video: whole campus -> zoom in to the road -> the run
+# (robot + ghost cars, lanes, conflict box, stop lines, lock states) -> the result card.
+# The run is the team's fastsim world with every car on coord_core (CBF + lease lock), the same
+# engine as a twin test on the dashboard (scenario_run.py); nothing is staged or hand-animated.
+
+out_dir: CSCI-513/jetauto_recordings/scenario_videos   # a folder per render: <YYYYmmdd_HHMMSS>/
+width: 1920
+height: 1080
+fps: 30
+codec: h264            # h264 (.mp4, small, opens everywhere) or prores (.mov ProRes 422 HQ, ~10x bigger,
+                       # smoothest scrubbing in Final Cut)
+crf: 16                # h264 quality: lower = better / bigger (14-20 is visually lossless for this)
+variant: full          # full = lock + CBF + margin (the team's design); see tests.variants in twin_dashboard.yaml
+seed: 0
+
+# Scenarios to render, in order. site = where on the campus the scenario's conflict box sits
+# (tests.sites in twin_dashboard.yaml); speed = playback speed of the run part (1 = real time;
+# the HUD shows it). title / what = the text on the opening card.
+scenarios:
+  - {name: campus_cross_2, site: "Downey Way / Watt Way 4-way stop", speed: 2,
+     title: "Crossing at a 4-way stop", what: "The robot yields to a ghost car crossing its lane, then goes"}
+  - {name: campus_intersection_4, site: "Downey Way / Watt Way 4-way stop", speed: 2,
+     title: "4-way intersection", what: "Four cars arrive together: the lease lock lets one in at a time"}
+  - {name: campus_merge_2, site: "Downey Way straight (west of Watt)", speed: 2,
+     title: "Merge", what: "Two lanes merge into one: the robot waits for the car already in the merge zone"}
+  - {name: hil_cross_2, site: "Downey Way / Watt Way 4-way stop", speed: 1,
+     title: "First robot test (short crossing)", what: "2.8 m hallway version: stop at the line, let the ghost pass, go"}
+  - {name: intersection_4_robot, site: "Downey Way / Watt Way 4-way stop", speed: 2,
+     title: "4-way intersection, symmetric arrivals", what: "Without the lock all four cars wait forever; with it they take turns"}
+  - {name: merge_2_robot, site: "Downey Way straight (west of Watt)", speed: 2,
+     title: "Merge, asymmetric arrivals", what: "Ordering by arrival time, then a safe following gap after the merge"}
+  - {name: corridor_2_robot, site: "Downey Way straight (west of Watt)", speed: 2,
+     title: "Single-lane corridor", what: "Two cars from opposite ends share one lane: one at a time"}
+  - {name: intersection_N_robot, site: "Downey Way / Watt Way 4-way stop", speed: 3,
+     title: "8 cars, queues on every arm", what: "Scaling to 8 cars: every car gets through, no one waits forever"}
+
+# Shot timing (seconds of video)
+card_s: 3.0             # black title card before each scenario (0 = none)
+intro_overview_s: 2.5   # whole campus, title card
+intro_zoom_s: 4.0       # fly from the campus down to the site
+intro_hold_s: 1.5       # lanes / box / stop lines fade in before the cars move
+outro_s: 4.0            # result card over the last frame
+
+camera:
+  overview_distance: 100     # m (1:10 map metres) from the campus centre: the whole map in frame
+  overview_elevation: -88    # degrees (-90 = straight down)
+  overview_azimuth: 90
+  run_elevation: -76         # the run is filmed from this tilt (closer to -90 = less hidden behind buildings) ...
+  run_margin: 1.3           # ... far enough that the conflict box and every car still driving fit, with this room
+  run_min_distance: 5.0      # m: closest the camera gets
+  follow_smooth_s: 1.5       # s (of video): how gently the camera follows the cars
+  run_drift_deg: 8           # slow azimuth drift over the run (0 = fixed camera)
+  see_through_m: 4.0         # trees within this far of the lanes are drawn see-through so they don't hide cars
+  tree_alpha: 0.15           # ... with this opacity (1 = solid)
+  inset: true                # picture-in-picture: the robot's own chase camera, bottom right
+  inset_size: 0.24           # inset width as a share of the frame width
+  inset_distance: 1.4        # m behind/above the robot
+  inset_elevation: -22
+
+style:
+  car_colors: ["#34d399", "#60a5fa", "#f59e0b", "#c084fc", "#f472b6", "#22d3ee", "#facc15", "#fb7185"]
+  lock_colors: {WAITING_ACKS: "#f5a524", GRANTED: "#22c55e", INSIDE: "#3b82f6"}
+  box_color: "#38bdf8"
+  stop_color: "#ef4444"
+  lane_width_m: 0.06
+  font: /System/Library/Fonts/Helvetica.ttc   # any .ttf/.ttc; falls back to PIL's default font
+
+# Black title cards (Times New Roman): scenario name, cars, what happens, the model used
+cards:
+  font: "/System/Library/Fonts/Supplemental/Times New Roman"   # + .ttf / " Bold.ttf" / " Italic.ttf"
+  model: "Coordination model: lease lock + control barrier function (CBF) + latency margin r(τ), on every car"
+  setting: "MuJoCo digital twin of the USC campus (1:10)  ·  {site}"
+
+# --reel: ONE video of every scenario, about 3 minutes (intro card, then card -> zoom -> run -> result
+# per scenario). These replace the timings above; each run's speed is chosen so it lasts <= fit_run_s.
+reel:            # ~3 min: 4 s intro + 8 x (3 + 1 + 2.5 + 0.8 + <=12 + 2.5 s)
+  card_s: 3.0
+  intro_overview_s: 1.0
+  intro_zoom_s: 2.5
+  intro_hold_s: 0.8
+  fit_run_s: 12.0
+  outro_s: 2.5
+  intro:
+    seconds: 4.0
+    lines:      # [text, style ('', ' Bold', ' Italic'), size (px at 1080p), grey 0-255, gap before (px)]
+      - ["Latency-Aware Multi-Robot Coordination", " Bold", 84, 255, 0]
+      - ["Lease Lock + Control Barrier Functions", "", 54, 230, 24]
+      - ["CSCI 513  ·  USC", " Italic", 40, 180, 40]
+      - ["Simulation: 8 scenarios on a MuJoCo digital twin of the USC campus", "", 38, 190, 60]
+      - ["Every car decides on its own when it may enter a shared zone (lease lock)", "", 34, 160, 26]
+      - ["and keeps a safe distance from the others (CBF), with real Wi-Fi delays", "", 34, 160, 10]

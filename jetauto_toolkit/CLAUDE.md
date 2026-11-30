@@ -24,6 +24,7 @@ and writes results to `jetauto_recordings/coord_dashboard/`.
 | `scripts/` | robot scripts: `env.sh` (sourced by all), `relay_slam.sh`, `dashboard.sh` (sensor dashboard, port 8090), teleop, speed tests |
 | `scripts/coord_dashboard.sh` + `scripts/coord_dashboard/` | CSCI-513 coordination dashboard (port 8091); see its README.md |
 | `scripts/twin_dashboard.sh` + `scripts/twin_dashboard/` | Mission Control (port 8092): status bar, MuJoCo campus twin, keyboard driving, starts relay_slam itself; see its README.md |
+| `scripts/render_videos.sh` + `twin_dashboard/render_video.py/.yaml` | one .mp4 per scenario on the campus twin (overview -> zoom -> run -> result) for Final Cut; Mac/laptop only |
 | `twin_assets/` (not in this repo) | campus twin copied from `origin/shreyash-dev` by `fetch_twin_assets.sh` |
 | `host/` | scripts for the robot's host OS (Wi-Fi, chrony, RustDesk, SSD) |
 | `CSCI-513/` (not in this repo) | clone of the team repo, branch `jetauto-recordings` |

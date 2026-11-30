@@ -105,6 +105,36 @@ Each session gets `CSCI-513/jetauto_recordings/twin_dashboard/<YYYYmmdd_HHMMSS>_
 | `service_<name>.log` | output of each service the dashboard started |
 | `twin_dashboard.yaml`, `git.json` | settings and git commits used in the session |
 
+## Scenario videos (for Final Cut Pro)
+
+On a Mac or laptop (needs MuJoCo and ffmpeg, not the robot):
+
+```bash
+cd ~/CSCI-513 && ./jetauto_toolkit/scripts/render_videos.sh
+```
+
+This writes one 1920x1080 H.264 `.mp4` per scenario in `render_video.yaml` to
+`jetauto_recordings/scenario_videos/<YYYYmmdd_HHMMSS>/`. Each clip runs in this order:
+1. The whole USC campus with a title card.
+2. The camera flies down to the road at the scenario's site.
+3. Lanes, the conflict box and stop lines fade in.
+4. The run: the robot and ghost cars, a lock-state ring under each car, the live HUD, and a
+   chase-camera inset following the robot.
+5. The PASS/FAIL card with the 5 checks.
+
+Alongside the clips:
+- a poster `.png` per clip
+- `README.md` with the time each run starts, which is a good cut point
+- `videos.json`
+
+The run is the dashboard's twin test (same engine, same Wi-Fi delays). It is simulated first
+and then filmed frame by frame, so playback is smooth.
+
+Options:
+- `--only <name>`: render just one scenario.
+- `--quick`: 960x540 at twice the speed, for a preview.
+- `codec: prores` in the yaml: `.mov` ProRes 422 HQ, about 10x bigger, for the smoothest editing.
+
 ## Files
 
 ```
@@ -121,6 +151,7 @@ scripts/twin_dashboard/
   geometry.py                      2-D poses and the twin <-> map anchor
   services.py, logbook.py          robot software processes, session logs
   fetch_twin_assets.sh             copy the campus twin from origin/shreyash-dev
+  render_video.py/.yaml            scenario videos for editing (scripts/render_videos.sh)
   static/                          the page (three.js from ../dashboard/static/vendor, no CDNs)
   tests/                           python3 -m pytest -q tests
 ```
