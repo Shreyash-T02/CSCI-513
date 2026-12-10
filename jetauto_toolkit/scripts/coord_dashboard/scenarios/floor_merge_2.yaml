@@ -1,0 +1,26 @@
+# Floor-projection merge (9 x 5 ft = 2.74 x 1.52 m picture, robot along the 2.74 m side), robot
+# centred across the width. The robot (main lane) and a ghost (side lane from the bottom edge, merging
+# at 45 degrees about 1.7 m ahead) reach their stop lines together; the lock picks who merges first, the
+# other follows (the CBF keeps the gap). A car waiting at its line stays > 0.7 m from the other path.
+# params: overrides of the team's config/params.yaml for this scenario only (read by our scenario_run.py):
+#   the lock is requested 0.6 m before the stop line instead of 2 m (no room for 2 m on the floor):
+#   every car starts inside that zone, so all ask on their first step and starting faster (the real
+#   robot reacts in 0.16 s, simulated cars in 0.30 s) cannot decide the order.
+# FAIR START (Nov 28): every car starts at the same time, the same distance before its stop line and
+# at the same speed, so they reach the box together and the lock decides who goes first. No car is
+# favoured: with a fresh seed and async clock offsets per run (tests.seed / tests.async_mode) the
+# winner varies from run to run (check: fairness_check.py). PLACE THE ROBOT at the start of its lane,
+# 0.15 m in from the picture's left (short) edge, facing along the long side.
+name: floor_merge_2
+duration: 60.0
+projection: [-0.15, -0.76, 2.59, 0.76]
+params:
+  lock.approach_horizon: 0.6
+paths:
+  - {id: 0, points: [[0.0, 0.0], [2.45, 0.0]]}                             # main lane (REAL ROBOT)
+  - {id: 1, points: [[0.9, -2.6], [0.9, -0.8], [1.7, 0.0], [4.0, 0.0]]}    # side lane (ghost)
+regions:
+  - {id: 0, box: [0.8, -1.0, 1.9, 0.4], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # the real robot
+  - {id: 1, path: 1, s0: 0.8, v0: 0.0, v_des: 0.25}   # ghost

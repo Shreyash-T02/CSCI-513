@@ -1,0 +1,28 @@
+# Astra camera bridge settings (astra_bridge.py). Edit here, not in the Python.
+#
+# The Astra Pro Plus depth camera is driven by Hiwonder's other container under ROS 1.
+# The bridge reads it there and republishes it in ROS 2 under the names Hiwonder's
+# RTAB-Map launch expects, with the depth image aligned (registered) to the colour image.
+
+ros1:
+  master: http://127.0.0.1:11311
+  depth: /astra_cam/depth/image_raw/compressedDepth   # PNG of 16UC1 mm (16x smaller than raw)
+  color: /astra_cam/rgb/image_raw/compressed     # JPEG
+  params_service: /astra_cam/get_camera_params   # factory intrinsics + depth-to-colour offset
+  # The Astra can't stream infrared and depth at once: with IR on, every depth pixel is 0.
+  # true = switch the IR stream off at start (it comes back when the camera container restarts).
+  ir_off_for_depth: true
+
+ros2:
+  color: /depth_cam/rgb/image_raw
+  color_info: /depth_cam/rgb/camera_info
+  depth: /depth_cam/depth/image_raw              # registered to the colour image
+  depth_info: /depth_cam/depth/camera_info
+  frame_id: depth_cam_frame                      # optical frame from the robot's URDF
+
+output:
+  rate_hz: 6           # frames per second published (the Jetson Nano is the limit)
+  width: 320           # output size; 320x240 halves the work vs 640x480 and is plenty for RTAB-Map
+  height: 240
+  min_depth_m: 0.3
+  max_depth_m: 6.0

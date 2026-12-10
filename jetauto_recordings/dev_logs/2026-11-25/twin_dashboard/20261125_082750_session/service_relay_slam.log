@@ -1,0 +1,69 @@
++ python3 /home/ubuntu/share/tmp/jetauto_toolkit/scripts/camera/ros1_relay.py   (log: /tmp/ros1_relay.log)
+Lidar: Hiwonder's stack isn't using it, so starting ours
++ ros2 launch peripherals lidar.launch.py   (log: /tmp/relay_lidar.log)
++ ros2 run slam_toolbox sync_slam_toolbox_node --ros-args --params-file /home/ubuntu/ros2_ws/install/slam/share/slam/config/slam.yaml -r scan:=/scan
+TF map -> base_footprint will be available once the first scan is matched (a few seconds).
+[0m[INFO] [1795595309.776972253] [slam_toolbox]: Node using stack size 40000000[0m
+[0m[INFO] [1795595309.902527004] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver[0m
+[0m[INFO] [1795595309.904106113] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.[0m
+Registering sensor: [Custom Described Lidar]
+[0m[INFO] [1795595322.850232149] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795595322.682 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795595323.098125669] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795595322.938 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795595323.175563321] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795595323.005 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596032.466830179] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596032.270 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.249409930] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.085 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.322186913] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.151 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.415711016] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.240 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.508549779] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.316 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.634104936] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.403 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.680835059] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.486 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.731521745] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.562 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.809585863] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.646 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.880006191] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.726 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596033.971495214] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.807 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.065673613] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.880 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.135518345] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596033.970 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.209679185] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596034.060 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.285279040] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596034.125 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.383474941] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596034.210 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.478311075] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596034.284 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.532809421] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596034.377 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596034.970845644] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596034.779 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596036.732173920] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596036.555 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596036.818056264] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596036.642 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596036.890462347] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596036.720 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596036.973710003] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596036.810 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.048438417] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596036.885 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.208554103] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.047 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.281222332] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.126 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.375772412] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.208 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.778387031] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.616 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.861670262] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.686 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596037.939570207] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.770 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.025426768] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.856 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.096102002] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596037.933 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.178395714] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596038.026 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.265303983] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596038.092 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.344685133] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596038.178 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.428280042] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596038.266 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.505202085] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596038.337 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596038.587427305] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596038.430 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596052.272492633] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596052.173 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596072.515968333] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596072.333 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596072.583663345] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596072.419 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596072.681926020] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596072.514 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596072.752671725] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596072.582 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596089.017236692] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596088.863 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596089.103609471] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596088.931 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596091.520329152] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596091.360 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596135.732352322] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596135.568 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596248.621587019] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596248.449 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596321.628755646] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596321.455 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596358.485378186] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596358.325 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596358.577310171] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596358.399 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596358.646757407] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596358.482 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596358.731111990] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596358.572 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596480.313490639] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596480.158 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596482.503526042] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596482.343 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596482.580417498] [slam_toolbox]: Message Filter dropping message: frame 'lidar_frame' at time 1795596482.414 for reason 'discarding message because the queue is full'[0m
+[0m[INFO] [1795596563.987588121] [rclcpp]: signal_handler(signum=2)[0m

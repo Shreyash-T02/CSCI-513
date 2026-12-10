@@ -1,0 +1,13 @@
+\documentclass[tikz,border=3pt]{standalone}\input{common}\begin{document}\begin{tikzpicture}\begin{scope}\canvas\fourway
+\foreach \a/\b in {-1.85/-0.5, 0.5/-1.85, 1.85/0.5, -0.5/1.85}{\foreach \c/\d in {-1.85/-0.5, 0.5/-1.85, 1.85/0.5, -0.5/1.85}{\draw[navy,opacity=.35,line width=.6pt,dash pattern=on 1pt off 2pt] (\a,\b) -- (\c,\d);}}
+\robotcar{-1.85}{-0.5}{0} \ghoststill{0.5}{-1.85}{90} \ghoststill{1.85}{0.5}{180} \ghoststill{-0.5}{1.85}{270}
+\draw[go] (-1.2,-0.5) -- (-0.1,-0.5);
+\num{-1.85}{-0.5}{1} \num{0.5}{-1.85}{2} \num{1.85}{0.5}{3} \num{-0.5}{1.85}{4}
+\grn{-1.45}{-1.5} \red{1.45}{-1.5} \red{1.45}{1.5} \red{-1.45}{1.5}
+\end{scope}
+\node[t,anchor=north west,align=left] at (-4.75,4.35) {\ttl{Four arrive at once}{no real light: who goes?}};
+\lab{-2.15,-0.65}{-3.1,-2.3}{anchor=north,align=center}{\ttl{Robot: 1st in line}{its light turns green}}{north}
+\node[t,anchor=north west,align=left] at (1.35,4.35) {\ttl{One shared order}{every car sorts by arrival\\time, then car id, so all\\four agree. No server.}};
+\node[t,anchor=north west,align=left] at (1.35,-1.95) {\ttl{Without the light}{all four wait forever\\(100\% of our test runs)}};
+\node[anchor=south,font=\small\bfseries,text=navy] at (-3.0,0.25) {dotted = radio messages};
+\end{tikzpicture}\end{document}

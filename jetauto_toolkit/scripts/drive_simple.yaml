@@ -1,0 +1,16 @@
+# Settings for drive_simple.py. Edit and re-run; no code changes needed.
+device: /dev/input/js0
+speed: 0.2          # m/s at full stick (forward/back and strafe)
+turn: 0.5           # rad/s at full stick
+deadzone: 0.1       # ignore stick values smaller than this
+
+# Raw kernel joystick indices (Xbox Series pad over Bluetooth).
+# If a button prints a different number when pressed, change it here.
+button_deadman: 6   # LB: hold to drive
+button_stop: 1      # B: stop while pressed
+axis_forward: 1     # left stick up/down
+axis_strafe: 0      # left stick left/right
+axis_turn: 2        # right stick left/right
+
+# Start the robot base (ros2 launch controller controller.launch.py) if it isn't running.
+start_base: true

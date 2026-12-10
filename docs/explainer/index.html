@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No Traffic Lights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade, but honest about the research problem
+   IDEA: a night-time 4-way crossing seen from a drone; you are the missing traffic light
+   PICTURE: the crossing itself, full width, cars as little top-down robots with lights over them
+   COLOUR and TYPE: asphalt night ground, cardinal + gold, signal red/green; Oswald + Inter
+   LAYOUT: modest title, game board, one row of controls; overlays for each step */
+:root{color-scheme:dark;--bg:#0c0f16;--panel:#151a25;--ink:#f3f1ea;--mute:#a7adbb;--card:#990000;--gold:#ffcc00;--go:#34e38a;--stop:#ff4757}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2233 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 22px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font:700 28px/1.05 Oswald,Impact,sans-serif;margin:0;letter-spacing:.01em}
+h1 b{color:var(--gold);font-weight:700}
+.sub{color:var(--mute);font-size:13px}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hud div{background:var(--panel);border-radius:12px;padding:6px 10px;border:1px solid #232a3a}
+.hud span{display:block;color:var(--mute);font-size:13px}
+.hud strong{font:700 22px/1.1 Oswald,sans-serif}
+.board{position:relative;aspect-ratio:1/1;width:100%;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0009,0 0 0 1px #2a3245;touch-action:manipulation}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#0c0f16d9;backdrop-filter:blur(3px)}
+.ov[hidden]{display:none}
+.card{max-width:420px;text-align:center}
+.card h2{font:700 32px/1.05 Oswald,sans-serif;margin:0 0 8px}
+.card p{margin:0 0 10px;color:#d9dce4}
+.card .big{font:700 52px/1 Oswald,sans-serif;color:var(--gold);margin:4px 0 6px}
+.rules{display:grid;gap:6px;text-align:left;margin:10px 0 14px;font-size:15px}
+.rules div{display:flex;gap:10px;align-items:flex-start}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:4px}
+button{font:600 17px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--gold);color:#1a1200;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #3a4358}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ctrl{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid #232a3a;border-radius:14px;padding:10px 14px}
+.ctrl[hidden],.legend[hidden]{display:none}
+.ctrl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctrl input{flex:1;accent-color:var(--gold);height:44px}
+.ctrl output{font:700 18px Oswald,sans-serif;width:64px;text-align:right}
+.why{display:grid;gap:8px;background:var(--panel);border:1px solid #232a3a;border-left:4px solid #7fd3ff;border-radius:14px;padding:12px 14px;transition:border-color .3s}
+.why.bad{border-left-color:var(--stop)}.why.warn{border-left-color:var(--gold)}.why.good{border-left-color:var(--go)}
+.why div{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:10px;align-items:baseline}
+.why .k{color:var(--gold);font-weight:600;font-size:13px}
+.why p{margin:0;font-size:15px;line-height:1.4}
+@media(max-width:420px){.why div{grid-template-columns:1fr;gap:0}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>No Traffic <b>Lights</b></h1>
+    <span class="sub" id="stage">Round 1 of 2</span>
+  </header>
+  <div class="hud">
+    <div><span>Cars through</span><strong id="hThrough">0</strong></div>
+    <div><span>Crashes</span><strong id="hCrash">0</strong></div>
+    <div><span id="hThirdL">Time left</span><strong id="hThird">40</strong></div>
+  </div>
+  <div class="board" id="board">
+    <canvas id="cv" aria-label="Top view of a four-way crossing with robot cars"></canvas>
+    <div class="ov" id="ovIntro">
+      <div class="card">
+        <h2>You are the traffic light</h2>
+        <p>Robot cars meet at a crossing with no signal and no referee.</p>
+        <div class="rules">
+          <div><span class="dot" style="background:var(--stop)"></span><span>Cars stop at the line and wait.</span></div>
+          <div><span class="dot" style="background:var(--go)"></span><span><b>Tap a car</b> to send it through.</span></div>
+          <div><span class="dot" style="background:var(--gold)"></span><span>Two cars in the middle at once is a <b>crash</b>. A car waiting too long gives up, so that counts against you too.</span></div>
+        </div>
+        <button id="bStart1">Start round 1</button>
+      </div>
+    </div>
+    <div class="ov" id="ovMid" hidden>
+      <div class="card">
+        <h2>Round 2: slow Wi-Fi</h2>
+        <p id="midScore"></p>
+        <p>Real cars only know about each other through radio messages, and messages arrive late.</p>
+        <p>Now you see every car <b>where it was half a second ago</b>. The real car is already further along.</p>
+        <button id="bStart2">Start round 2</button>
+      </div>
+    </div>
+    <div class="ov" id="ovEnd" hidden>
+      <div class="card">
+        <h2>Harder than it looks</h2>
+        <div class="big" id="endBig"></div>
+        <p id="endTxt"></p>
+        <p>Keep every car <b>safe</b> (no crash) and <b>moving</b> (nobody stuck forever), with late messages and nobody in charge. Can a robot do it?</p>
+        <div class="row"><button id="bAuto">Watch the autopilot</button><button class="ghost" id="bAgain">Play again</button></div>
+      </div>
+    </div>
+  </div>
+  <section class="why" id="why" aria-live="polite">
+    <div><span class="k">What's happening</span><p id="wWhat">Press start. Cars will drive up to a crossing with no traffic light.</p></div>
+    <div><span class="k">Why</span><p id="wWhy">Real robot cars have no referee: they only talk to each other by radio.</p></div>
+    <div><span class="k" id="wProbK">Problem it causes</span><p id="wProb">Someone has to decide who goes first, or cars crash or wait forever.</p></div>
+  </section>
+  <div class="ctrl" id="ctrl" hidden>
+    <label for="lag">Message delay</label>
+    <input id="lag" type="range" min="0" max="1" step="0.05" value="0.3">
+    <output id="lagOut" for="lag">0.30 s</output>
+  </div>
+  <div class="legend" id="legend" hidden>
+    <span><i style="background:var(--go)"></i>holds the virtual light</span>
+    <span><i style="background:var(--stop)"></i>waiting its turn</span>
+    <span><i style="background:#7fd3ff"></i>radio message</span>
+    <span><i style="background:transparent;border:1px solid var(--gold)"></i>safety bubble, grows with delay</span>
+  </div>
+</div>
+<script>
+{
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const BOX0 = 38, BOX1 = 62, LEN = 8, WID = 5;
+const LANES = {
+  E: {x: s => s,       y: () => 56, ang: 0},
+  W: {x: s => 100 - s, y: () => 44, ang: Math.PI},
+  S: {x: () => 44,     y: s => s,   ang: Math.PI / 2},
+  N: {x: () => 56,     y: s => 100 - s, ang: -Math.PI / 2}
+};
+const DIRS = Object.keys(LANES);
+const COLORS = ['#3f7be0', '#ff8f2a', '#d23a3a', '#14a3a3', '#9a5fe0', '#e0b81f', '#e85fa0'];
+const CNAMES = ['blue', 'orange', 'red', 'teal', 'purple', 'yellow', 'pink'];
+let lastEx = -99, lastKind = 'info';
+function explain(what, why, prob, kind = 'info', probK = 'Problem it causes', force = false) {
+  if (!force && t - lastEx < 1.8 && (lastKind === 'bad' || kind === 'info')) return;
+  $('wWhat').textContent = what; $('wWhy').textContent = why; $('wProb').textContent = prob; $('wProbK').textContent = probK;
+  const w = $('why'); w.className = 'why ' + kind; lastEx = t; lastKind = kind;
+}
+function hint() {
+  if (mode === 'play' && round === 1) explain('Cars line up at their stop lines with red lights.', 'There is no traffic light, so nobody knows whose turn it is. You decide by tapping a car.', 'Send two at once and they crash. Ignore one and it gives up waiting.', 'info', 'Problem it causes', true);
+  else if (mode === 'play') explain('You see every car where it was half a second ago.', 'Radio messages arrive late, so your picture of the crossing is old.', 'A car that looks outside the middle may already be inside it, so a tap that looks safe can crash.', 'warn', 'Problem it causes', true);
+  else if (mode === 'auto') explain('Each car asks the others by radio before it enters the middle.', 'Only one car can hold the green light. The car that asked first goes first, and every car works out the same order.', 'Each car also keeps a safety bubble that grows with message age, so late news never leads to a crash.', 'good', 'Why it stays safe', true);
+}
+const S_STOP = BOX0 - LEN / 2 - 1.2, SPEED = 20;
+let mode = 'menu', round = 1, cars = [], t = 0, timeLeft = 40, through = 0, crashes = 0, gaveUp = 0;
+let spawnT = {}, bursts = [], msgs = [], holder = null, queue = [], lag = 0.3, nextId = 0, tot = {through: 0, crashes: 0, gaveUp: 0};
+let W = 0, SC = 1, DPR = 1;
+
+function size() {
+  const r = cv.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); W = r.width; SC = W / 100;
+}
+const ro = new ResizeObserver(size); ro.observe(cv);
+
+function reset(newMode) {
+  mode = newMode; cars = []; t = 0; through = 0; crashes = 0; gaveUp = 0; bursts = []; msgs = []; holder = null; queue = [];
+  timeLeft = 40; DIRS.forEach(d => spawnT[d] = 0.6 + Math.random() * 2.2);
+}
+function pos(c, s) { const L = LANES[c.dir]; return {x: L.x(s), y: L.y(s), a: L.ang}; }
+function leaderOf(c) {
+  let best = null;
+  for (const o of cars) if (o !== c && o.dir === c.dir && o.s > c.s && (!best || o.s < best.s)) best = o;
+  return best;
+}
+function spawn(dir) {
+  const back = cars.filter(c => c.dir === dir).reduce((m, c) => Math.min(m, c.s), 999);
+  if (back < 4) return;
+  const k = nextId % COLORS.length; cars.push({id: nextId++, dir, s: -6, v: SPEED, go: false, wait: 0, col: COLORS[k], name: CNAMES[k], hist: [], req: null, granted: false});
+}
+function inBox(c, s = c.s) { return s + LEN / 2 > BOX0 && s - LEN / 2 < BOX1; }
+function rect(c, s = c.s) {
+  const p = pos(c, s), horiz = c.dir === 'E' || c.dir === 'W';
+  const hw = horiz ? LEN / 2 : WID / 2, hh = horiz ? WID / 2 : LEN / 2;
+  return [p.x - hw, p.y - hh, p.x + hw, p.y + hh];
+}
+function overlap(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+
+function step(dt) {
+  t += dt;
+  if (mode === 'play') { timeLeft -= dt; if (timeLeft <= 0) return endRound(); }
+  for (const d of DIRS) { spawnT[d] -= dt; if (spawnT[d] <= 0) { spawn(d); spawnT[d] = (round === 2 && mode === 'play' ? 2.4 : 2.8) + Math.random() * 2.6; } }
+  if (mode === 'auto') lockStep();
+  for (const c of cars) {
+    let target = 110;
+    const ld = leaderOf(c); if (ld) target = Math.min(target, ld.s - LEN - 2.5);
+    const allowed = mode === 'auto' ? c.granted : c.go;
+    if (!allowed && c.s <= S_STOP + 0.01) target = Math.min(target, S_STOP);
+    const vmax = Math.min(SPEED, Math.max(0, (target - c.s) / dt));
+    const vBrake = Math.sqrt(Math.max(0, 2 * 60 * (target - c.s)));
+    c.v = Math.min(vmax, vBrake, SPEED);
+    c.s += c.v * dt;
+    c.wait = c.v < 0.5 ? c.wait + dt : Math.max(0, c.wait - dt * 2);
+    c.hist.push([t, c.s]); while (c.hist.length && c.hist[0][0] < t - 1.2) c.hist.shift();
+  }
+  // crashes: physical overlap of cars from different lanes
+  if (mode !== 'auto') {
+    for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
+      const a = cars[i], b = cars[j];
+      if (a.dir !== b.dir && !a.dead && !b.dead && overlap(rect(a), rect(b))) {
+        a.dead = b.dead = true; crashes++;
+        explain(`Crash: the ${a.name} car and the ${b.name} car hit in the middle.`, `Both were sent into the middle at the same time${round === 2 ? ', and you were looking at where they were half a second ago' : ''}.`, 'Unsafe. Robot cars need a rule that never lets two cars into the middle at once, even with late messages.', 'bad', 'Problem it causes', true);
+        const p = pos(a, a.s); bursts.push({x: p.x, y: p.y, t: 0});
+        if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
+      }
+    }
+    for (const c of cars) if (!c.go && c.wait > 11) { c.dead = true; c.gaveUp = true; gaveUp++; explain(`The ${c.name} car gave up after waiting 11 seconds.`, 'Nobody gave it a turn.', 'Stuck forever (a deadlock): nobody crashed, but the traffic stopped moving. Being safe is not enough.', 'warn', 'Problem it causes', true); const p = pos(c, c.s); bursts.push({x: p.x, y: p.y, t: 0, gold: true}); }
+  }
+  for (const c of cars) if (c.s > 112 && !c.dead) { c.done = true; through++; }
+  if (mode === 'auto') for (const c of cars) if (c.done && holder === c) holder = null;
+  cars = cars.filter(c => !c.dead && !c.done);
+  bursts.forEach(b => b.t += dt); bursts = bursts.filter(b => b.t < 1.1);
+  msgs.forEach(m => m.t += dt); msgs = msgs.filter(m => m.t < m.dur);
+  updHud();
+}
+
+// Autopilot: a car near its line asks for the shared box over radio.
+// The request only counts once the message has had time to reach everyone (delay + margin).
+// The box is granted to the earliest request, one car at a time, and released when that car is out.
+function lockStep() {
+  for (const c of cars) {
+    if (c.req === null && c.s > S_STOP - 26) {
+      c.req = t;
+      for (const o of cars) if (o !== c) msgs.push({from: c, to: o, t: 0, dur: Math.max(0.12, lag)});
+    }
+  }
+  if (holder && (holder.s - LEN / 2 > BOX1 + 0.5 || holder.done)) { explain(`The ${holder.name} car is out and hands the green light back.`, 'It sends a release message to everyone.', 'The next car in the order can now ask for it, so nobody waits forever.', 'good', 'Why it stays live'); holder.granted = true; holder = null; }
+  if (!holder) {
+    const ready = cars.filter(c => c.req !== null && !c.granted && t - c.req >= lag + 0.15 && c.s - LEN / 2 < BOX0)
+      .sort((a, b) => a.req - b.req || a.id - b.id);
+    const front = ready.filter(c => !ready.some(o => o.dir === c.dir && o.s > c.s));
+    if (front.length) { holder = front[0]; holder.granted = true; const nw = cars.filter(c => c.req !== null && !c.granted).length;
+      explain(`The ${holder.name} car got the green light.`, `It asked first. ${nw ? nw + ' other car' + (nw > 1 ? 's wait' : ' waits') + ' at red: every car agrees on the same order.' : 'Nobody else is waiting.'}`, 'There is only one green light, so two cars are never in the middle together.', 'good', 'Why it stays safe'); }
+  }
+}
+
+function endRound() {
+  tot.through += through; tot.crashes += crashes; tot.gaveUp += gaveUp;
+  if (round === 1) {
+    mode = 'menu'; $('midScore').textContent = `Round 1: ${through} cars through, ${crashes} crash${crashes === 1 ? '' : 'es'}, ${gaveUp} gave up waiting.`;
+    $('ovMid').hidden = false;
+  } else {
+    mode = 'menu';
+    $('endBig').textContent = `${tot.crashes} crash${tot.crashes === 1 ? '' : 'es'}`;
+    $('endTxt').textContent = `${tot.through} cars through, ${tot.gaveUp} gave up waiting. With late messages it gets much harder to keep everyone safe and moving.`;
+    $('ovEnd').hidden = false;
+  }
+}
+function updHud() {
+  $('hThrough').textContent = through; $('hCrash').textContent = crashes;
+  if (mode === 'auto') { $('hThirdL').textContent = 'Longest wait'; $('hThird').textContent = Math.max(0, ...cars.map(c => c.wait)).toFixed(1) + ' s'; }
+  else $('hThird').textContent = Math.max(0, Math.ceil(timeLeft));
+}
+
+function shown(c) {
+  if (!(mode === 'play' && round === 2)) return c.s;
+  const target = t - 0.5; let s = c.hist.length ? c.hist[0][1] : c.s;
+  for (const h of c.hist) if (h[0] <= target) s = h[1];
+  return c.hist.length && c.hist[0][0] > target ? -20 : s;
+}
+
+function drawRoad() {
+  const g = ctx;
+  g.fillStyle = '#16301f'; g.fillRect(0, 0, 100, 100);
+  for (let i = 0; i < 26; i++) { const x = (i * 37) % 100, y = (i * 61) % 100; if ((x < 30 || x > 70) && (y < 30 || y > 70)) { g.fillStyle = '#1f4a2c'; g.beginPath(); g.arc(x, y, 3 + (i % 3), 0, 7); g.fill(); g.fillStyle = '#2b6a3c'; g.beginPath(); g.arc(x - .8, y - .8, 1.8 + (i % 3) * .6, 0, 7); g.fill(); } }
+  g.fillStyle = '#c7c2b4'; g.fillRect(0, 35, 100, 30); g.fillRect(35, 0, 30, 100);
+  g.fillStyle = '#2a2e37'; g.fillRect(0, 38, 100, 24); g.fillRect(38, 0, 24, 100);
+  g.fillStyle = '#323743'; g.fillRect(BOX0, BOX0, BOX1 - BOX0, BOX1 - BOX0);
+  g.strokeStyle = '#ffcc0066'; g.lineWidth = .35; g.setLineDash([1.4, 1.2]); g.strokeRect(BOX0 + .3, BOX0 + .3, BOX1 - BOX0 - .6, BOX1 - BOX0 - .6); g.setLineDash([]);
+  g.strokeStyle = '#e9d36d'; g.lineWidth = .5; g.setLineDash([3, 2.5]);
+  g.beginPath(); g.moveTo(0, 50); g.lineTo(BOX0, 50); g.moveTo(BOX1, 50); g.lineTo(100, 50); g.moveTo(50, 0); g.lineTo(50, BOX0); g.moveTo(50, BOX1); g.lineTo(50, 100); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#f2f2f2';
+  g.fillRect(BOX0 - 1.4, 50, 1, 12); g.fillRect(BOX1 + .4, 38, 1, 12); g.fillRect(38, BOX0 - 1.4, 12, 1); g.fillRect(50, BOX1 + .4, 12, 1);
+  for (let k = 0; k < 6; k++) { g.fillStyle = '#ffffff22'; g.fillRect(BOX0 - 4, 39 + k * 4, 2, 2.4); g.fillRect(BOX1 + 2, 39 + k * 4, 2, 2.4); g.fillRect(39 + k * 4, BOX0 - 4, 2.4, 2); g.fillRect(39 + k * 4, BOX1 + 2, 2.4, 2); }
+}
+function drawCar(c, s, alpha) {
+  const p = pos(c, s), g = ctx;
+  g.save(); g.globalAlpha = alpha; g.translate(p.x, p.y); g.rotate(p.a);
+  g.fillStyle = '#00000055'; g.fillRect(-LEN / 2 + .5, -WID / 2 + .7, LEN, WID);
+  g.fillStyle = '#111'; [[-2.6, -2.9], [2.6, -2.9], [-2.6, 2.1], [2.6, 2.1]].forEach(w => g.fillRect(w[0] - 1.1, w[1], 2.2, .8));
+  g.fillStyle = c.col; roundRect(-LEN / 2, -WID / 2 + .3, LEN, WID - .6, 1.1); g.fill();
+  g.fillStyle = '#ffffff40'; roundRect(-LEN / 2 + .4, -WID / 2 + .6, LEN - .8, 1, .5); g.fill();
+  g.fillStyle = '#1b1b1b'; roundRect(-LEN / 2 + .4, -1.6, 2.6, 3.2, .6); g.fill();
+  g.fillStyle = '#222'; g.beginPath(); g.arc(1.5, 0, 1.15, 0, 7); g.fill();
+  g.fillStyle = '#fff8'; g.fillRect(LEN / 2 - .5, -1.8, .5, .9); g.fillRect(LEN / 2 - .5, .9, .5, .9);
+  g.restore();
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawLight(c, s) {
+  if (s - LEN / 2 > BOX1) return;
+  const p = pos(c, s), g = ctx; const on = mode === 'auto' ? c.granted : c.go;
+  const pulse = c.wait > 7 && !on ? .5 + .5 * Math.sin(t * 12) : 0;
+  g.fillStyle = '#0d0f14'; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill();
+  g.fillStyle = on ? '#34e38a' : '#ff4757'; g.shadowColor = g.fillStyle; g.shadowBlur = 6 * SC * DPR / 4;
+  g.beginPath(); g.arc(p.x, p.y, 1.3, 0, 7); g.fill(); g.shadowBlur = 0;
+  if (pulse) { g.strokeStyle = `rgba(255,204,0,${pulse})`; g.lineWidth = .6; g.beginPath(); g.arc(p.x, p.y, 3.3 + pulse, 0, 7); g.stroke(); }
+}
+function draw() {
+  const g = ctx; g.setTransform(SC * DPR, 0, 0, SC * DPR, 0, 0);
+  drawRoad();
+  if (mode === 'auto') {
+    const r = 4.6 + 22 * lag * lag;
+    for (const c of cars) { const p = pos(c, c.s); g.strokeStyle = '#ffcc0055'; g.fillStyle = '#ffcc000c'; g.lineWidth = .35; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); g.stroke(); }
+  }
+  const lagged = mode === 'play' && round === 2;
+  for (const c of cars) { const s = shown(c); drawCar(c, s, 1); }
+  for (const c of cars) drawLight(c, shown(c));
+  for (const m of msgs) {
+    const a = pos(m.from, m.from.s), b = pos(m.to, m.to.s), k = Math.min(1, m.t / m.dur);
+    g.fillStyle = '#7fd3ff'; g.shadowColor = '#7fd3ff'; g.shadowBlur = 4 * DPR; g.beginPath(); g.arc(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, .8, 0, 7); g.fill(); g.shadowBlur = 0;
+  }
+  for (const b of bursts) {
+    const k = b.t / 1.1; g.strokeStyle = b.gold ? `rgba(255,204,0,${1 - k})` : `rgba(255,71,87,${1 - k})`; g.lineWidth = 1.2;
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; g.beginPath(); g.moveTo(b.x + Math.cos(a) * 2 * (1 + 4 * k), b.y + Math.sin(a) * 2 * (1 + 4 * k)); g.lineTo(b.x + Math.cos(a) * 3.5 * (1 + 4 * k), b.y + Math.sin(a) * 3.5 * (1 + 4 * k)); g.stroke(); }
+    g.fillStyle = b.gold ? `rgba(255,204,0,${1 - k})` : `rgba(255,255,255,${1 - k})`; g.font = '700 4.2px Oswald, sans-serif'; g.textAlign = 'center';
+    g.fillText(b.gold ? 'GAVE UP' : 'CRASH', b.x, b.y - 6 - 6 * k);
+  }
+  if (lagged) { g.fillStyle = '#7fd3ffcc'; g.font = '600 3.4px Inter, sans-serif'; g.textAlign = 'left'; g.fillText('Wi-Fi lag: showing 0.5 s ago', 2.5, 5); }
+  if (mode === 'auto') { g.fillStyle = '#ffffffcc'; g.font = '600 3.4px Inter, sans-serif'; g.textAlign = 'left'; g.fillText('Autopilot', 2.5, 5); }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (mode === 'play' || mode === 'auto') { const n = 2; for (let i = 0; i < n; i++) step(dt / n); if (t - lastEx > 6) hint(); }
+  if (W) draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+cv.addEventListener('pointerdown', e => {
+  if (mode !== 'play') return;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+  let best = null, bd = 9;
+  for (const c of cars) { if (c.go) continue; const p = pos(c, shown(c)); const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = c; } }
+  if (best) {
+    best.go = true; best.wait = 0;
+    const other = cars.find(c => c !== best && c.dir !== best.dir && c.go && inBox(c));
+    if (other) explain(`You sent the ${best.name} car.`, `The ${other.name} car is still in the middle.`, 'Two cars in the middle at once can crash.', 'warn', 'Problem it causes', true);
+    else explain(`You sent the ${best.name} car.`, round === 2 ? 'The middle looked clear, but you are seeing it half a second late.' : 'The middle looked clear when you tapped.', round === 2 ? 'Another car may already be in there that you cannot see yet.' : 'Fine, as long as you do not send a crossing car before it is out.', 'info', 'Problem it causes', true);
+  }
+});
+function start(r) { round = r; $('stage').textContent = `Round ${r} of 2`; $('hThirdL').textContent = 'Time left'; reset('play'); lastEx = -99; hint(); }
+$('bStart1').onclick = () => { $('ovIntro').hidden = true; tot = {through: 0, crashes: 0, gaveUp: 0}; start(1); };
+$('bStart2').onclick = () => { $('ovMid').hidden = true; start(2); };
+$('bAgain').onclick = () => { $('ovEnd').hidden = true; $('ctrl').hidden = true; $('legend').hidden = true; tot = {through: 0, crashes: 0, gaveUp: 0}; start(1); };
+$('bAuto').onclick = () => {
+  $('ovEnd').hidden = true; $('ctrl').hidden = false; $('legend').hidden = false; $('stage').textContent = 'Autopilot';
+  round = 3; reset('auto'); lastEx = -99; hint();
+};
+$('lag').oninput = e => { lag = +e.target.value; $('lagOut').textContent = lag.toFixed(2) + ' s';
+  explain(`Message delay set to ${lag.toFixed(2)} s.`, 'Older messages mean each car is less sure where the others are.', 'Safety bubbles grow and cars wait a little longer at red. Slower, but never unsafe.', 'good', 'Why it stays safe', true); };
+reset('menu');
+}
+</script>
+</body>

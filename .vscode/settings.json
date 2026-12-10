@@ -1,0 +1,16 @@
+{
+  // Lets URDF Visualizer resolve package:// URIs if you open the original
+  // .xacro files directly. The generated viewer/*.urdf use relative paths
+  // and need no mapping.
+  "urdf-visualizer.packages": {
+    "mentorpi_description": "${workspaceFolder}/Robot_Description files/Robot_we_are_going_to_buy",
+    "jetacker_description": "${workspaceFolder}/Robot_Description files/Shaili's_Robot"
+  },
+  "urdf-visualizer.backgroundColor": "#1e1e1e",
+  "urdf-visualizer.default.showWorldFrame": true,
+  "urdf-visualizer.default.showJointFrames": false,
+  "files.associations": {
+    "*.urdf": "xml",
+    "*.xacro": "xml"
+  }
+}

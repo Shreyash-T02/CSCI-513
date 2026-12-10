@@ -1,0 +1,14 @@
+# Robot-sized corridor_2: one shared lane, a bay at each end. The JetAuto (car 0) leaves the
+# south bay (0.8 m to its right), drives the shared lane and returns to the south bay on the
+# far side: ~6.4 m with two 45-degree jogs (the mecanum base strafes them). Ghost car 1
+# comes the other way through the north bay. Needs a ~1.5 m wide clear strip.
+name: corridor_2_robot
+duration: 90.0
+paths:
+  - {id: 0, points: [[-3.0, -0.8], [-2.3, -0.8], [-1.5, 0.0], [1.5, 0.0], [2.3, -0.8], [3.0, -0.8]]}
+  - {id: 1, points: [[3.0, 0.8], [2.3, 0.8], [1.5, 0.0], [-1.5, 0.0], [-2.3, 0.8], [-3.0, 0.8]]}
+regions:
+  - {id: 0, box: [-2.0, -0.35, 2.0, 0.35], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 0.3, v0: 0.0, v_des: 0.25}
+  - {id: 1, path: 1, s0: 0.3, v0: 0.0, v_des: 0.25}

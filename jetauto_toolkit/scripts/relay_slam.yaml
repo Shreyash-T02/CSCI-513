@@ -1,0 +1,18 @@
+# relay_slam.sh settings. Edit here, not in the script.
+
+# Lidar watchdog. The RPLIDAR sometimes connects (serial number, health OK, scan mode set) but
+# never sends a scan (Nov 25 and Nov 28, first start after boot / after a replug). Unplugging and
+# replugging it fixed that; the watchdog does the same in software (USB port off/on via sysfs).
+lidar_watchdog: true
+lidar_topic: /scan_raw
+lidar_first_scan_s: 20      # no scan this long after starting the driver = hung
+lidar_retries: 1            # software replugs before giving up (then: replug it by hand)
+# Nov 28: a software replug does not cut the lidar's power. When its motor has stopped (it answers
+# commands but sends 0 samples), only a real replug / a look at the rotor and its cable helps.
+lidar_usb_off_s: 1.0        # how long the USB port stays off
+lidar_settle_s: 3.0         # wait after the port comes back before starting the driver again
+
+lidar_replug_watch: true    # while running: if the lidar's USB port disappears and comes back
+lidar_watch_period_s: 2     # (replugged), restart the lidar driver on the new port (checked this often)
+
+slam_start_delay_s: 5       # wait between the lidar driver and slam_toolbox

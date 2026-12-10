@@ -1,0 +1,79 @@
+{
+  // Run any of these with Ctrl+Shift+B (build menu) or Terminal > Run Task...
+  // Each opens in its own terminal panel; Ctrl+C in that panel stops it.
+  "version": "2.0.0",
+  "inputs": [
+    { "id": "mapName", "type": "promptString", "description": "Map name", "default": "my_map" },
+    { "id": "navMap", "type": "promptString", "description": "Map to load (from maps/)", "default": "my_map" },
+    { "id": "wpName", "type": "promptString", "description": "Route name", "default": "route1" }
+  ],
+  "tasks": [
+    {
+      "label": "1. SLAM: start mapping (robot + lidar + RViz)",
+      "type": "shell", "command": "${workspaceFolder}/scripts/slam_start.sh",
+      "group": { "kind": "build", "isDefault": true },
+      "isBackground": true, "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "group": "robot" }
+    },
+    {
+      "label": "2. Drive: pygame app (Xbox / keyboard)",
+      "type": "shell", "command": "${workspaceFolder}/scripts/drive_pygame.sh",
+      "group": "build", "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "group": "robot" }
+    },
+    {
+      "label": "3. SLAM: save map",
+      "type": "shell", "command": "${workspaceFolder}/scripts/save_map.sh ${input:mapName}",
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "shared" }
+    },
+    {
+      "label": "4. Localize + navigate on saved map (AMCL + Nav2 + RViz)",
+      "type": "shell", "command": "${workspaceFolder}/scripts/nav_start.sh ${input:navMap}",
+      "group": "build", "isBackground": true, "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "group": "robot" }
+    },
+    {
+      "label": "Topics: health check (rates + battery)",
+      "type": "shell", "command": "${workspaceFolder}/scripts/topics.sh",
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "shared" }
+    },
+    {
+      "label": "Topics: list with types",
+      "type": "shell", "command": "source ${workspaceFolder}/scripts/env.sh && ros2 topic list -t",
+      "options": { "shell": { "executable": "/bin/bash", "args": ["-c"] } },
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "shared" }
+    },
+    {
+      "label": "Lidar: quick check",
+      "type": "shell", "command": "${workspaceFolder}/scripts/check_lidar.sh",
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "shared" }
+    },
+    {
+      "label": "Robot base only (motors + odometry)",
+      "type": "shell", "command": "${workspaceFolder}/scripts/robot_base.sh",
+      "group": "build", "isBackground": true, "problemMatcher": [],
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "RViz: open SLAM view",
+      "type": "shell", "command": "source ${workspaceFolder}/scripts/env.sh && ros2 launch slam rviz_slam.launch.py",
+      "options": { "shell": { "executable": "/bin/bash", "args": ["-c"] } },
+      "group": "build", "isBackground": true, "problemMatcher": [], "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "Waypoints: teach route",
+      "type": "shell", "command": "${workspaceFolder}/scripts/waypoints.sh teach ${input:wpName}",
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "Waypoints: run route",
+      "type": "shell", "command": "${workspaceFolder}/scripts/waypoints.sh run ${input:wpName}",
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "STOP ALL (emergency stop)",
+      "type": "shell", "command": "${workspaceFolder}/scripts/stop_all.sh",
+      "group": "build", "problemMatcher": [], "presentation": { "panel": "shared", "reveal": "always" }
+    }
+  ]
+}

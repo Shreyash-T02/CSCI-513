@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mission Control</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="bar">
+  <div class="left">
+    <span class="logo"></span>
+    <b id="name">Mission Control</b>
+    <span id="mode" class="pill">SIM</span>
+    <span id="armed" class="pill red hide">ARMED</span>
+    <span id="estopBadge" class="pill red hide">E-STOP</span>
+    <span id="testChip" class="pill hide"></span>
+  </div>
+  <div class="right">
+    <span class="grp" title="sensors"><span class="lbl">SENSORS</span><span id="dots"></span></span>
+    <span class="grp" id="wifi" title="Wi-Fi"><i class="bars"><b></b><b></b><b></b><b></b></i><span id="rtt" class="num">–</span></span>
+    <span class="grp" id="jet" title="Jetson"><span id="jetTxt" class="num">–</span></span>
+    <span class="grp" id="bat" title="battery"><i class="batt"><b id="battFill"></b></i><span id="battPct" class="num">–</span><span id="battLeft" class="muted num"></span></span>
+    <span class="grp muted" id="domain"></span>
+  </div>
+</header>
+<div id="banner" class="hide"></div>
+
+<main>
+  <section id="view">
+    <canvas id="c"></canvas>
+    <div id="viewBtns" class="seg glass">
+      <button data-view="top">Top</button><button data-view="chase">Chase</button>
+      <button data-view="fp">Robot eye</button><button data-view="orbit">Orbit</button>
+    </div>
+    <div id="toolBtns" class="glass">
+      <button id="placeBtn" title="click where the robot is, drag toward where it faces">⌖ Place robot</button>
+      <button id="homeBtn" title="put the twin back at the spawn point">⌂ Home</button>
+      <label><input type="checkbox" id="showScan" checked> Lidar</label>
+      <label><input type="checkbox" id="showGeo" checked> Scenario</label>
+    </div>
+    <div id="scenHud" class="glass hide"></div>
+    <div id="hud" class="glass"></div>
+    <div id="twinMsg" class="glass hide"></div>
+    <div id="pageErr" class="glass hide"></div>
+    <button id="estop" title="E-STOP (Space)">E-STOP<small>SPACE</small></button>
+  </section>
+
+  <aside id="panel">
+    <nav id="tabs">
+      <button data-tab="tests" class="on">Tests</button><button data-tab="drive">Drive</button>
+      <button data-tab="services">Services</button><button data-tab="sensors">Sensors</button>
+      <button data-tab="events">Events</button>
+    </nav>
+
+    <div class="tab on" id="tab-tests">
+      <div class="card">
+        <h3><span class="step">1</span>Scenario</h3>
+        <label class="field">Scenario <select id="tScen"></select></label>
+        <label class="field">Variant <select id="tVar"></select></label>
+        <label class="field" id="tPlaceWrap">Where (twin) <select id="tPlace"></select></label>
+        <div class="seg full" id="tSource">
+          <button data-src="twin" class="on">Twin simulation</button><button data-src="robot">Robot</button>
+        </div>
+        <p class="hint" id="tSourceHint"></p>
+        <div class="btnrow">
+          <button id="tCheck" class="primary">Check space</button>
+          <button id="tStart" class="go" disabled>▶ Start</button>
+          <button id="tStop" class="danger" disabled>■ Stop</button>
+        </div>
+        <p class="hint" id="tState"></p>
+      </div>
+      <div class="card" id="tPreCard">
+        <h3><span class="step">2</span>Pre-flight</h3>
+        <ul id="tPre" class="checks"><li class="muted">Press Check space.</li></ul>
+      </div>
+      <div class="card" id="tSpaceCard">
+        <h3><span class="step">3</span>Free space</h3>
+        <div id="tSpace" class="muted">The robot's lane is laid out from where it stands and checked with the lidar.</div>
+        <button id="tRotate" class="hide"></button>
+        <button id="tFind" class="hide">⌕ Find free space nearby</button>
+      </div>
+      <div class="card hide" id="tLiveCard">
+        <h3><span class="step">4</span>Live</h3>
+        <div class="progress"><b id="tProg"></b></div>
+        <div class="hint num" id="tTime"></div>
+        <table class="grid" id="tCars"></table>
+        <div class="legend" id="tLegend"></div>
+      </div>
+      <div class="card hide" id="tResCard">
+        <div id="tVerdict" class="verdict"></div>
+        <ul id="tChecks" class="checks"></ul>
+        <div class="metrics" id="tMetrics"></div>
+        <div class="replay">
+          <button id="tPlay">▶ Replay</button>
+          <input type="range" id="tSlider" min="0" max="0" value="0">
+          <span id="tReplayT" class="num muted">0.0 s</span>
+        </div>
+        <p class="hint" id="tFolder"></p>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-drive">
+      <div class="card">
+        <h3>Mode</h3>
+        <div class="seg full" id="modes">
+          <button data-mode="sim">Sim only</button><button data-mode="mirror">Mirror</button><button data-mode="drive">Drive</button>
+        </div>
+        <p class="hint" id="modeHint"></p>
+        <label class="switch"><input type="checkbox" id="arm"><span>Arm: keyboard and tests move the real robot</span></label>
+        <button id="estopReset" class="warnbtn hide">Release E-STOP</button>
+      </div>
+      <div class="card">
+        <h3>Drive</h3>
+        <div id="pad">
+          <button data-k="q">⇠ Q<small>strafe</small></button><button data-k="w">▲ W<small>forward</small></button><button data-k="e">E ⇢<small>strafe</small></button>
+          <button data-k="a">↺ A<small>turn</small></button><button data-k="s">▼ S<small>back</small></button><button data-k="d">D ↻<small>turn</small></button>
+        </div>
+        <p class="hint">Hold to drive (dead-man). W/S ↑/↓ · A/D ←/→ turn · Q/E strafe · Shift slow · Space E-STOP · 1–4 views</p>
+        <table class="kv" id="driveKv"></table>
+        <p class="hint" id="pubs"></p>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-services">
+      <p class="hint">Started by this dashboard (twin_dashboard.yaml → services). Ctrl+C on twin_dashboard.sh stops them.</p>
+      <div id="svcList"></div>
+      <pre id="svcLog" class="log hide"></pre>
+    </div>
+
+    <div class="tab" id="tab-sensors">
+      <div class="card"><h3>Battery</h3><table class="kv" id="batKv"></table></div>
+      <div class="card"><h3>Lidar · robot frame, up = ahead</h3><canvas id="lidar" width="300" height="300"></canvas></div>
+      <div class="card"><h3>IMU</h3><table class="kv" id="imuKv"></table><canvas id="gyro" width="300" height="80"></canvas></div>
+      <div class="card"><h3>Topics</h3><table class="kv" id="sensKv"></table></div>
+    </div>
+
+    <div class="tab" id="tab-events">
+      <p class="hint" id="logDir"></p>
+      <div id="events"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="/vendor/three.min.js"></script>
+<script src="/vendor/OrbitControls.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

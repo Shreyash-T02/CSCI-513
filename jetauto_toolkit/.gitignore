@@ -1,0 +1,12 @@
+# team repo clones/worktrees and build output (recreated by scripts/coord_dashboard.sh)
+CSCI-513/
+CSCI-513-hil/
+coord_ws/
+# robot recordings and large binaries
+bags/
+*.deb
+__pycache__/
+*.pyc
+*.log
+# MuJoCo campus twin copied from the team branch (scripts/twin_dashboard/fetch_twin_assets.sh)
+twin_assets/

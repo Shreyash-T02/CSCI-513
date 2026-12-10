@@ -1,0 +1,15 @@
+\documentclass[tikz,border=3pt]{standalone}\input{common}\begin{document}\begin{tikzpicture}\begin{scope}\canvas\fourway
+\robotcar{-0.25}{-0.5}{0} \draw[go] (0.4,-0.5) -- (1.5,-0.5);
+\ghoststill{-1.85}{-0.5}{0} \ghoststill{-3.4}{-0.5}{0}
+\ghoststill{0.5}{-1.85}{90} \ghoststill{0.5}{-3.4}{90}
+\ghoststill{1.85}{0.5}{180} \ghoststill{3.4}{0.5}{180}
+\ghoststill{-0.5}{1.85}{270} \ghoststill{-0.5}{3.4}{270}
+\num{-0.25}{-0.5}{1} \num{0.5}{-1.85}{2} \num{1.85}{0.5}{3} \num{-0.5}{1.85}{4} \num{-1.85}{-0.5}{5} \num{0.5}{-3.4}{6} \num{3.4}{0.5}{7} \num{-0.5}{3.4}{8}
+\red{-1.45}{-1.5} \red{1.45}{-1.5} \red{1.45}{1.5} \red{-1.45}{1.5}
+\draw[ink,line width=.7pt,{Bar[width=6pt]}-{Bar[width=6pt]}] (1.3,-2.37) -- (1.3,-2.88);
+\end{scope}
+\node[t,anchor=north west,align=left] at (-4.75,4.35) {\ttl{8 cars, 1 shared box}{two waiting\\on every road}};
+\node[t,anchor=north west,align=left] at (1.35,4.35) {\ttl{One order for all 8}{every car computes\\the same list: 1, 2, ..., 8}};
+\lab{-0.45,-0.7}{-3.1,-2.2}{anchor=north,align=center}{\ttl{Robot: 1st}{inside the box}}{north}
+\lab{1.3,-2.62}{1.85,-2.05}{anchor=north west,align=left}{\ttl{Safe gap}{cars in a queue\\never get too close}}{west}
+\end{tikzpicture}\end{document}

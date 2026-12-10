@@ -1,0 +1,50 @@
+# RTAB-Map settings for Robot Shazam (rtabmap_start.sh). Edit here, not in the launch file.
+# Inputs: lidar /scan, wheel+IMU odometry /odom, and the Astra camera through
+# camera/astra_bridge.py (colour + depth aligned to colour).
+# RTAB-Map's own parameters are strings; see `ros2 run rtabmap_slam rtabmap --params`.
+
+rtabmap:
+  ros__parameters:
+    frame_id: base_footprint
+    subscribe_depth: true
+    subscribe_rgb: true
+    subscribe_scan: true
+    approx_sync: true          # camera, lidar and odometry arrive at different times
+    sync_queue_size: 20
+    topic_queue_size: 5
+    qos_image: 2               # 2 = best effort (works with any publisher)
+    qos_camera_info: 2
+    qos_scan: 2
+    qos_odom: 2
+
+    Rtabmap/DetectionRate: "1"          # new map nodes per second (the Jetson Nano limit)
+    RGBD/LinearUpdate: "0.05"           # add a node after 5 cm ...
+    RGBD/AngularUpdate: "0.05"          # ... or ~3 deg of motion
+    RGBD/NeighborLinkRefining: "true"   # correct odometry with lidar scan matching
+    RGBD/ProximityBySpace: "true"
+    Reg/Strategy: "1"                   # 0 = camera features, 1 = lidar ICP, 2 = both
+    Reg/Force3DoF: "true"               # ground robot: x, y, yaw only
+    Icp/VoxelSize: "0.05"
+    Icp/MaxCorrespondenceDistance: "0.1"
+    Icp/PointToPlane: "false"           # 2D lidar
+    Vis/MinInliers: "12"                # loop closures from the camera need this many matches
+    Kp/MaxFeatures: "400"
+
+    Grid/Sensor: "2"                    # map from 0 = lidar, 1 = depth camera, 2 = both
+    Grid/3D: "true"                     # keep the coloured 3D points (the 3D map)
+    Grid/CellSize: "0.05"               # 5 cm
+    Grid/RangeMax: "4.0"                # m
+    Grid/DepthDecimation: "2"
+    Grid/NormalsSegmentation: "false"   # cheaper: split floor/obstacles by height instead
+    Grid/MaxGroundHeight: "0.05"        # m: points below this are floor
+    Grid/MaxObstacleHeight: "1.5"       # m: ignore anything higher (ceiling)
+
+topics:
+  rgb: /depth_cam/rgb/image_raw
+  rgb_info: /depth_cam/rgb/camera_info
+  depth: /depth_cam/depth/image_raw
+  scan: /scan
+  odom: /odom
+
+# Each run gets its own database (the full 3D map: open it later with `rtabmap-databaseViewer`).
+database_dir: ../../CSCI-513/jetauto_recordings/rtabmap   # relative to this folder

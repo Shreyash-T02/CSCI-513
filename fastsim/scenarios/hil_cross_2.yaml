@@ -1,0 +1,19 @@
+# First real-robot run (SCENARIO_HIL.md §8 step 8): the JetAuto (car 0) drives 2.8 m
+# straight ahead; a simulated ghost (car 1) crosses its lane 1.6 m ahead and gets there
+# first, so the robot must stop at its line, wait for the ghost's RELEASE, then go.
+# Coordinates are the SLAM map frame, whose origin is the robot's pose when SLAM starts:
+# start the robot at the start of a straight hallway with >= 3.5 m clear ahead.
+#
+# The box reaches 0.75 m either side of the crossing so each stop line is ~1 m from the
+# other lane, more than the CBF gap 2 * radius + d_min = 0.7 m. With a smaller box the
+# waiting car blocks the crossing one and both wait forever (found in fastsim first).
+name: hil_cross_2
+duration: 45.0
+paths:
+  - {id: 0, points: [[0.0, 0.0], [2.8, 0.0]]}      # the real robot, straight ahead (+x)
+  - {id: 1, points: [[1.6, -3.0], [1.6, 3.0]]}     # the ghost (virtual), crossing the lane
+regions:
+  - {id: 0, box: [0.85, -0.75, 2.35, 0.75], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # real: stop line at s = 0.55 m
+  - {id: 1, path: 1, s0: 1.55, v0: 0.25, v_des: 0.25} # ghost: 0.7 m from the box, gets there first

@@ -1,0 +1,15 @@
+# A single-lane corridor shared by two opposing cars, with a passing bay at each end.
+# Each car leaves its bay, uses the shared lane, and exits into its own bay on the far
+# side. One lock: the corridor.
+name: corridor_2
+duration: 60.0
+paths:
+  - id: 0      # eastbound: south bay -> corridor -> south bay
+    points: [[-8.0, -0.8], [-3.8, -0.8], [-3.0, 0.0], [3.0, 0.0], [3.8, -0.8], [8.0, -0.8]]
+  - id: 1      # westbound: north bay -> corridor -> north bay
+    points: [[8.0, 0.8], [3.8, 0.8], [3.0, 0.0], [-3.0, 0.0], [-3.8, 0.8], [-8.0, 0.8]]
+regions:
+  - {id: 0, box: [-3.5, -0.35, 3.5, 0.35], stop_offset: 0.3}
+cars:
+  - {id: 0, path: 0, s0: 0.5, v0: 0.5, v_des: 0.5}
+  - {id: 1, path: 1, s0: 0.5, v0: 0.5, v_des: 0.5}

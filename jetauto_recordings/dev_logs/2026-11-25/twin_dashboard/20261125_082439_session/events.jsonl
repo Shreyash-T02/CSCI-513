@@ -1,0 +1,17 @@
+{"t": 1795595079.151, "time": "08:24:39", "source": "dashboard", "severity": "info", "why": "started (ROS 2), logs in /home/ubuntu/share/tmp/jetauto_toolkit/CSCI-513/jetauto_recordings/twin_dashboard/20261125_082439_session"}
+{"t": 1795595081.698, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "lidar stale (0.0 Hz, never received) on /scan_raw"}
+{"t": 1795595081.699, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "imu stale (0.0 Hz, never received) on /imu"}
+{"t": 1795595081.699, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "camera stale (0.0 Hz, never received) on /depth_cam/rgb/camera_info"}
+{"t": 1795595081.699, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "depth stale (0.0 Hz, never received) on /depth_cam/depth/camera_info"}
+{"t": 1795595081.699, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "battery stale (0.0 Hz, never received) on /ros_robot_controller/battery"}
+{"t": 1795595081.702, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "map stale (0.0 Hz, never received) on /map"}
+{"t": 1795595081.703, "time": "08:24:41", "source": "sensor", "severity": "warn", "why": "pose stale (0.0 Hz, never received) on TF map->base_footprint"}
+{"t": 1795595081.703, "time": "08:24:41", "source": "motors", "severity": "info", "why": "publishing to /controller/cmd_vel: ['/twin_dashboard']"}
+{"t": 1795595084.193, "time": "08:24:44", "source": "services", "severity": "info", "why": "relay_slam started: ./relay_slam.sh"}
+{"t": 1795595084.87, "time": "08:24:44", "source": "check", "severity": "info", "why": "motors check OK: source scripts/env.sh >/dev/null 2>&1; ros1_node /ros_robot_controller"}
+{"t": 1795595084.902, "time": "08:24:44", "source": "check", "severity": "info", "why": "chrony check OK: chronyc tracking 2>/dev/null | grep -q 'Leap status *: Normal'"}
+{"t": 1795595111.761, "time": "08:25:11", "source": "sensor", "severity": "info", "why": "imu OK (50.4 Hz, last 0.02 s ago) on /imu"}
+{"t": 1795595112.179, "time": "08:25:12", "source": "sensor", "severity": "info", "why": "battery OK (0.5 Hz, last 0.45 s ago) on /ros_robot_controller/battery"}
+{"t": 1795595112.18, "time": "08:25:12", "source": "battery", "severity": "info", "why": "battery 11.6 V: ok"}
+{"t": 1795595233.394, "time": "08:27:13", "source": "dashboard", "severity": "info", "why": "stopping: zero velocity, services, logs"}
+{"t": 1795595233.84, "time": "08:27:13", "source": "services", "severity": "info", "why": "relay_slam exited with code 130"}

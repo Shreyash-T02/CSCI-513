@@ -1,0 +1,11 @@
+[INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2026-11-25-09-21-46-649104-jetauto-21490
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [sllidar_node-1]: process started with pid [21670]
+[INFO] [scan_to_scan_filter_chain-2]: process started with pid [21672]
+[sllidar_node-1] [INFO] [1795598508.485904913] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0
+[sllidar_node-1] [INFO] [1795598508.537879035] [sllidar_node]: SLLidar S/N: 9AFDECF0C3E09ED2A0EA98F309254110
+[sllidar_node-1] [INFO] [1795598508.538028467] [sllidar_node]: Firmware Ver: 1.29
+[sllidar_node-1] [INFO] [1795598508.538074823] [sllidar_node]: Hardware Rev: 7
+[sllidar_node-1] [INFO] [1795598508.543327763] [sllidar_node]: SLLidar health status : 0
+[sllidar_node-1] [INFO] [1795598508.543459069] [sllidar_node]: SLLidar health status : OK.
+[sllidar_node-1] [INFO] [1795598508.820406147] [sllidar_node]: current scan mode: Sensitivity, sample rate: 8 Khz, max_distance: 12.0 m, scan frequency:10.0 Hz, 

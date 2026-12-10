@@ -1,0 +1,26 @@
+# The one shared parameter file. Every environment (fastsim, Isaac, HIL) reads it.
+# Vehicle values are placeholders until hardware identification (INTERFACES.md §4).
+rates:
+  control_rate_hz: 20
+  state_rate_hz: 20
+vehicle:              # HIL robot: Nirmal's mecanum JetAuto. Measured values cite docs/HW_MEASUREMENTS.md
+  drive: mecanum      # mecanum (JetAuto) | ackermann (JetAcker); see INTERFACES.md §5
+  wheelbase: 0.195    # MEASURED: robot static TF, wheel axles 0.195 m apart (track 0.172 m)
+  radius: 0.20        # footprint circle; TF links reach 0.135 m from centre + wheels, so 0.20 is conservative
+  v_max: 0.5          # MEASURED: highest tested speed; holds 0.5 m/s within 5 % (Nov 8 speed test)
+  a_max: 1.0          # nominal accel limit we command; robot reaches 1.1-1.2 m/s^2 mean (Nov 8)
+  a_brake: 0.8        # MEASURED: mean braking decel once braking starts, lowest at 0.2 m/s (0.82)
+  a_bound: 3.7        # MEASURED: peak |decel| in a hard stop from 0.5 m/s; peers use it in r(tau)
+  t_act: 0.30         # MEASURED: command -> half of the speed change; Nov 3 0.30 s, Nov 8 0.28-0.32 s
+cbf:
+  d_min: 0.30
+  alpha: 1.0
+network:
+  tau_max: 0.50       # peer UNKNOWN beyond this age
+  clock_eps: 0.007    # MEASURED ε: chrony keeps each machine within 3.4 ms of true time (Nov 11)
+  dead_reckon: true
+lock:
+  approach_horizon: 2.0   # m before the stop line: start requesting
+  request_period: 0.20    # s between REQUEST resends
+  lease_slack: 1.0        # s added to eta_exit
+  fail_safe_on_unknown: true

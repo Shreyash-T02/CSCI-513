@@ -1,0 +1,27 @@
+# Floor-projection corridor (9 x 5 ft = 2.74 x 1.52 m picture, robot along the 2.74 m side): one
+# shared lane along the centre line, a bay 0.5 m to each side at each end; robot 0.5 m to the RIGHT of
+# the picture's centre line, in its bay. The robot and a ghost (coming the other way from the right
+# edge) reach the shared lane together; the lock picks who drives it first, the other waits in its bay.
+# A car waiting at its line stays >= 0.75 m from every point of the other's path (CBF gap 0.7 m).
+# params: overrides of the team's config/params.yaml for this scenario only (read by our scenario_run.py):
+#   the lock is requested 0.6 m before the stop line instead of 2 m (no room for 2 m on the floor):
+#   every car starts inside that zone, so all ask on their first step and starting faster (the real
+#   robot reacts in 0.16 s, simulated cars in 0.30 s) cannot decide the order.
+# FAIR START (Nov 28): every car starts at the same time, the same distance before its stop line and
+# at the same speed, so they reach the box together and the lock decides who goes first. No car is
+# favoured: with a fresh seed and async clock offsets per run (tests.seed / tests.async_mode) the
+# winner varies from run to run (check: fairness_check.py). PLACE THE ROBOT at the start of its lane,
+# 0.15 m in from the picture's left (short) edge, facing along the long side.
+name: floor_corridor_2
+duration: 60.0
+projection: [-0.15, -0.26, 2.59, 1.26]
+params:
+  lock.approach_horizon: 0.6
+paths:
+  - {id: 0, points: [[0.0, 0.0], [0.4, 0.0], [0.9, 0.5], [1.6, 0.5], [2.1, 0.0], [2.55, 0.0]]}   # robot
+  - {id: 1, points: [[4.0, 1.0], [2.1, 1.0], [1.6, 0.5], [0.9, 0.5], [0.4, 1.0], [-2.0, 1.0]]}  # ghost
+regions:
+  - {id: 0, box: [0.65, 0.25, 1.85, 0.75], stop_offset: 0.45}
+cars:
+  - {id: 0, path: 0, s0: 0.0, v0: 0.0, v_des: 0.25}   # the real robot
+  - {id: 1, path: 1, s0: 1.5, v0: 0.0, v_des: 0.25}   # ghost
