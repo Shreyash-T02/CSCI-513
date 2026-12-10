@@ -78,3 +78,21 @@ def test_predict_own_moves_forward_and_does_not_reverse():
     stop = predict_own(ego, (-10.0, 0.0), 0.1)
     assert stop.v == 0.0
     assert stop.s == pytest.approx(1.0 + 0.5 * 0.05 / 2)
+
+
+def test_unknown_peer_is_not_dead_reckoned_past_tau_max():
+    """A peer that went silent must not be assumed to keep driving: its extrapolation
+    stops at tau_max, so position minus the UNKNOWN margin never passes its last report."""
+    from coord_core.cbf_api import unknown_peer_margin
+    from coord_core.config import load_params
+    from coord_core.messages import CarState
+    from coord_core.peer_table import PeerTable
+    p = load_params()
+    table = PeerTable(own_id=0)
+    table.update(CarState(car_id=1, seq=1, stamp=0.0, p=(1.0, 0.0), v=(0.5, 0.0), a_max=3.7,
+                          radius=0.2, heading=0.0, path_id=0, s=1.0), 0.0)
+    for age in (0.6, 2.0, 30.0):
+        (pv,) = table.views(age, p)
+        assert not pv.known
+        assert pv.s == 1.0 + 0.5 * p.network.tau_max
+        assert pv.s - unknown_peer_margin(p) <= 1.0

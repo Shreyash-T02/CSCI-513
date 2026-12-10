@@ -74,3 +74,17 @@ def test_full_degrades_gracefully_past_tau_max():
 @pytest.mark.parametrize("scenario", ["corridor_2", "merge_2"])
 def test_full_other_scenarios_are_clean(scenario):
     assert_clean(runs(scenario, "full", DELAY_OK, GE_2PCT))
+
+
+@pytest.mark.parametrize("outage", ["3.0", "inf"])
+def test_queue_stays_safe_through_a_radio_blackout(outage):
+    """Leaders brake for the line while every message is lost. Followers must not run
+    into them (before the tau_max cap on dead reckoning, they did)."""
+    from coord_core.config import load_params
+    from fastsim.metrics import compute
+    from fastsim.scenarios import load_scenario
+    from fastsim.world import run_once
+    m = compute(run_once(load_scenario("intersection_N"), load_params(), variant="full",
+                         seed=0, delay="const:0.02", loss=f"none+outage:9.5,{outage}"))
+    assert m["violations"] == 0 and m["collisions"] == 0 and m["mutex_violations"] == 0
+    assert m["all_finished"] == (outage != "inf")

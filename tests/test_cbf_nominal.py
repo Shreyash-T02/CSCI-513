@@ -99,3 +99,22 @@ def test_nominal_tracks_and_saturates():
     assert nom(0.5) == (0.0, 0.0)
     assert nom(0.0)[0] == P.vehicle.a_max
     assert nom(5.0)[0] == -P.vehicle.a_brake
+
+
+def test_stop_line_bound_is_one_step_invariant_everywhere():
+    """Lemma 1 of the report, checked on the code: from any state with h_stop >= 0 the
+    bound is feasible (>= -a_brake) and one step under it keeps h_stop >= 0."""
+    import random
+    from coord_core.cbf_api import _brake_to_line
+    a_b, dt, rng = 0.8, 0.05, random.Random(0)
+    for _ in range(200_000):
+        v = rng.choice([0.0, 1e-4, 9e-4, rng.uniform(0.0, 0.5)])
+        room = v * v / (2 * a_b) + rng.choice([0.0, 1e-9, rng.uniform(0.0, 0.5)])
+        bound = _brake_to_line(v, room, a_b, dt)
+        assert bound >= -a_b - 1e-9
+        a = max(min(bound, 1.0), -a_b)
+        if v + a * dt < 0.0:                      # stops within the step, never reverses
+            ds, v1 = v * v / (2 * -a), 0.0
+        else:
+            ds, v1 = v * dt + 0.5 * a * dt * dt, v + a * dt
+        assert room - ds - v1 * v1 / (2 * a_b) >= -1e-9

@@ -27,11 +27,12 @@ Gandhi, Shreyash Vijay Thorat, Sahit Reddy.
 
 | Evidence | Result |
 |---|---|
-| Proofs (for the model) | One-step forward invariance of the stop-line barrier; the delay bubble contains the true peer position; safe following under delay |
+| Proofs (for the model) | One-step forward invariance of the stop-line barrier, with actuation delay; the delay bubble contains the true peer position; safe following under any delay, loss or silence |
 | Exhaustive model check of the real lock code | Mutual exclusion and bounded liveness hold in all **398,791** reachable states (up to 3 cars, delays, losses, lease expiry) |
 | 2,240 seeded simulations, delay up to 2 × `τ_max` | Full design: **0** collisions, **0** barrier violations, **0** deadlocks in 560 runs (95 % upper bound 0.68 %) |
-| Ablations, same runs | Lock only collides (140 runs); barrier only deadlocks (420 runs); no delay margin breaks the safety gap (79 runs) |
-| Cost of safety | Time to clear eight cars grows 24 % at 1 s of delay; it never becomes unsafe |
+| Ablations, same runs | Lock only collides (140 runs); barrier only deadlocks (420 runs); no delay margin breaks the safety gap (78 runs) |
+| Cost of safety | Time to clear eight cars grows 25 % at 1 s of delay |
+| 1,200 radio-blackout runs (all messages lost for 1 s to forever) | Full design: **0** unsafe runs; cars finish after a finite outage and stop and wait in a permanent one. Ablation with silent peers dead-reckoned without limit: 60 unsafe runs, 30 with collisions |
 | Platforms | Same `coord_core` in `fastsim`, ROS 2 Humble, a MuJoCo twin of the Downey Way / Watt Way crossing, and a real Hiwonder JetAuto with projected ghost cars |
 
 Section 6 of the report gives the details, and the limits: what is proved, what is model-checked
@@ -59,7 +60,7 @@ Python 3.10 or newer.
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[test]"
-pytest                                            # 396 tests; add -m "not slow" to skip acceptance
+pytest                                            # 400 tests; add -m "not slow" to skip acceptance
 ```
 
 One scenario, all four variants side by side, with a plot in `results/plots/`:
@@ -82,6 +83,10 @@ python -m fastsim.run_sweep --name degradation  --out results --plot
 python -m fastsim.run_sweep --name measured_net --out results
 python -m fastsim.run_sweep --name loss         --out results
 python -m fastsim.run_sweep --name tau_max      --out results
+python -m fastsim.run_sweep --name blackout     --out results
+
+# Every plotted table and quoted number of the report, from those folders
+python docs/report/src/figure_sources/make_data.py results docs/report/src/data
 
 # Replay any row bit for bit
 python -m fastsim.replay results/degradation --row 372

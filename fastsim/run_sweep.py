@@ -72,6 +72,17 @@ GRIDS["measured_net"] = {
     "seed": list(range(10)),
 }
 
+# Total radio silence: every message sent in [t0, t0 + dur) is lost on every link. The
+# start times cover the queue approaching, braking for and waiting at the stop lines.
+GRIDS["blackout"] = {
+    "scenario": SCENARIOS,
+    "variant": ["full"],
+    "delay": ["lognormal:0.05,0.15"],
+    "loss": [f"none+outage:{t0},{dur}" for t0 in (6.0, 8.0, 9.5, 11.0, 14.0, 20.0)
+             for dur in (1.0, 2.0, 3.0, 5.0, "inf")],
+    "seed": list(range(10)),
+}
+
 # How each grid is plotted: x axis, line colour, and one panel per facet value.
 PLOTS = {
     "smoke": ("delay_p95", "variant"),
@@ -79,6 +90,7 @@ PLOTS = {
     "tau_max": ("delay_p95", "p_network.tau_max"),
     "loss": ("loss_rate", "variant"),
     "measured_net": ("loss_rate", "variant"),
+    "blackout": ("loss_rate", "variant"),
 }
 
 
@@ -125,7 +137,7 @@ def delay_p95(spec: str) -> float:
 
 def loss_rate(spec: str) -> float:
     """Stationary loss probability of a loss spec (Gilbert-Elliott: p / (p + r))."""
-    kind, _, args = spec.partition(":")
+    kind, _, args = spec.partition("+outage:")[0].partition(":")
     nums = [float(x) for x in args.split(",")] if args else []
     if kind == "none":
         return 0.0

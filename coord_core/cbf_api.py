@@ -1,10 +1,9 @@
-"""The cbf_filter contract (INTERFACES.md §3) and a stub implementation.
+"""The cbf_filter contract (INTERFACES.md §3) and the closed-form filter behind it.
 
-This is the only point where the concurrency layer and the CBF teammate's code meet.
-The stub is a closed-form CBF on a double integrator along the path: one constraint per
-peer and one for the stop line, and it applies the most restrictive acceleration bound.
-It is only good enough to run the concurrency experiments; swapping in the real filter
-means replacing the body of `cbf_filter`.
+This is the only point where the lock layer and the safety filter meet. The filter is a
+discrete-time CBF on a double integrator along the path: one constraint per peer and one
+for the stop line, each solved exactly for one control step (`_brake_to_line`), and it
+applies the most restrictive acceleration bound.
 """
 
 from __future__ import annotations
@@ -19,8 +18,9 @@ if TYPE_CHECKING:
     from coord_core.config import Params
 
 V_EPS = 1e-3
-# The filter runs at discrete steps and holds u in between; the continuous-time barrier
-# condition can then be overshot by O(a dt²). This buffer (m) absorbs that at 20 Hz.
+# Extra room (m) kept in every constraint. The one-step bound below is exact for the
+# model, so this is not needed for sampling; it covers what the model leaves out: the
+# clock-offset error of dead reckoning (<= 2 eps v_max = 7 mm) and small model mismatch.
 SAMPLING_BUFFER = 0.02
 
 
@@ -85,8 +85,8 @@ def _brake_to_line(v: float, room: float, a_brake: float, dt: float,
 
     `slack` is extra room beyond `room` that may be used only for emergency braking.
     """
-    if v <= V_EPS:
-        return math.inf if room >= 0.0 else 0.0          # stopped: hold, do not creep
+    if v <= V_EPS and room < 0.0:
+        return -a_brake              # (almost) stopped past the line: brake to rest, hold
     # Distance used after one step at accel a, then full braking: A a² + B a + C0.
     A = dt * dt / (2.0 * a_brake)
     B = dt * dt / 2.0 + v * dt / a_brake
