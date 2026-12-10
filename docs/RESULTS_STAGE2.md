@@ -1,5 +1,11 @@
 # Stage 2 results
 
+> **Superseded.** These are the Stage 2 numbers (November). The final report
+> ([`report/CSCI513_Final_Report.pdf`](report/CSCI513_Final_Report.pdf)) has the final ones, re-run
+> after later fixes: lock check 137 235 / 178 775 / 82 781 states, and a radio-blackout sweep that
+> found and fixed a case in which the design below was unsafe (silent peers dead-reckoned without
+> limit).
+
 All sweeps use the robot's measured parameters from [HW_MEASUREMENTS.md](HW_MEASUREMENTS.md)
 (Nov 3 and Nov 8 recordings): `t_act` = 0.30 s, `v_max` = 0.5 m/s, `a_brake` = 0.8 m/s²,
 and peers assume up to `a_bound` = 3.7 m/s². Each sweep folder holds `results.parquet`,

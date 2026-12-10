@@ -49,13 +49,18 @@ class PeerTable:
         for cid in self.ids():
             st = self._latest[cid]
             tau = max(t_now - st.stamp, 0.0) + params.network.clock_eps
+            known = tau <= params.network.tau_max or not use_margin
+            # An UNKNOWN peer is extrapolated no further than tau_max. Its margin is then
+            # fixed at v_max tau_max + r(tau_max) (cbf_api.unknown_peer_margin), which
+            # covers the extrapolation, so a silent peer is never assumed to have moved on:
+            # a car that stopped and then went quiet stays an obstacle where it last was.
+            tau_dr = tau if known else params.network.tau_max
             if dead_reckon:
-                p = (st.p[0] + st.v[0] * tau, st.p[1] + st.v[1] * tau)
-                s = st.s + math.hypot(*st.v) * tau
+                p = (st.p[0] + st.v[0] * tau_dr, st.p[1] + st.v[1] * tau_dr)
+                s = st.s + math.hypot(*st.v) * tau_dr
             else:
                 p, s = st.p, st.s
             margin = r_tau(tau, st.a_max, math.hypot(*st.v), dead_reckon) if use_margin else 0.0
-            known = tau <= params.network.tau_max or not use_margin
             out.append(PeerView(car_id=cid, p=p, v=st.v, radius=st.radius, tau=tau,
                                 margin=margin, known=known, path_id=st.path_id, s=s,
                                 s_meas=st.s))

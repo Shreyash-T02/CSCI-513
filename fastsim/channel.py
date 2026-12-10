@@ -8,6 +8,8 @@ Spec strings, as used on the command line:
     delay:  const:0.05 | uniform:0.02,0.08 | lognormal:0.04,0.12 (p50,p95) | trace:file.txt
     loss:   none | bernoulli:0.05 | ge:0.02,0.3 (p good->bad, r bad->good; loss 0 / 1)
             | ge:p,r,loss_good,loss_bad | trace:file.txt (one 0/1 per message)
+            any of these may end in +outage:t0,dur: every message sent in [t0, t0+dur)
+            is lost on every link (dur = inf for a blackout that never ends)
 """
 
 from __future__ import annotations
@@ -161,6 +163,11 @@ class Channel:
                  delay: str = "const:0", loss: str = "none"):
         self.rng = rng
         self.car_ids = sorted(car_ids)
+        loss, _, outage = loss.partition("+outage:")
+        self.outage: tuple[float, float] | None = None
+        if outage:
+            t0, dur = (float(x) for x in outage.split(","))
+            self.outage = (t0, t0 + dur)
         delay_factory, loss_factory = parse_delay(delay), parse_loss(loss)
         self.links = {}
         for k, (i, j) in enumerate((i, j) for i in self.car_ids for j in self.car_ids
@@ -177,7 +184,8 @@ class Channel:
             delay_model, loss_model = self.links[(src, j)]
             self.stats.sent += 1
             delay = delay_model.sample(self.rng)
-            if loss_model.drop(self.rng):
+            blacked_out = self.outage is not None and self.outage[0] <= t < self.outage[1]
+            if loss_model.drop(self.rng) or blacked_out:
                 self.stats.dropped += 1
                 continue
             heapq.heappush(self._heap, (t + delay, self._seq, j, msg))
