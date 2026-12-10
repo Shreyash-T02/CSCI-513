@@ -1,12 +1,12 @@
 #!/bin/bash
-# Fixes the garbled characters in the Claude/tmux terminal (run INSIDE Docker).
+# Fixes the garbled characters in the tmux terminal (run INSIDE Docker).
 # Cause: LANG is empty, so tmux falls back to ASCII. Backups: *.bak-20261102
 set -e
 cd ~
 for f in .zshrc .bashrc .profile; do cp -n "$f" "$f.bak-20261102"; done
 
 grep -q 'LANG=C.UTF-8' .zshrc || { printf '%s\n' \
-  '# UTF-8 so tmux / Claude Code draw correctly (added 2026-11-02)' \
+  '# UTF-8 so tmux and terminal tools draw correctly (added 2026-11-02)' \
   'export LANG=C.UTF-8 LC_ALL=C.UTF-8' 'alias tmux="tmux -u"' ''; cat .zshrc; } > .zshrc.new && mv .zshrc.new .zshrc
 grep -q 'LANG=C.UTF-8' .bashrc  || printf '\n%s\n%s\n' 'export LANG=C.UTF-8 LC_ALL=C.UTF-8' 'alias tmux="tmux -u"' >> .bashrc
 grep -q 'LANG=C.UTF-8' .profile || printf '\n%s\n' 'export LANG=C.UTF-8 LC_ALL=C.UTF-8' >> .profile

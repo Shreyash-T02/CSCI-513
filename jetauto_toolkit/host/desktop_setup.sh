@@ -2,7 +2,7 @@
 # Run on the ROBOT DESKTOP (host OS, not Docker):
 #     bash ~/docker/tmp/jetauto_toolkit/host/desktop_setup.sh
 # 1. VS Code icon on the Desktop + pinned to the dock/menu. VS Code runs inside the
-#    ROS 2 Docker container (where ROS, the scripts and Claude Code live).
+#    ROS 2 Docker container (where ROS and the scripts live).
 # 2. RustDesk remote desktop: installed, starts at boot, permanent password you choose.
 set -e
 CONTAINER_HINT=72d9da07797c
@@ -39,7 +39,7 @@ cat > "$APPS/jetauto-vscode.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=VS Code (JetAuto)
-Comment=VS Code with ROS 2, SLAM tasks and Claude Code
+Comment=VS Code with ROS 2 and SLAM tasks
 Exec=$BIN/jetauto-vscode
 Icon=$ICON
 Terminal=false

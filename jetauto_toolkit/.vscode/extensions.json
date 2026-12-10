@@ -1,6 +1,5 @@
 {
   "recommendations": [
-    "anthropic.claude-code",
     "ms-python.python",
     "redhat.vscode-yaml",
     "redhat.vscode-xml"

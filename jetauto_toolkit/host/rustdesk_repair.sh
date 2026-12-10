@@ -17,12 +17,12 @@ say "2. Install RustDesk (18.04-compatible version)"
 ok=
 HERE="$(dirname "$(readlink -f "$0")")"
 sudo rm -f /usr/bin/rustdesk          # stale link from the first failed install
-# Patched RustDesk 1.2.3 (built by Claude): dropped gstreamer1.0-pipewire dependency
+# Patched RustDesk 1.2.3 (local build): dropped gstreamer1.0-pipewire dependency
 # (Wayland-only, not in 18.04) and made the postinst symlink step not fail.
 if sudo apt-get install -y "$HERE/rustdesk-1.2.3-jetauto-arm64.deb" && /usr/bin/rustdesk --version; then
     ok=1.2.3
 fi
-[ -n "$ok" ] || { echo "RustDesk install FAILED. Tell Claude: the log is in ~/docker/tmp/rustdesk_log.txt"; exit 1; }
+[ -n "$ok" ] || { echo "RustDesk install FAILED. See the log in ~/docker/tmp/rustdesk_log.txt"; exit 1; }
 echo "Installed RustDesk $ok"
 sudo systemctl enable --now rustdesk 2>/dev/null; sleep 2
 echo "Service: $(systemctl is-active rustdesk 2>/dev/null)"

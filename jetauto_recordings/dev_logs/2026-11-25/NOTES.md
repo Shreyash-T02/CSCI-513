@@ -27,8 +27,8 @@ Logs from this day: `twin_dashboard/<time>_session/` (`events.jsonl`, `sensors.c
 2. **Pose age limited by SLAM.** map->base_footprint is only as fresh as slam_toolbox's map->odom,
    which lags while it matches scans on the Jetson. **Fixed:** pose = latest map->odom x latest
    odom->base (`frames.slam_max_age_s: 5.0` in twin_dashboard.yaml), age = odometry age.
-3. **Jetson overloaded (still open).** Load average 17 on 4 cores during the last runs: VS Code +
-   Claude Code ~120 % CPU, the dashboard server ~57 % (one Python process: tornado + rclpy + TF),
+3. **Jetson overloaded (still open).** Load average 17 on 4 cores during the last runs: VS Code and its
+   extensions ~120 % CPU, the dashboard server ~57 % (one Python process: tornado + rclpy + TF),
    slam_toolbox, relay. The relay delivered odom_raw at a steady 50 Hz, but the dashboard saw the
    pose at ~6 Hz and 0.5-0.75 s old, so the 0.5 s pose watchdog aborted the runs.
 
@@ -51,7 +51,7 @@ command delay / acceleration / strafing), variant `full` (lock + CBF + margin), 
 
 ## Tomorrow
 
-1. Run the robot with nothing else on the Jetson: close VS Code / Claude Code on the robot
+1. Run the robot with nothing else on the Jetson: close VS Code on the robot
    (use SSH or the laptop), open the page from the laptop. Watch the pose dot (should stay ~40 Hz).
 2. If the pose still lags under load: move the dashboard's ROS side (TF lookup, pose) into its own
    process or thread with a MultiThreadedExecutor, or raise `tests.pose_timeout_s` to ~1.0 s.

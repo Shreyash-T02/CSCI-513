@@ -4,7 +4,8 @@
 # (snapshots.ros.org/humble/2024-05-23), SHA256-checked, plus rolls back the
 # half-installed 2026 rmw-cyclonedds-cpp to its matching 2024 version.
 set -euo pipefail
-S=/tmp/claude-1000/-home-ubuntu/2f5d9d9a-4198-4ee3-b630-d28c7c4d1cb2/scratchpad
+# REPAIR_DIR must hold debs/ (the downloaded .deb files) and snap_Packages (the snapshot index).
+S=${REPAIR_DIR:?set REPAIR_DIR to the folder with debs/ and snap_Packages}
 B=~/repair_backup_20261102
 mkdir -p "$B"
 
@@ -36,4 +37,4 @@ sudo dpkg --audit && echo "dpkg: all packages configured"
 echo "== test"
 source /opt/ros/humble/setup.bash
 ros2 pkg list | wc -l
-echo "Done. Tell Claude 'ros fixed' to re-check."
+echo "Done. Re-run your ROS checks to confirm the repair."

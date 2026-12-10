@@ -1,4 +1,4 @@
-# jetauto_toolkit: notes for working on this repo
+# jetauto_toolkit: development notes
 
 Toolkit for Nirmal's Hiwonder JetAuto (mecanum, Jetson, Ubuntu 22.04 / ROS 2 Humble container on
 a ROS 1 Melodic host) and the CSCI-513 coordination project (team repo: Shreyash-T02/CSCI-513).
@@ -7,15 +7,11 @@ On a desktop: clone branch `nirmal/coord-dashboard` of Shreyash-T02/CSCI-513 and
 `./jetauto_toolkit/scripts/coord_dashboard.sh`; it then tests that same checkout (no extra clone)
 and writes results to `jetauto_recordings/coord_dashboard/`.
 
-## Standing preferences (always follow)
+## Conventions
 
 - Show the exact shell/ROS commands that run on the robot, in a code block; wrapper scripts echo
   each command (`+ cmd`) before running it.
 - Tunable values go in a commented YAML next to the script, never hard-coded in the .py.
-- The CSCI-513 repo is the team's homework: never edit its code, docs, config or .gitignore.
-  Recordings/results go only in `CSCI-513/jetauto_recordings/`. Commit or push there only when asked.
-- Never add AI/Claude attribution (Co-Authored-By lines, "generated with ..." notes) to commits,
-  PRs, READMEs or generated files.
 
 ## Layout
 

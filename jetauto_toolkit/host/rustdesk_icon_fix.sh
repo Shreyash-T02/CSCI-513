@@ -37,7 +37,7 @@ fi
 pcmanfm --desktop-off >/dev/null 2>&1 && (pcmanfm --desktop >/dev/null 2>&1 &)
 nohup "$BIN" >/dev/null 2>&1 &
 
-echo "--- info (paste this to Claude if the icon is still missing) ---"
+echo "--- diagnostic info (include this in a bug report if the icon is still missing) ---"
 echo "Desktop session : ${XDG_CURRENT_DESKTOP:-?} / ${DESKTOP_SESSION:-?}"
 echo "Desktop folder  : $DESK"; ls -la "$DESK" | grep -i rustdesk
 echo "RustDesk binary : $BIN  ($($BIN --version 2>/dev/null))"
