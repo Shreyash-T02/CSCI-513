@@ -1,0 +1,47 @@
+\documentclass[tikz,border=4pt]{standalone}\input{common}\begin{document}\begin{tikzpicture}
+% ground + wall
+\fill[ground!60,rounded corners=3pt] (-0.6,-0.26) rectangle (10.4,0);
+\fill[bldg] (9.8,0) rectangle (10.25,3.8); \draw[bldg!70!black,line width=.5pt] (9.8,0) rectangle (10.25,3.8);
+% camera cone + lidar rays (behind the car)
+\fill[camc,opacity=.10] (6.75,2.72) -- (9.8,0.05) -- (9.8,3.35) -- cycle;
+\draw[camc,opacity=.45,dash pattern=on 2pt off 2pt] (6.75,2.72) -- (9.8,0.05) (6.75,2.72) -- (9.8,3.35);
+\foreach \a in {-9,-6,-3,0,3,6,9}{\draw[laser,opacity=.6,line width=.55pt] (4.9,2.79) -- ($(4.9,2.79)+(4.9,{4.9*tan(\a)})$); \fill[laser] ($(4.9,2.79)+(4.9,{4.9*tan(\a)})$) circle (1.6pt);}
+% chassis
+\draw[fill=body,draw=bodye,line width=.9pt,rounded corners=5pt] (0.3,1.0) -- (6.75,1.0) -- (7.05,1.6) -- (6.75,2.3) -- (0.3,2.3) -- cycle;
+% cutaway window with jetson + imu
+\draw[fill=white,draw=bodye,line width=.6pt,dash pattern=on 2pt off 1.5pt,rounded corners=3pt] (2.5,1.18) rectangle (4.55,2.14);
+\fill[dark,rounded corners=1.5pt] (2.65,1.32) rectangle (3.65,1.75); \foreach \x in {2.72,2.84,...,3.6}{\fill[dark2] (\x,1.75) rectangle (\x+0.06,1.98);}
+\fill[imuc,rounded corners=1pt] (3.9,1.36) rectangle (4.35,1.6); \foreach \x in {3.95,4.05,...,4.32}{\fill[imuc!70!black] (\x,1.3) rectangle (\x+0.04,1.36);}
+% top plate
+\fill[plate,rounded corners=1pt] (0.4,2.3) rectangle (6.6,2.42);
+% screen (leaning back) + antennas + wifi
+\fill[dark,rounded corners=1.5pt,rotate around={18:(1.3,2.42)}] (1.2,2.42) rectangle (1.38,3.9);
+\fill[dark2] (1.25,2.42) rectangle (1.55,2.6);
+\draw[dark,line width=2.4pt,line cap=round] (2.0,2.42) -- (1.92,3.75) (2.35,2.42) -- (2.42,3.65);
+\foreach \r in {0.22,0.42,0.62}{\draw[navy,line width=1pt] ($(2.17,3.95)+(50:\r)$) arc[start angle=50,end angle=130,radius=\r];}
+% lidar
+\fill[dark2,rounded corners=1pt] (4.0,2.42) rectangle (5.0,2.62);
+\fill[dark,rounded corners=3pt] (4.1,2.62) rectangle (4.9,3.1); \fill[offc] (4.1,2.72) rectangle (4.9,2.86);
+\draw[laser,line width=.9pt,-{Stealth[length=4pt]}] ([shift={(200:0.72 and 0.17)}]4.5,3.22) arc[start angle=200,end angle=510,x radius=0.72,y radius=0.17];
+% depth camera
+\fill[dark2] (6.22,2.42) rectangle (6.34,2.58);
+\fill[dark,rounded corners=3pt] (5.85,2.58) rectangle (6.72,2.86); \fill[camc] (6.68,2.72) circle (0.07);
+% wheels (mecanum)
+\foreach \cx in {1.5,5.5}{
+ \fill[tire] (\cx,0.85) circle (0.85);
+ \foreach \a in {0,30,...,330}{\draw[offc,line width=2.6pt,line cap=round] ($(\cx,0.85)+(\a:0.55)$) -- ($(\cx,0.85)+(\a+22:0.78)$);}
+ \fill[plate] (\cx,0.85) circle (0.3); \fill[dark] (\cx,0.85) circle (0.1);}
+\draw[navy,line width=1.1pt] (1.5,0.85) circle (0.22); \foreach \a in {0,45,...,315}{\draw[navy,line width=.8pt] ($(1.5,0.85)+(\a:0.22)$) -- ($(1.5,0.85)+(\a:0.3)$);}
+% forward arrow
+\draw[go,draw=bodye] (7.3,1.25) -- (8.3,1.25); \node[font=\small\bfseries,text=bodye,anchor=west] at (8.32,1.25) {forward};
+\node[font=\small\bfseries,text=mute,anchor=south] at (10.02,3.82) {wall / car};
+% callouts
+\lab{1.92,3.75}{-0.9,4.4}{anchor=east,align=right}{\ttl{Wi-Fi antennas}{talk to the other cars}}{east}
+\lab{1.5,0.85}{-0.9,0.85}{anchor=east,align=right}{\ttl{Wheel encoders}{count wheel turns:\\how far, how fast}}{east}
+\lab{0.95,3.5}{-0.9,2.6}{anchor=east,align=right}{\ttl{Screen}{shows status}}{east}
+\lab{4.5,3.4}{4.0,4.55}{anchor=south,align=center}{\ttl{2D LiDAR}{spins $360^{\circ}$, sees walls and\\obstacles up to 12 m away}}{south}
+\lab{6.4,2.86}{8.9,4.55}{anchor=south,align=center}{\ttl{Depth camera}{3D view ahead\\(extra, not needed)}}{south}
+\lab{3.1,1.45}{2.9,-0.55}{anchor=north east,align=right}{\ttl{Jetson computer}{runs our safety code\\20 times a second}}{north east}
+\lab{4.12,1.48}{3.6,-0.55}{anchor=north west,align=left}{\ttl{IMU}{feels turning and\\speeding up}}{north west}
+\lab{5.95,0.35}{6.6,-0.55}{anchor=north west,align=left}{\ttl{Motors + mecanum wheels}{carry out the speed command}}{north west}
+\end{tikzpicture}\end{document}

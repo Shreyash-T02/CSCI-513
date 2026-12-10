@@ -1,0 +1,13 @@
+\documentclass[tikz,border=2pt]{standalone}\input{common}\usepackage{amsmath}\usepackage{sansmath}\sansmath
+\begin{document}\begin{tikzpicture}
+\draw[ink,line width=.6pt,fill=white,rounded corners=6pt] (0,0) rectangle (13.2,3.95);
+\node[anchor=north west,font=\footnotesize\bfseries,text=navy] at (0.25,3.8) {CONCEPT WE USE};
+\node[anchor=north west,font=\large\bfseries,text=ink] at (0.25,3.48) {Virtual traffic light: one order for everyone};
+\node[font=\Large,text=ink] at (3.05,1.95) {$\text{order} \;=\; \text{sort by}\;(\,\text{ETA},\;\text{id}\,)$};
+\draw[plate,line width=.6pt] (6.15,1.2) -- (6.15,2.8);
+\node[anchor=west,font=\small\bfseries,text=ink] at (6.3,2.55) {\textbf{ETA} = when a car reaches the box};
+\node[anchor=west,font=\small\bfseries,text=ink] at (6.3,2.0) {\textbf{id} = car number (breaks ties)};
+\node[anchor=west,font=\small\bfseries,text=ink] at (6.3,1.45) {\textbf{green} = a ``yes'' from all others};
+\fill[grass!60!white,rounded corners=4pt] (0.15,0.12) rectangle (13.05,0.92);
+\node[anchor=west,font=\small\bfseries,text=ink,text width=12.6cm,align=left] at (0.3,0.52) {\textbf{Example:} robot ETA 2.1 s $<$ 2.4 s $\Rightarrow$ robot is 1st. Cars 2 and 3 tie at 2.4 s $\Rightarrow$ 2 goes before 3.};
+\end{tikzpicture}\end{document}

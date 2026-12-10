@@ -1,0 +1,768 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=1in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{navy}{HTML}{0F2C4C}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{ours}{HTML}{1E6B3C}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{bad}{HTML}{B91C1C}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{E0F2FE}
+\definecolor{lane}{HTML}{E5E7EB}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal}
+
+% ---------------------------------------------------------------- template look
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newcommand{\para}[1]{\paragraph{#1}}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{6pt}{0.6em}
+
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[sub]{font=small}
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{problem}{Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abar}{\bar a}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\tact}{t_{\mathrm{act}}}
+\newcommand{\ab}{a_{\mathrm{b}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\guarantee}[1]{\textcolor{ours}{\textbf{#1}}}
+
+\begin{document}
+
+% ================================================================ title
+\begin{center}
+{\LARGE\bfseries Safety Guarantees for Decentralized\\[2pt] Vehicle Coordination}\\[12pt]
+\begin{tabular}{c@{\hspace{2.2em}}c@{\hspace{2.2em}}c}
+Dhairya Dharmen Shah & Nirmal Kumar Jagannathan & Purav Sanghavi\\
+{\small\href{mailto:dhairyad@usc.edu}{\texttt{dhairyad@usc.edu}}} & {\small\href{mailto:njaganna@usc.edu}{\texttt{njaganna@usc.edu}}} & {\small\href{mailto:pjsangha@usc.edu}{\texttt{pjsangha@usc.edu}}}\\[5pt]
+Shaili Hemangbhai Gandhi & Shreyash Vijay Thorat & Sahit Reddy\\
+{\small\href{mailto:shailihe@usc.edu}{\texttt{shailihe@usc.edu}}} & {\small\href{mailto:thorats@usc.edu}{\texttt{thorats@usc.edu}}} & {\small\href{mailto:sahitred@usc.edu}{\texttt{sahitred@usc.edu}}}
+\end{tabular}\\[6pt]
+{\small University of Southern California}
+\end{center}
+
+\vspace{2pt}
+\noindent\textit{Abstract.}
+Robot cars that share an intersection, a merge or a one-lane corridor without a traffic light or a central computer must avoid collisions and must not get stuck, while learning about each other only through Wi-Fi messages that arrive late or not at all. Safety filters based on control barrier functions (CBFs) prevent collisions but assume fresh state information and can freeze every car in place, and distributed locks give an order but say nothing about the physics. We build a per-car stack in which a discrete-time CBF filter owns safety and a lease-based Ricart--Agrawala lock owns liveness, joined by a delay margin $r(\tau)=\tfrac12\abar\tau^2$ that inflates each peer by how far it could have moved since its last message. We prove one-step forward invariance of the filter's stop-line barrier for our sampled, delayed robot model, prove that the delay margin contains the true peer position, and verify mutual exclusion and bounded liveness of the actual lock code by exhaustive bounded model checking over 398{,}791 reachable states. In 2{,}240 seeded simulations with message delays up to twice the design bound, the full design has zero collisions, barrier violations or deadlocks in all 560 of its runs (95\% upper bound 0.68\%), while each ablation fails in the way the design predicts: lock only collides, barrier only deadlocks, and dropping the margin violates the safety gap. Delay costs time, not safety: time to clear eight cars grows by 24\% at 1\,s of delay. The same code runs in ROS~2, in a MuJoCo twin of the Downey Way / Watt Way crossing on the USC campus, and on a real Hiwonder JetAuto robot negotiating with projected ghost cars.
+
+\vspace{4pt}
+\noindent{\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\textbf{Code:} & \url{https://github.com/Shreyash-T02/CSCI-513}\\
+\textbf{Demo video:} & \url{https://drive.google.com/file/d/1SN__InRt7zsEKMK-JCbive0bsf2J1Cm2/view?usp=drive_link}\\
+\textbf{Interactive explainer:} & \code{docs/explainer/index.html} in the repository (opens in any web browser)
+\end{tabularx}}
+
+% ================================================================ 1
+\section{Introduction}
+
+\para{Motivation}
+Shared regions are where connected vehicles interact most: a four-way stop, the point where an on-ramp joins a lane, a corridor only one car wide. Without a traffic light or a roadside coordinator, each car must decide on its own when to enter. Two failure modes compete. If cars are decisive and act on what they last heard, a late message makes a car look outside the box when it is already inside, and two cars enter together. If cars are cautious and stop whenever information is uncertain, four cars arriving together can each wait for the others forever: nobody crashes, and nobody moves. Figure~\ref{fig:game} lets a reader experience both failure modes. A useful design must rule out both, and it must do so with the information a real car actually has. On our robot that is Wi-Fi with a 2.4\,ms median but a 95\,ms worst observed round trip, motors that respond 0.30\,s after a command, and clocks that agree only to a few milliseconds.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.32\linewidth}\includegraphics[width=\linewidth]{img/t_play_board.png}\caption{You are the light.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}\includegraphics[width=\linewidth]{img/t_lag_board.png}\caption{Same, with 0.5\,s lag.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}\includegraphics[width=\linewidth]{img/t_auto_board.png}\caption{Our autopilot.}\end{subfigure}\\[6pt]
+\begin{subfigure}[b]{0.52\linewidth}\includegraphics[width=\linewidth]{img/t_ex_panel.png}\caption{Explanation panel.}\end{subfigure}
+\caption{The interactive explainer (in the repository; see page~1). (a)~The player taps cars to let them through; sending two at once crashes them, and ignoring a car too long deadlocks it. (b)~The player sees every car where it was 0.5\,s ago, so a car that looks outside the box may already be inside. (c)~Our design: every car asks the others by radio, one car holds the green, and each car carries a safety bubble (yellow ring) that grows with message age; the delay slider changes the lag. (d)~The panel explains each event: what is happening, why, and why it stays safe.}
+\label{fig:game}
+\end{figure}
+
+This is hard for three reasons. (i) \emph{Safety and liveness pull in opposite directions}: every margin added for safety makes deadlock more likely. (ii) \emph{Delay breaks both standard tools}: CBF guarantees assume the controller sees the true state of every obstacle, and mutual-exclusion protocols assume a car that has a grant can always stop in time, which a car with 0.30\,s of commands in flight cannot. (iii) \emph{Concurrency bugs hide in rare message orders} that random testing seldom produces; we found two such bugs during the project (Section~\ref{sec:challenges}).
+
+\para{Problem statement}
+We consider $N$ cars, each driving a fixed lane through one or more shared regions. Each car runs its own copy of the same controller and chooses only its longitudinal acceleration. Its inputs are its own state (from odometry and SLAM on the robot, from the simulator otherwise) and the messages in its inbox; it never reads another car's true state. Its output is an acceleration command at 20\,Hz. The requirements, made precise in Section~\ref{sec:prelim}, are:
+\begin{enumerate}[label=\textbf{R\arabic*}]
+\item \textbf{Safety}: no two cars are ever closer than $2\rho+\dmin=0.70$\,m (center to center), where $\rho=0.20$\,m is the footprint radius and $\dmin=0.30$\,m the required clearance.
+\item \textbf{Mutual exclusion}: at most one car's footprint is inside a shared region at any time.
+\item \textbf{Liveness}: every car eventually leaves the last region on its lane; no deadlock, no starvation.
+\item \textbf{Robustness}: R1--R3 hold when every message is up to $\tmax=0.5$\,s old, some messages are lost, and clocks disagree by up to $\varepsilon$; beyond $\tmax$, R1 and R2 must still hold (graceful degradation), and only throughput may suffer.
+\item \textbf{No coordinator}: no server, leader or shared memory; cars communicate only peer to peer.
+\end{enumerate}
+The problem is to design the per-car controller and to establish R1--R4, stating which parts are proved, which are model-checked within bounds, and which are supported only by experiments.
+
+% ================================================================ 2
+\section{Background / Preliminaries and Related Work}\label{sec:prelim}
+
+\para{Technical background: the model}
+Car $i$ follows a fixed planar path $\gamma_i:[0,L_i]\to\R^2$ parameterized by arc length $s_i$. Its state is $(s_i,v_i)$ with $v_i\in[0,v_{\max}]$ (no reversing), its position is $p_i=\gamma_i(s_i)$, and its input is the acceleration $a_i\in[-\ab,a_{\max}]$. The controller runs at period $\Delta=0.05$\,s and holds $a_i$ between samples, so along the path
+\begin{equation}\label{eq:dyn}
+s_{k+1}=s_k+v_k\Delta+\tfrac12 a_k\Delta^2,\qquad v_{k+1}=v_k+a_k\Delta .
+\end{equation}
+Commands take effect after an actuation delay $\tact$, which the controller compensates by predicting its own state $\tact$ ahead before filtering. A shared region $\mathcal{R}$ is an axis-aligned box; for every path through it, $[s^{\mathrm{in}},s^{\mathrm{out}}]$ is the arc-length interval in which the footprint overlaps $\mathcal{R}$, and the stop line sits a fixed offset (0.30\,m) before $s^{\mathrm{in}}$. All parameters, and where each was measured, are in Table~\ref{tab:params}.
+
+\begin{definition}[Barrier functions used]
+For a pair of cars, $h_{ij}=\lVert p_i-p_j\rVert-2\rho-\dmin$; requirement R1 is $h_{ij}\ge 0$ for all times. For a stop line at arc length $s^{\mathrm{stop}}$, $h_{\mathrm{stop}}(s,v)=s^{\mathrm{stop}}-s-v^2/(2\ab)$: the room left before the line minus the distance needed to brake.
+\end{definition}
+
+A control barrier function~\cite{ames2017cbfqp,ames2019cbf} turns a safe set $\{h\ge0\}$ into a constraint on the input that keeps the set forward invariant; a CBF safety filter then picks the admissible input closest to a nominal one. For sampled systems the continuous-time condition $\dot h\ge-\alpha(h)$ does not transfer directly, and discrete-time CBFs~\cite{agrawal2017dcbf} instead require $h(x_{k+1})\ge(1-\gamma)h(x_k)$. Our filter uses the $\gamma=1$ limit of this condition, $h(x_{k+1})\ge 0$, solved exactly for the dynamics~\eqref{eq:dyn}.
+
+\para{Communication model}
+Each car broadcasts its abstract state $\Pi(x_i)=(p_i,\dot p_i,\rho,\text{stamp},\text{seq})$ at 20\,Hz and lock messages when needed. The age of a peer's last state, as seen locally, is $\tau=t_{\mathrm{now}}-\text{stamp}+\varepsilon$. Loss follows Bernoulli or Gilbert--Elliott (bursty) channels~\cite{gilbert1960,elliott1963}.
+
+\para{Prior approaches}
+\emph{CBF safety filters.} Ames et al.\ introduced CBF-based quadratic programs~\cite{ames2017cbfqp} and surveyed their theory~\cite{ames2019cbf}; Wang et al.\ extended them to multi-robot collision avoidance with pairwise barrier certificates~\cite{wang2017barrier}. These assume every robot sees the current state of every other robot. Work on delays treats \emph{input} delay of the controlled system~\cite{singletary2020sampled,molnar2023delay}; it does not treat stale information about \emph{other} agents arriving over a lossy network. Bousias et al.~\cite{bousias2026transfer}, the starting point of our proposal, transfer a barrier designed on a simple model to a more complex one through a simulation relation and an extra margin; they handle model mismatch for a single agent, not communication or multiple agents.
+\emph{Intersection management.} Reservation-based intersection managers such as AIM~\cite{dresner2008aim} and the methods surveyed in~\cite{chen2016survey} achieve high throughput but rely on a central manager or roadside unit, which requirement R5 rules out.
+\emph{Distributed mutual exclusion.} Ricart and Agrawala's algorithm~\cite{ricart1981} grants a critical section when every other node has replied, ordered by Lamport timestamps~\cite{lamport1978}; leases~\cite{gray1989leases} bound how long a silent holder can block others. These protocols reason about messages, not about cars that need time and distance to stop.
+\emph{Verification.} Timed-automata model checkers such as UPPAAL~\cite{behrmann2004uppaal} verify protocol models, but a separate model can drift from the code. Explicit-state model checking~\cite{clarke1999mc} can instead be applied to the implementation itself if the state space is kept finite.
+
+\para{How our work differs}
+We do not propose a new CBF theory or a new mutual-exclusion algorithm. Our contribution is a combination, adapted to make each part correct for the other (Section~\ref{sec:novelty}): a delay margin that makes peer barriers valid under stale messages, a lock whose grant rules account for physics (a car that cannot stop keeps its grant; no grant before every contender could have been heard), an exhaustive check of the real lock code rather than a model of it, and one codebase evaluated from a fast simulator to a real robot.
+
+% ================================================================ 3
+\section{Solution Overview}
+
+\para{System architecture}
+Figure~\ref{fig:arch} shows one car. The design rule is a strict separation of concerns: \emph{the barrier owns safety and the lock owns liveness}. The lock decides whose turn it is; when a car does not hold the grant, the lock only switches on a stop line, and it is the CBF filter that keeps the car behind it. If the lock misbehaves, cars may wait, but the filter still keeps them apart. Conversely, the filter alone can leave every car waiting for the others, and the lock is what breaks the symmetry.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small\bfseries,
+  blk/.style={draw=navy,rounded corners=3pt,fill=white,minimum height=11mm,align=center,inner sep=3pt,line width=0.6pt},
+  key/.style={blk,fill=boxfill},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.7pt,draw=ink},
+  lab/.style={font=\footnotesize\bfseries,text=mute,align=center}]
+\node[blk,minimum width=22mm] (src) at (0,0) {Own state\\{\footnotesize\bfseries odometry + SLAM}};
+\node[blk,minimum width=20mm] (pred) at (2.85,0) {Predict self\\{\footnotesize\bfseries $\tact$ ahead}};
+\node[blk,minimum width=20mm] (nom) at (5.5,0) {Nominal\\{\footnotesize\bfseries path, $v_{\mathrm{des}}$}};
+\node[key,minimum width=27mm] (cbf) at (8.75,0) {\textbf{CBF filter}\\{\footnotesize\bfseries stop line + peers}};
+\node[blk,minimum width=20mm] (act) at (12.0,0) {Motors\\{\footnotesize\bfseries $u$ at 20\,Hz}};
+\node[key,minimum width=36mm] (peer) at (3.6,-2.5) {\textbf{Peer table}\\{\footnotesize\bfseries age $\tau$, dead reckoning, $r(\tau)$,}\\{\footnotesize\bfseries UNKNOWN if $\tau>\tmax$}};
+\node[key,minimum width=36mm] (lock) at (8.75,-2.5) {\textbf{Lock client}\\{\footnotesize\bfseries Ricart--Agrawala, leases,}\\{\footnotesize\bfseries fencing, commit point}};
+\node[blk,fill=lane,minimum width=112mm,minimum height=8mm] (net) at (6.55,-4.75) {Wi-Fi to every other car {\footnotesize\bfseries (delayed, lossy; no server)}};
+\draw[arr] (src)--(pred); \draw[arr] (pred)--(nom);
+\draw[arr] (nom)--node[above,lab]{$u_{\mathrm{nom}}$}(cbf); \draw[arr] (cbf)--node[above,lab]{$u_{\mathrm{safe}}$}(act);
+\draw[arr] (peer.north) |- (6.0,-1.2) -| ($(cbf.south)+(-7mm,0)$);
+\node[lab,anchor=south] at (5.0,-1.2) {peer views $(\hat p_j,v_j,r(\tau_j))$};
+\draw[arr] (lock.north) -- node[right,lab]{stop line\\on / off} (cbf.south -| lock.north);
+\draw[arr] (peer.east) -- node[above,lab]{contenders} (lock.west);
+\draw[arr] (net.north -| peer.south) -- node[left,lab]{CarState and\\lock messages in} (peer.south);
+\draw[arr] (lock.south) -- node[right,lab]{REQUEST / ACK /\\RELEASE out} (net.north -| lock.south);
+\draw[arr,dashed] (src.south) |- node[pos=0.3,left,lab]{CarState\\out} (net.west);
+\begin{scope}[on background layer]
+\node[draw=mute,dashed,rounded corners=6pt,fit=(src)(act)(peer)(lock),inner sep=5pt] (box) {};
+\end{scope}
+\node[lab,anchor=south east] at (box.north east) {one car = one process};
+\end{tikzpicture}
+\caption{Per-car architecture. The same ROS-free core (\code{coord\_core}) runs in every environment; only the source of the car's own state, the actuator and the network change. Shaded blocks are where formal reasoning applies: the CBF filter (Lemma~\ref{lem:stop}), the delay margin (Lemma~\ref{lem:bubble}) and the lock (Section~\ref{sec:mc}).}
+\label{fig:arch}
+\end{figure}
+
+Every control step, a car (1) reads its own state and predicts it $\tact$ ahead, (2) updates the peer table from its inbox: for each peer, the message age $\tau$, the peer's position dead-reckoned to now, and the margin $r(\tau)$, (3) steps the lock client, which consumes lock messages and returns whether the stop line is on and which messages to send, (4) computes a nominal acceleration toward the desired speed, and (5) filters it through the CBF with one constraint per peer and one for the stop line. Figure~\ref{fig:geom} shows the geometry of the four-way case.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9,font=\small\bfseries,
+  car/.style={circle,draw=navy,fill=navy!15,minimum size=6.7mm,inner sep=0,line width=0.7pt},
+  ghost/.style={circle,draw=teal,dashed,fill=teal!8,minimum size=6.7mm,inner sep=0,line width=0.7pt},
+  lab/.style={font=\footnotesize\bfseries,text=ink,align=center}]
+\fill[lane] (-5,-1.1) rectangle (5,1.1); \fill[lane] (-1.1,-3.4) rectangle (1.1,3.4);
+\draw[mute,dashed] (-5,0)--(5,0) (0,-3.4)--(0,3.4);
+\fill[boxfill] (-1,-1) rectangle (1,1); \draw[teal,line width=0.9pt] (-1,-1) rectangle (1,1);
+\node[font=\footnotesize\bfseries,teal,align=center] at (0,0.0) {shared\\region $\mathcal{R}$};
+\draw[bad,line width=1.4pt] (-1.5,-1.1)--(-1.5,0);
+\draw[bad,line width=1.4pt] (0,-1.5)--(1.1,-1.5);
+\draw[bad,line width=1.4pt] (1.5,0)--(1.5,1.1);
+\draw[bad,line width=1.4pt] (-1.1,1.5)--(0,1.5);
+\node[lab,bad] (sl) at (-3.0,0.65) {stop line};
+\draw[bad,-{Stealth[length=1.6mm]}] (sl.east)--(-1.55,-0.15);
+\node[car] (c0) at (-3.0,-0.4) {\footnotesize\bfseries 0}; \draw[-{Stealth},navy,line width=0.8pt] (-2.55,-0.4)--(-2.0,-0.4);
+\node[ghost] at (0.4,-2.5) {\footnotesize\bfseries 1}; \draw[-{Stealth},teal,line width=0.8pt] (0.4,-2.05)--(0.4,-1.65);
+\node[ghost] at (2.7,0.4) {\footnotesize\bfseries 2}; \draw[-{Stealth},teal,line width=0.8pt] (2.25,0.4)--(1.75,0.4);
+\node[ghost] at (-0.4,2.5) {\footnotesize\bfseries 3}; \draw[-{Stealth},teal,line width=0.8pt] (-0.4,2.05)--(-0.4,1.65);
+\draw[navy] (c0.center)--(-3.0,-0.73); \node[lab,anchor=west] at (-2.97,-0.62) {$\rho$};
+\draw[|-|,mute] (-1.5,-1.3)--(-1,-1.3); \node[lab,anchor=south,text=mute,fill=lane,inner sep=1pt] at (-1.25,-1.27) {0.3\,m};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},mute] (-5,-1.3)--(-1.6,-1.3);
+\node[lab,anchor=north,text=mute] at (-3.3,-1.5) {approach horizon (2.0\,m):\\request the lock};
+\begin{scope}[xshift=5.6cm]
+\node[lab,anchor=west,align=left,text width=44mm] at (0,1.6) {\textbf{R1} every pair: $\lVert p_i-p_j\rVert\ge 2\rho+\dmin=0.70$\,m};
+\node[lab,anchor=west,align=left,text width=44mm] at (0,0.75) {\textbf{R2} at most one footprint in $\mathcal{R}$};
+\node[lab,anchor=west,align=left,text width=44mm] at (0,0.05) {\textbf{R3} every car eventually exits};
+\node[lab,anchor=west,align=left,text width=44mm] at (0,-0.75) {\textbf{R4} messages up to $\tmax=0.5$\,s old, losses, clock offset $\le\varepsilon$};
+\node[circle,draw=navy,fill=navy!15,minimum size=3mm,inner sep=0] at (0.15,-1.75) {}; \node[lab,anchor=west] at (0.35,-1.75) {real robot};
+\node[circle,draw=teal,dashed,fill=teal!8,minimum size=3mm,inner sep=0] at (0.15,-2.25) {}; \node[lab,anchor=west] at (0.35,-2.25) {ghost (simulated car)};
+\end{scope}
+\end{tikzpicture}
+\caption{Four-way crossing (\code{intersection\_4}): lanes 0.8\,m apart, a $2\times2$\,m shared region and a stop line 0.3\,m before it on every approach. In hardware-in-the-loop runs one car is the real robot and the others are ghosts that run the same code and send the same messages.}
+\label{fig:geom}
+\end{figure}
+
+\para{Assumptions and constraints}
+Every guarantee in this report is conditional on the following assumptions; Section~\ref{sec:discussion} discusses which ones are checked and what happens when they fail.
+\begin{assumption}[Paths]\label{as:paths}
+Paths are fixed and known to every car; two paths come within $2\rho+\dmin$ of each other only inside a shared region or along a common lane segment (following).
+\end{assumption}
+\begin{assumption}[Bounded acceleration]\label{as:accel}
+Every car's planar acceleration satisfies $\lVert\ddot p_j\rVert\le\abar$. We use $\abar=\max(a_{\max},\ab,a_{\mathrm{bound}})=3.7$\,m/s$^2$, the hardest deceleration measured on the robot.
+\end{assumption}
+\begin{assumption}[Braking]\label{as:brake}
+A car can always decelerate at $\ab$, and after a stop command it comes to rest within $v\tact+v^2/(2\ab)$.
+\end{assumption}
+\begin{assumption}[Network]\label{as:net}
+A message is either lost or delivered; delivered state messages used for control are at most $\tmax$ old (older peers are marked UNKNOWN). Clock offsets between cars are at most $\varepsilon=7$\,ms (chrony).
+\end{assumption}
+\begin{assumption}[Cooperation]\label{as:coop}
+Every car runs the same protocol and filter and is not adversarial.
+\end{assumption}
+\noindent\emph{Constraints.} The controller must run at 20\,Hz on a Jetson; the filter is therefore closed form (no numerical QP solver). The robot is mecanum-wheeled, but we command only forward speed along the lane. Requirement R5 forbids any central computer, so every car keeps its own replica of the lock state.
+
+\begin{table}[t]
+\centering\small
+\caption{Parameters. ``Measured'' values come from our recordings of the JetAuto (Nov~3 slow-drive bag, Nov~8 speed and hard-stop tests, 2\,400 Wi-Fi pings); see \code{docs/HW\_MEASUREMENTS.md}.}
+\label{tab:params}
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+Symbol & Value & Meaning & Source\\
+\midrule
+$\Delta$ & 0.05\,s & control and state-broadcast period (20\,Hz) & design\\
+$\tact$ & 0.30\,s & command to half of the speed change & measured (median of steps)\\
+$v_{\max}$ & 0.5\,m/s & top speed & measured (0.523\,m/s reached)\\
+$a_{\max}$ & 1.0\,m/s$^2$ & commanded acceleration limit & below measured 1.13--1.17\\
+$\ab$ & 0.8\,m/s$^2$ & braking a car can always count on & measured (0.82 at 0.2\,m/s)\\
+$\abar$ & 3.7\,m/s$^2$ & peer acceleration bound used in $r(\tau)$ & measured peak in hard stop\\
+$\rho$, $\dmin$ & 0.20\,m, 0.30\,m & footprint radius, clearance & conservative (links reach 0.135\,m)\\
+$\tmax$ & 0.5\,s & message age beyond which a peer is UNKNOWN & chosen (Section~\ref{sec:taumax})\\
+$\varepsilon$ & 7\,ms & clock offset bound & measured (chrony, $\le$3.4\,ms each)\\
+Wi-Fi & 2.4 / 51 / 95\,ms & RTT median / 95th pct.\ / max, 0 of 2\,400 lost & measured\\
+lease slack & 1.0\,s & lease lasts until ETA of exit + slack & design\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================ 4
+\section{Methods / Algorithms}
+
+\subsection{Layer 1: the stop-line barrier, solved exactly in discrete time}
+
+The filter must keep $h_{\mathrm{stop}}\ge0$ when the stop line is on. Instead of linearizing, we ask the exact question the barrier encodes: \emph{if I apply $a$ for one step and then brake at $\ab$, do I still stop before the line?} With room $R=s^{\mathrm{stop}}-s$ (minus a 2\,cm buffer) and~\eqref{eq:dyn}, the distance used is
+\begin{equation}\label{eq:quad}
+D(a)=v\Delta+\tfrac12a\Delta^2+\frac{(v+a\Delta)^2}{2\ab}
+=\underbrace{\frac{\Delta^2}{2\ab}}_{A}a^2+\underbrace{\Big(\frac{\Delta^2}{2}+\frac{v\Delta}{\ab}\Big)}_{B}a+\underbrace{v\Delta+\frac{v^2}{2\ab}}_{C_0},
+\end{equation}
+and the largest safe acceleration is the larger root of $D(a)=R$:
+\begin{equation}\label{eq:asafe}
+a_{\mathrm{safe}}(s,v)=\frac{-B+\sqrt{B^2-4A(C_0-R)}}{2A}.
+\end{equation}
+If the root would make $v+a\Delta<0$ the car stops within the step, and the bound becomes $-v^2/(2R)$. The filter outputs $u=\min(u_{\mathrm{nom}},a_{\mathrm{safe}})$, and if $a_{\mathrm{safe}}<-\ab$ (infeasible) it brakes at $-\ab$ and reports a fallback.
+
+\begin{lemma}[One-step invariance of the stop-line barrier]\label{lem:stop}
+Under the dynamics~\eqref{eq:dyn} with $v\ge0$, if $h_{\mathrm{stop}}(s_k,v_k)\ge0$ then (i) the constraint $a\le a_{\mathrm{safe}}$ is feasible with $a\ge-\ab$, and (ii) any $a_k\in[-\ab,a_{\mathrm{safe}}]$ gives $h_{\mathrm{stop}}(s_{k+1},v_{k+1})\ge0$. Hence $\{h_{\mathrm{stop}}\ge0\}$ is forward invariant under the filter.
+\end{lemma}
+\begin{proof}
+(ii) By construction $D(a)$ is the stopping position, measured from $s_k$, reached by applying $a$ for one step and then braking at $\ab$; that is exactly $(s_{k+1}-s_k)+v_{k+1}^2/(2\ab)$. Since $D$ is increasing in $a$ on the region where $v+a\Delta\ge0$ ($D'(a)=\Delta^2/2+(v+a\Delta)\Delta/\ab\ge0$), $a\le a_{\mathrm{safe}}$ gives $D(a)\le R$, i.e.\ $h_{\mathrm{stop}}(s_{k+1},v_{k+1})=R-(s_{k+1}-s_k)-v_{k+1}^2/(2\ab)\ge0$. (i) If $v_k\ge\ab\Delta$, then $a=-\ab$ gives $D(-\ab)=v_k^2/(2\ab)\le R$ by the hypothesis $h_{\mathrm{stop}}\ge0$, so $-\ab$ satisfies the constraint and $a_{\mathrm{safe}}\ge-\ab$. If $v_k<\ab\Delta$, the car can stop within the step at deceleration $v_k^2/(2R)\le\ab$, which is again admissible. Induction over $k$ gives invariance.
+\end{proof}
+
+\noindent\emph{Why this form.} Standard CBF conditions are stated in continuous time; a filter that runs at 20\,Hz and holds its output can overshoot a continuous-time condition by $O(a\Delta^2)$. Solving~\eqref{eq:quad} exactly removes that gap for the model~\eqref{eq:dyn}, and the closed form costs a square root, which matters on the Jetson. The lemma is about the model; the robot's real stopping behavior enters through Assumption~\ref{as:brake}, which we checked against measurements: the model $v\tact+v^2/(2\ab)$ predicts 8.5 / 14.6 / 30.6\,cm from 0.2 / 0.3 / 0.5\,m/s, above the measured 5.2 / 8.0 / 12.9\,cm at every speed.
+
+\subsection{Layer 2: stale messages become a bubble}
+
+A peer's last message is $\tau$ seconds old. We do not use its reported position directly; we extrapolate with its reported velocity and then inflate it.
+
+\begin{lemma}[Delay bubble]\label{lem:bubble}
+Let peer $j$ report position $p_j(t_s)$ and velocity $\dot p_j(t_s)$ at time $t_s$, and let $\hat p_j(t)=p_j(t_s)+\dot p_j(t_s)(t-t_s)$. Under Assumption~\ref{as:accel}, for every $t\ge t_s$,
+\[
+\lVert p_j(t)-\hat p_j(t)\rVert\le r(t-t_s),\qquad r(\tau)=\tfrac12\abar\tau^2 .
+\]
+\end{lemma}
+\begin{proof}
+By Taylor's theorem with integral remainder, $p_j(t)-\hat p_j(t)=\int_0^{\tau}(\tau-\sigma)\,\ddot p_j(t_s+\sigma)\,d\sigma$ with $\tau=t-t_s$. Taking norms, $\lVert\cdot\rVert\le\abar\int_0^\tau(\tau-\sigma)\,d\sigma=\tfrac12\abar\tau^2$.
+\end{proof}
+
+Each peer therefore enters the filter as a disk of radius $\rho+r(\tau_j)$ around $\hat p_j$, and the required center gap becomes $2\rho+\dmin+r(\tau_j)$ (Figure~\ref{fig:bubble}). With $\abar=3.7$\,m/s$^2$ the bubble is 5\,mm at the measured 95th-percentile delay (51\,ms), 17\,cm at 0.3\,s and 46\,cm at $\tmax=0.5$\,s. Beyond $\tmax$ the peer is UNKNOWN and is given the worst-case margin $v_{\max}\tmax+r(\tmax)=0.71$\,m; the lock also refuses to grant while any contender is UNKNOWN, so the car waits at its line. Holding the last position instead of dead reckoning would add $\lVert\dot p_j\rVert\tau$ (25\,cm at 0.5\,s); dead reckoning removes that term.
+
+\noindent\emph{Clock offset.} The car computes $\tau$ with its own clock and adds $\varepsilon$, so the $\tau$ it uses is never smaller than the true age, and $r$ is increasing in $\tau$. The extrapolation itself is then off by at most $2\varepsilon v_{\max}=7$\,mm; this term is not modeled separately and is covered by the 2\,cm buffer in every constraint. We state this explicitly because it is a place where the code relies on a margin rather than on the lemma.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.49\linewidth}\centering
+\begin{tikzpicture}[font=\small\bfseries,lab/.style={font=\footnotesize\bfseries,align=center}]
+\fill[lane] (-0.2,-0.75) rectangle (6.4,0.75);
+\draw[bad,line width=1.6pt] (5.4,-0.75)--(5.4,0.75); \node[lab,bad,anchor=south] at (5.4,0.78) {stop line};
+\node[circle,draw=navy,fill=navy!15,minimum size=7mm] (car) at (0.45,0.25) {};
+\draw[-{Stealth},navy,line width=0.8pt] (0.9,0.25)--(1.5,0.25) node[right,lab,text=navy]{$v$};
+\fill[warn!40] (0.45,-0.42) rectangle (3.2,-0.27); \node[lab,text=warn!80!black,anchor=north] at (1.8,-0.44) {braking $v^2/2\ab$};
+\fill[ours!40] (3.2,-0.42) rectangle (5.4,-0.27); \node[lab,text=ours,anchor=north] at (4.3,-0.44) {spare $=h_{\mathrm{stop}}$};
+\draw[|-|,ink] (0.45,-1.0)--(5.4,-1.0); \node[lab,anchor=north] at (2.95,-1.05) {room to the line $R=s^{\mathrm{stop}}-s$};
+\node[lab,anchor=north,text width=64mm] at (3.1,-1.45) {$h>0$: drive as wanted;\; $h\to0$: brake just enough;\; $h<0$: never happens (Lemma~\ref{lem:stop}).};
+\end{tikzpicture}
+\caption{Stop-line barrier.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\linewidth}\centering
+\begin{tikzpicture}[font=\small\bfseries,lab/.style={font=\footnotesize\bfseries,align=center}]
+\node[circle,draw=teal,dashed,fill=teal!6,minimum size=6mm,inner sep=0] (rep) at (0,0) {};
+\node[lab,teal,anchor=north] at (0,-0.35) {reported\\$p_j(t_s)$};
+\draw[-{Stealth},teal,dashed] (0.32,0)--(1.4,0) node[midway,above,lab]{$\dot p_j\,\tau$};
+\fill[teal!12] (2.5,0) circle (1.05); \draw[teal,line width=0.8pt] (2.5,0) circle (1.05);
+\fill[teal] (2.5,0) circle (1.3pt); \node[lab,anchor=north east] at (2.48,-0.02) {$\hat p_j$};
+\draw[teal] (2.5,0)--++(50:1.05); \node[lab,teal] at (3.45,0.95) {$r(\tau)$};
+\node[circle,draw=navy,fill=navy!30,minimum size=2.6mm,inner sep=0] (true) at (2.95,-0.45) {};
+\node[lab,navy,anchor=west] (tl) at (3.85,-0.2) {true $p_j(t)$,\\always inside};
+\draw[-{Stealth[length=1.5mm]},mute] (tl.west)--(true.east);
+\node[lab,anchor=north,text width=64mm] at (2.0,-1.45) {$r(\tau)=\tfrac12\abar\tau^2$: 5\,mm at 51\,ms, 17\,cm at 0.3\,s, 46\,cm at 0.5\,s; older than $\tmax$: stop at the line.};
+\end{tikzpicture}
+\caption{Delay bubble around a stale peer.}
+\label{fig:bubble}
+\end{subfigure}
+\caption{The two safety quantities. (a)~The filter keeps the braking distance inside the room left. (b)~A peer heard $\tau$ seconds ago is dead-reckoned and inflated by the farthest its unknown acceleration could have moved it.}
+\label{fig:barriers}
+\end{figure}
+
+\para{Peer constraints}
+Each peer becomes a virtual stop line on the ego car's heading: the along-track distance to first contact at center gap $D_j=2\rho+\dmin+r(\tau_j)+0.02$\,m, reduced by the peer's own braking distance (plus one step and $\tact$) when the peer is moving toward the ego car, and by the peer's sideways motion over the ego car's stopping time when the peer is crossing. The resulting room is passed to the same exact bound~\eqref{eq:asafe}, and the filter applies the most restrictive of all bounds. For a car following another on the same lane this gives a proof:
+
+\begin{proposition}[Following under delay]\label{prop:follow}
+Under Assumptions~\ref{as:accel}--\ref{as:net}, if a follower $i$ and a leader $j$ on the same lane start with $h_{ij}\ge0$ and the follower applies the peer constraint with margin $r(\tau_j)$, then $h_{ij}\ge0$ at every step.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The leader never reverses, so its true arc length is non-decreasing, and by Lemma~\ref{lem:bubble} it is at least $\hat s_j-r(\tau_j)$. The follower treats $\hat s_j-r(\tau_j)-D_j$ as a stop line. That line lies behind the leader's true position by at least the required gap, and it can only move forward at later steps (fresh messages, or the leader moving on). Lemma~\ref{lem:stop} applied to this moving line, whose room never shrinks except by the follower's own motion, keeps the follower's stopping point behind it.
+\end{proof}
+
+For crossing and head-on pairs, the peer constraint is a conservative construction that we test but do not prove; for those geometries safety is meant to come from the lock (next subsection) together with Lemma~\ref{lem:stop}. The ablation in Section~\ref{sec:results} shows what happens when the lock is removed.
+
+\subsection{Layer 3: the virtual traffic light (distributed lease lock)}
+
+Each region is protected by a lock implemented as Ricart--Agrawala mutual exclusion~\cite{ricart1981} with leases~\cite{gray1989leases} and epoch fencing. There is no shared queue; every car keeps its own replica (Algorithm~\ref{alg:lock}, Figure~\ref{fig:fsm}).
+
+\begin{itemize}
+\item \textbf{Order.} Priority is the tuple $(\mathrm{eta}_i,\,i)$, compared lexicographically, where $\mathrm{eta}_i$ is the car's estimated entry time, \emph{frozen at the first REQUEST} of an epoch. Freezing makes the order first-come-first-served and keeps waiting bounded. A car that has already ACKed an outstanding request freezes its own eta strictly after that request's, which plays the role Lamport clocks~\cite{lamport1978} play in the original algorithm: without it, two cars that ACKed each other while idle could both wait forever.
+\item \textbf{Replies.} A REQUEST is ACKed at once if the receiver is not contending or the requester has priority; otherwise the ACK is deferred until the receiver releases.
+\item \textbf{Grant.} A car is GRANTED when (a) every contender has ACKed its current epoch, (b) no contender is UNKNOWN, (c) no peer's \emph{reported} (not extrapolated) footprint is inside the region, and (d) its request has been outstanding for the discovery time $\tmax+1/f_{\mathrm{state}}=0.55$\,s, so that under Assumption~\ref{as:net} every live contender has been heard.
+\item \textbf{Lease.} A grant expires at the predicted exit time plus 1.0\,s. A car whose lease expires before it enters, and that can still stop outside, gives the grant back and requests again with a new epoch. Messages from an older epoch are dropped (fencing).
+\item \textbf{Commit point.} A GRANTED car that can no longer stop outside the region,
+\begin{equation}\label{eq:commit}
+s+v\,\tact+\frac{v^2}{2\ab}\;\ge\;s^{\mathrm{in}}-\rho,
+\end{equation}
+is treated as INSIDE: its lease cannot expire until it reports having left. This rule came from a bug (Section~\ref{sec:challenges}).
+\end{itemize}
+
+\begin{algorithm}[t]
+\caption{One step of the lock client for region $\mathcal{R}$ (\code{coord\_core/lock/protocol.py}).}
+\label{alg:lock}
+\small
+\begin{algorithmic}[1]
+\State \textbf{for each} message $m$ in inbox: drop if $m.\mathrm{epoch}<$ highest epoch seen from $m.\mathrm{from}$ \Comment{fencing}
+\State \hspace{1em}\textbf{if} $m$ is REQUEST: \textbf{if} not contending \textbf{or} $(m.\mathrm{eta},m.\mathrm{from})<(\mathrm{eta},\mathrm{id})$ \textbf{then} send ACK \textbf{else} defer
+\State \hspace{1em}\textbf{if} $m$ is ACK for current epoch: record it; \textbf{if} $m$ is RELEASE: clear that peer's claim
+\If{state $=$ IDLE \textbf{and} within approach horizon} \State start epoch: freeze eta (after any request already ACKed); broadcast REQUEST; state $\gets$ WAITING
+\ElsIf{state $=$ WAITING}
+  \State re-send REQUEST every 0.2\,s
+  \If{all contenders ACKed \textbf{and} none UNKNOWN \textbf{and} region not occupied \textbf{and} waited $\ge\tmax+1/f$}
+     \State state $\gets$ GRANTED; lease $\gets$ eta$_{\mathrm{exit}}+1.0$\,s
+  \EndIf
+\ElsIf{state $=$ GRANTED}
+  \If{footprint inside $\mathcal{R}$ \textbf{or} commit condition~\eqref{eq:commit}} \State state $\gets$ INSIDE \Comment{no lease expiry from here}
+  \ElsIf{$t>$ lease} \State send RELEASE and deferred ACKs; start a new epoch
+  \EndIf
+\ElsIf{state $=$ INSIDE \textbf{and} footprint has left $\mathcal{R}$}
+  \State send RELEASE (plus 2 resends) and all deferred ACKs; state $\gets$ RELEASED
+\EndIf
+\State \Return stop line ON unless state $\in\{$GRANTED, INSIDE$\}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{\linewidth}\centering
+\begin{tikzpicture}[font=\small\bfseries,scale=0.95,transform shape,
+  st/.style={draw=navy,rounded corners=7pt,minimum height=7.5mm,minimum width=20mm,fill=white,line width=0.6pt},
+  hold/.style={st,fill=ours!12,draw=ours},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt},
+  lab/.style={font=\footnotesize\bfseries,align=center,text=ink}]
+\node[st] (idle) at (0,0) {IDLE};
+\node[st] (wait) at (3.6,0) {WAITING\_ACKS};
+\node[hold] (gr) at (8.0,0) {GRANTED};
+\node[hold] (in) at (8.0,-2.6) {INSIDE};
+\node[st] (rel) at (0,-2.6) {RELEASED};
+\draw[arr] (idle)--node[below,lab]{horizon:\\REQUEST}(wait);
+\draw[arr] (wait)--node[above,lab]{all ACKs, free,\\waited 0.55\,s}(gr);
+\draw[arr] (gr)--node[right,lab]{entered, or\\commit~\eqref{eq:commit}}(in);
+\draw[arr] (in)--node[below,lab]{left: RELEASE + deferred ACKs}(rel);
+\draw[arr] (rel)--node[right,lab]{next\\region}(idle);
+\draw[arr] (gr.south west) to[out=-150,in=-30] node[below,lab]{lease expired, can still\\stop: RELEASE, new epoch}(wait.south east);
+\node[lab,text=bad] at (1.9,-1.75) {stop line ON\\(white states)};
+\end{tikzpicture}
+\caption{State machine per car and region.}
+\label{fig:fsm}
+\end{subfigure}\\[8pt]
+\begin{subfigure}[b]{\linewidth}\centering
+\begin{tikzpicture}[font=\small\bfseries,scale=0.95,transform shape,
+  msg/.style={-{Stealth[length=2mm]},line width=0.6pt},
+  lab/.style={font=\footnotesize\bfseries,align=center}]
+\draw[ink,line width=0.7pt] (0,0)--(0,-6.6) node[below,lab]{ghost (car 1)};
+\draw[ink,line width=0.7pt] (5.6,0)--(5.6,-6.6) node[below,lab]{robot (car 0)};
+\node[lab,anchor=south] at (0,0.05) {earlier eta};
+\node[lab,anchor=south] at (5.6,0.05) {later eta};
+\fill[ours!40] (-0.15,-2.3) rectangle (0.15,-4.6); \node[lab,anchor=east,text=ours] at (-0.2,-3.45) {GRANTED\\/ INSIDE};
+\fill[bad!25] (5.45,-2.6) rectangle (5.75,-5.6); \node[lab,anchor=west,text=bad] at (5.8,-4.1) {stop line\\ON};
+\fill[ours!40] (5.45,-5.6) rectangle (5.75,-6.5); \node[lab,anchor=west,text=ours] at (5.8,-6.05) {GRANTED\\/ INSIDE};
+\draw[msg,teal] (0,-0.3)--node[above,sloped,lab]{REQUEST$(\mathrm{eta}_1,1)$} (5.6,-0.9);
+\draw[msg,navy] (5.6,-1.0)--node[below,sloped,lab]{ACK (ghost has priority)} (0,-1.6);
+\draw[msg,navy] (5.6,-2.6)--node[above,sloped,lab]{REQUEST$(\mathrm{eta}_0,0)$} (0,-3.2);
+\node[lab,anchor=west,text=mute] at (0.25,-3.75) {ghost defers its ACK};
+\draw[msg,teal] (0,-4.6)--node[above,sloped,lab]{RELEASE + deferred ACK} (5.6,-5.2);
+\end{tikzpicture}
+\caption{Message sequence in \code{hil\_cross\_2}.}
+\label{fig:msc}
+\end{subfigure}
+\caption{The lock. (a) The stop line, and hence the barrier of Lemma~\ref{lem:stop}, is active in every state except the two shaded ones. (b) Messages slant because they arrive late. The ghost asks first; the robot ACKs it, then requests and waits at its line until the ghost's RELEASE carries the deferred ACK. The two green bars never overlap.}
+\label{fig:lock}
+\end{figure}
+
+\subsection{How the layers combine}\label{sec:compose}
+A car that is not GRANTED or INSIDE has its stop line on, so by Lemma~\ref{lem:stop} its footprint never enters the region. A car becomes GRANTED only through the lock, so if the lock guarantees that at most one car per region is GRANTED or INSIDE, then at most one footprint is in the region (R2). Inside the region the only car is the holder, so crossing pairs never meet (Assumption~\ref{as:paths}), and pairs on a common lane are covered by Proposition~\ref{prop:follow} (R1). The safety argument therefore rests on three pieces: Lemma~\ref{lem:stop} (proved), Lemma~\ref{lem:bubble} and Proposition~\ref{prop:follow} (proved), and mutual exclusion of the lock, which is a property of a concurrent protocol under arbitrary delays and losses. That last piece is where proofs on paper are least reliable, so we verify it mechanically.
+
+\subsection{Exhaustive check of the real lock code}\label{sec:mc}
+\code{verification/lockcheck.py} runs the actual \code{LockClient} objects, not a separate model, inside a small discrete world (step 0.1\,s): $N$ cars on lanes through one region, each moving at constant speed but never past its stop line without the grant. Nondeterminism covers (i) every lock message's delay, any value in $0..D$ steps, hence every reordering within that window, (ii) loss of any message while a budget of $K$ losses lasts, and (iii) a granted car being held up for up to $S$ steps in total, which makes leases expire and exercises re-requests with new epochs. Every car starts with an empty peer table. A depth-first search over canonicalized states checks in every reachable state that at most one car is GRANTED or INSIDE and at most one is physically inside (mutual exclusion), and in every complete run that all cars have crossed within the 60-step horizon (bounded liveness). We chose explicit-state search over a timed-automata model~\cite{behrmann2004uppaal} because the bugs we cared about were in the code's details (the order of checks, which position is used), which a hand-written model would abstract away.
+
+\subsection{Novelty}\label{sec:novelty}
+What is ours, as opposed to what we reuse:
+\begin{itemize}
+\item \textbf{Reused:} CBF safety filtering~\cite{ames2017cbfqp} and its discrete-time form~\cite{agrawal2017dcbf}; Ricart--Agrawala mutual exclusion~\cite{ricart1981}, leases~\cite{gray1989leases} and fencing; dead reckoning; explicit-state model checking~\cite{clarke1999mc}.
+\item \textbf{Ours:} (1) the delay margin $r(\tau)$ that turns pairwise barriers designed for fresh state into barriers valid for stale, lossy messages, with an UNKNOWN cutoff that degrades to stopping instead of to unsafety; (2) the exact one-step stop-line bound for a sampled car with actuation delay, in closed form; (3) two lock rules that make the protocol correct for physical cars rather than processes: the commit point~\eqref{eq:commit} and the discovery wait; (4) the architecture rule that the lock never touches the actuators and only switches a barrier on, so safety never depends on the lock; (5) model checking of the implementation itself, which found a real race; and (6) one codebase evaluated on four platforms up to a real robot with ghost cars projected on the floor, including a fairness audit showing that the real robot is not favored.
+\end{itemize}
+
+% ================================================================ 5
+\section{Implementation}
+
+\para{Software framework}
+The core (\code{coord\_core/}) is plain Python 3.10+ with no ROS dependency: messages, peer table, margin, nominal controller, CBF filter and lock. The robot is shown in Figure~\ref{fig:robot} (appendix). Around the core we built four platforms of increasing realism, all running the same core (Figure~\ref{fig:ladder}):
+\begin{enumerate}
+\item \textbf{fastsim}: a headless, seeded simulator. One process per run, agents isolated (a test enforces that an agent never holds a reference to the world or to other agents), a channel with lognormal delay, Bernoulli or Gilbert--Elliott loss or replay of a measured trace, and ground-truth metrics. Sweeps run in parallel with \code{multiprocessing} and every row replays bit for bit.
+\item \textbf{ROS 2 Humble}~\cite{macenski2022ros2}: one \code{coord\_agent} process per car, cars connected only through a relay node that applies the same channel model, a simulated clock (\code{use\_sim\_time}), run in Docker.
+\item \textbf{MuJoCo campus twin}~\cite{todorov2012mujoco}: the Downey Way / Watt Way crossing on the USC campus, used to run the scenarios at the real road layout and to produce videos.
+\item \textbf{Hardware in the loop}: a Hiwonder JetAuto~\cite{jetauto} (Jetson, mecanum wheels, RPLidar A1, IMU) runs the stack in a ROS 2 Humble container; pose comes from \code{slam\_toolbox}~\cite{macenski2021slam} over a relay from the vendor's ROS~1 stack; clocks are synchronized with chrony. The other cars are \emph{ghosts}: simulated cars on a second computer that run the same code and exchange the same messages over the real Wi-Fi, drawn on the floor by a projector so the robot's behavior can be seen against them.
+\end{enumerate}
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small\bfseries,
+  rung/.style={draw=navy,rounded corners=3pt,minimum width=31mm,minimum height=12mm,align=center,fill=white,line width=0.6pt},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt,draw=mute},
+  lab/.style={font=\footnotesize\bfseries,align=center,text=mute}]
+\node[rung] (a) at (0,0) {\textbf{fastsim}\\{\footnotesize\bfseries 2--8 cars, seeded, 3\,380 runs}};
+\node[rung] (b) at (3.9,0.5) {\textbf{ROS 2 Humble}\\{\footnotesize\bfseries one process per car}};
+\node[rung] (c) at (7.8,1.0) {\textbf{MuJoCo twin}\\{\footnotesize\bfseries Downey $\times$ Watt}};
+\node[rung,fill=ours!10,draw=ours] (d) at (11.7,1.5) {\textbf{Real JetAuto}\\{\footnotesize\bfseries + projected ghosts}};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\draw[-{Stealth},ink,line width=0.7pt] (-1.55,-0.95)--(13.4,-0.95) node[above left,font=\footnotesize\bfseries,text=ink]{realism};
+\node[lab] at (0,-1.25) {statistics, ablations}; \node[lab] at (3.9,-1.25) {real processes, clocks}; \node[lab] at (7.8,-1.25) {campus layout, video}; \node[lab] at (11.7,-1.25) {real Wi-Fi, real lag};
+\node[draw=teal,dashed,rounded corners=3pt,fill=teal!5,minimum height=6mm,font=\footnotesize\bfseries] at (4.5,2.0) {the same \code{coord\_core} (lock, peer table, margin, CBF filter) on every rung};
+\end{tikzpicture}
+\caption{Test platforms. Only the source of each car's own state, the actuator adapter and the network change between rungs.}
+\label{fig:ladder}
+\end{figure}
+
+\para{Integration details and nontrivial problems}
+\begin{itemize}
+\item \emph{System identification.} The robot's \code{/odom} and \code{/odom\_raw} topics reach a commanded speed step within one sample: they echo the command, not the motion. We therefore measured speed, delay and braking from the lidar range to a wall and from the IMU (Table~\ref{tab:params}). The delay estimate went from a placeholder 0.10\,s to a measured 0.30\,s, which is six control steps of commands in flight; underestimating it is the unsafe direction.
+\item \emph{Actuator adapter.} \code{hw\_adapter} converts the filtered acceleration into \code{/controller/cmd\_vel}, caps speed at $v_{\max}$, ramps setpoints (up at $a_{\max}$, down at $a_{\mathrm{bound}}$) so the stack never sends a step, zeroes stale commands, and latches an e-stop.
+\item \emph{Clocks.} Docker Desktop's VM wall clock stepped by up to 6\,s, and every ROS run failed until the simulator became the \code{/clock} source and the adapter's watchdog and rate limit moved to the monotonic clock. Message stamps still use wall time, which is why chrony on the robot must slew rather than step: this is the $\varepsilon$ of Assumption~\ref{as:net}.
+\item \emph{Concurrency inside a car.} In the ROS~2 node (\code{coord\_agent}) a multi-threaded executor runs two mutually exclusive callback groups, one for odometry and inbox messages and one for the 20\,Hz control timer. The two share one runner whose locked sections are limited to swapping the inbox list, so a burst of messages cannot delay the control step and the filter never sees a half-updated peer table.
+\end{itemize}
+
+\para{Reproducibility}
+Parameters live in one file (\code{config/params.yaml}). Each sweep folder stores the grid, the git commit and a parameter snapshot. The results in Section~\ref{sec:results} were produced at commit \code{a349089} with
+\code{python -m fastsim.run\_sweep --name \{degradation, measured\_net, loss, tau\_max\}} and
+\code{python -m verification.lockcheck --cars N --delay D --loss K --stalls S};
+any run can be replayed with \code{python -m fastsim.replay <folder> --row <id>}.
+
+% ================================================================ 6
+\section{Experimental Results}\label{sec:results}
+
+\subsection{Experimental setup}
+\para{Scenarios} Four simulated scenarios cover the three kinds of shared region: \code{intersection\_4} (four cars arriving at once, the symmetric case that deadlocks a pure safety filter; Figure~\ref{fig:geom}), \code{intersection\_N} (eight cars, two queued on each arm, followers 0.9\,m behind their leaders so they are still moving when the leader brakes), \code{merge\_2} (an on-ramp joining a lane) and \code{corridor\_2} (two cars entering a one-lane corridor from opposite ends; the whole corridor is one region). All cars drive at 0.5\,m/s. Figure~\ref{fig:scen} shows the five situations as presented, with the real robot and ghost cars; Figure~\ref{fig:cards} in the appendix gives the formula behind each.
+
+\begin{figure}[tbp]
+\centering
+\begin{subfigure}[b]{0.41\linewidth}\includegraphics[width=\linewidth]{img/sc1.pdf}\caption{Two cars cross.}\end{subfigure}\hspace{0.05\linewidth}
+\begin{subfigure}[b]{0.41\linewidth}\includegraphics[width=\linewidth]{img/sc2.pdf}\caption{Four at once.}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.41\linewidth}\includegraphics[width=\linewidth]{img/sc3.pdf}\caption{Merge.}\end{subfigure}\hspace{0.05\linewidth}
+\begin{subfigure}[b]{0.41\linewidth}\includegraphics[width=\linewidth]{img/sc4.pdf}\caption{Corridor.}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.41\linewidth}\includegraphics[width=\linewidth]{img/sc5.pdf}\caption{Eight cars.}\end{subfigure}
+\caption{The five scenarios, top view, with the real robot (green) and ghost cars (faded, with a fading trail). (a)~The ghost asked first, so the robot stops at its line (\code{hil\_cross\_2}). (b)~Four cars arrive together; the lock orders them (\code{intersection\_4}). (c)~The ramp car waits and follows at the safe gap (\code{merge\_2}). (d)~The whole one-lane corridor is one region (\code{corridor\_2}). (e)~Two cars per arm, one order for all eight (\code{intersection\_N}).}
+\label{fig:scen}
+\end{figure}
+
+\para{Baselines (ablations)} Each baseline removes one layer:
+\code{fifo\_only} (lock, no CBF; only the stop line is enforced),
+\code{cbf\_only} (CBF with margin, no lock),
+\code{cbf\_no\_margin} (lock and CBF with dead reckoning, but no $r(\tau)$ and no UNKNOWN cutoff), and \code{full}.
+
+\para{Metrics} All metrics come from the simulator's ground truth, never from the cars' beliefs. A run is \emph{unsafe} if any pair has $h_{ij}<0$ (gap below 0.70\,m) at any step; a \emph{collision} is a gap below $2\rho=0.40$\,m. A \emph{deadlock} is 5\,s with nobody moving while some car is unfinished, or a car not finishing within the scenario time. We also report the time until the last car clears, and fail-safe stops (a car stopped at its line because a peer was UNKNOWN or an ACK was missing). Rates are over seeds; 95\% intervals are Wilson intervals~\cite{wilson1927}, so $0$ events in $n$ runs has upper bound $z^2/(n+z^2)$.
+
+\para{Sweeps} \textbf{degradation}: 4 scenarios $\times$ 4 variants $\times$ 7 delay levels (lognormal, 95th percentile 0.06 to 1.0\,s, median one third of it) $\times$ 2 loss models (none, bursty Gilbert--Elliott with 2\% stationary loss) $\times$ 10 seeds $=2{,}240$ runs, 560 per variant. \textbf{measured\_net}: every scenario and variant on our measured Wi-Fi trace (each RTT used as a one-way delay, a conservative choice), 320 runs. \textbf{loss}: delay 50/150\,ms (median/95th), Bernoulli loss up to 50\% and bursty loss, 540 runs. \textbf{tau\_max}: \code{full} on \code{intersection\_N} with bursty loss, $\tmax\in\{0.25,0.5,0.75,1.0\}$\,s, 280 runs.
+
+\subsection{Quantitative results}
+
+\para{Model checking} Table~\ref{tab:mc} and Figure~\ref{fig:states} (appendix). Mutual exclusion and bounded liveness hold in all 398{,}791 reachable states across the three configurations. The checker is sensitive: it finds two holders at step 5 for a planted bug in which a receiver never defers its ACK, and two holders at step 1 when the discovery wait is removed.
+
+
+\begin{table}[tbp]
+\centering\small
+\caption{Exhaustive bounded check of the real \code{LockClient} (current code, re-run for this report). $D$: maximum message delay in 0.1\,s steps; $K$: loss budget; $S$: stall budget for a granted car.}
+\label{tab:mc}
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+Cars & $D$ & $K$ & $S$ & Reachable states & Complete runs & Result\\
+\midrule
+2 & 3 (0.3\,s) & 2 & 0 & 137{,}235 & 414 & mutual exclusion and bounded liveness hold\\
+2 & 2 (0.2\,s) & 2 & 8 & 178{,}775 & 1{,}128 & hold (leases expire, new epochs)\\
+3 & 1 (0.1\,s) & 1 & 0 & 82{,}781 & 8 & hold\\
+\midrule
+\multicolumn{4}{@{}l}{Total} & \textbf{398{,}791} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\para{Ablation} Table~\ref{tab:ablation} and Figures~\ref{fig:clouds} and~\ref{fig:degrade}. The full design has no collision, no barrier violation, no mutual-exclusion violation and no deadlock in any of its 560 runs, up to twice the design delay; every car finished every run. Each ablation fails in a different way.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Degradation sweep, 560 runs per variant (delay 95th percentile 0.06--1.0\,s, with and without bursty loss). Upper bound: Wilson 95\%.}
+\label{tab:ablation}
+\begin{tabularx}{\linewidth}{@{}lccccX@{}}
+\toprule
+Variant & Collisions & Gap $<$0.70\,m & Deadlocks & Min.\ $h_{ij}$ & Where it fails\\
+\midrule
+\code{fifo\_only} (lock only) & 140 & 140 & 0 & $-0.70$\,m & every \code{intersection\_N} run (queues)\\
+\code{cbf\_only} (barrier only) & 0 & 34 & 420 & $-0.07$\,m & 3 of 4 scenarios deadlock in every run\\
+\code{cbf\_no\_margin} & 0 & 79 & 0 & $-0.13$\,m & \code{intersection\_N} at delay $\ge$0.3\,s\\
+\code{full} (ours) & \textbf{0} & \textbf{0} & \textbf{0} & $+0.018$\,m & none ($\le$0.68\% at 95\%)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\begin{subfigure}[b]{0.245\linewidth}\includegraphics[width=\linewidth]{img/cloud_fifo_only.png}\caption{Lock only.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.245\linewidth}\includegraphics[width=\linewidth]{img/cloud_cbf_only.png}\caption{Barrier only.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.245\linewidth}\includegraphics[width=\linewidth]{img/cloud_cbf_no_margin.png}\caption{No delay margin.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.245\linewidth}\includegraphics[width=\linewidth]{img/cloud_full.png}\caption{Full design.}\end{subfigure}
+\caption{All 2{,}240 runs of the degradation sweep, one dot per run (560 per panel). Left to right in each panel: message delay from 0 to 1\,s; depth: the four scenarios; height: closest approach, with safe runs (green) above the red floor $h_{ij}=0$, unsafe runs (red) below it, and deadlocked runs in orange. Height above the floor is stretched for visibility and is not to scale.}
+\label{fig:clouds}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=15mm},
+  width=0.335\linewidth,height=46mm,
+  xmin=0,xmax=1.05,xtick={0,0.25,0.5,0.75,1},
+  xticklabel style={/pgf/number format/fixed},
+  tick label style={font=\footnotesize},label style={font=\small\bfseries},
+  tick align=inside,axis line style={ink},every axis/.append style={font=\small},
+  xlabel={delay, 95th pct.\ (s)}]
+\nextgroupplot[ylabel={runs unsafe (\%)},ymin=-5,ymax=105,title={\small\bfseries (a) Safety, \code{intersection\_N}},
+  legend to name=leg,legend columns=4,legend style={font=\footnotesize\bfseries,draw=none,column sep=8pt}]
+\fill[mute!15] (axis cs:0.5,-5) rectangle (axis cs:1.05,105);
+\addplot[black,mark=square,mark size=1.8pt] table[x=p95,y=fifoonly]{data/unsafe_iN.dat}; \addlegendentry{lock only}
+\addplot[mute,dotted,thick,mark=triangle,mark size=2pt] table[x=p95,y=cbfonly]{data/unsafe_iN.dat}; \addlegendentry{barrier only}
+\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x=p95,y=cbfnomargin]{data/unsafe_iN.dat}; \addlegendentry{no delay margin}
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=full]{data/unsafe_iN.dat}; \addlegendentry{full (ours)}
+\nextgroupplot[ylabel={runs deadlocked (\%)},ymin=-5,ymax=105,title={\small\bfseries (b) Liveness, all scenarios}]
+\fill[mute!15] (axis cs:0.5,-5) rectangle (axis cs:1.05,105);
+\addplot[black,mark=square,mark size=1.8pt] table[x=p95,y=fifoonly]{data/dead_all.dat};
+\addplot[mute,dotted,thick,mark=triangle,mark size=2pt] table[x=p95,y=cbfonly]{data/dead_all.dat};
+\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x=p95,y=cbfnomargin]{data/dead_all.dat};
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=full]{data/dead_all.dat};
+\nextgroupplot[ylabel={time to clear 8 cars (s)},ymin=66,ymax=90,title={\small\bfseries (c) Cost of safety (ours)}]
+\fill[mute!15] (axis cs:0.5,66) rectangle (axis cs:1.05,90);
+\addplot[name path=hi,draw=none,forget plot] table[x=p95,y=q3]{data/ttc_full.dat};
+\addplot[name path=lo,draw=none,forget plot] table[x=p95,y=q1]{data/ttc_full.dat};
+\addplot[ours!25,forget plot] fill between[of=hi and lo];
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=med]{data/ttc_full.dat};
+\node[font=\footnotesize\bfseries,anchor=east] at (axis cs:0.9,83.6) {$+24\%$};
+\node[font=\footnotesize\bfseries,text=mute,anchor=north west,inner sep=1pt] at (axis cs:0.51,89.8) {beyond $\tmax$};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{leg}
+\caption{Degradation sweep (20 runs per point: 10 seeds $\times$ 2 loss models). Gray: delay beyond the design bound $\tmax=0.5$\,s. (a)~Share of \code{intersection\_N} runs with a gap below 0.70\,m. (b)~Share of runs that deadlock, over all four scenarios; the barrier-only variant deadlocks in every run of three scenarios (75\%). (c)~Median time until all eight cars have crossed, with interquartile band.}
+\label{fig:degrade}
+\end{figure}
+
+\para{Measured network} On the real Wi-Fi trace (median 2.4\,ms, 95th percentile 51\,ms), \code{full} is safe and live in all 80 runs and its time to clear equals the zero-delay value (68.6\,s on \code{intersection\_N}); fail-safe stops average at most 1.5 per run. \code{cbf\_only} deadlocks in every run of \code{intersection\_4}, \code{intersection\_N} and \code{corridor\_2}, and \code{fifo\_only} is unsafe in every \code{intersection\_N} run. \code{cbf\_no\_margin} is safe here: at a 2\,ms median the margin has almost nothing to do.
+
+\para{Choosing $\tmax$ and packet loss}\label{sec:taumax} Figure~\ref{fig:taumax}. No value of $\tmax$ produced an unsafe run; the cutoff trades liveness against fail-safe stops. With $\tmax=0.25$\,s, every peer looks UNKNOWN once delays approach the cutoff, fail-safe stops reach 540 per run at a 0.45\,s delay, and all runs deadlock at 1.0\,s. With $\tmax=0.5$\,s (10$\times$ the measured 95th percentile) there are no deadlocks and about 3 fail-safe stops per run at realistic delay; larger cutoffs only help at delays we never measured. Under loss (delay 50/150\,ms), \code{full} is safe and live at every loss level, and clearing eight cars takes 68.8\,s without loss and 69.9\,s at 50\% loss ($+1.7\%$), while \code{cbf\_no\_margin} becomes unsafe in 30\% and 90\% of \code{intersection\_N} runs at 30\% and 50\% loss.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=20mm},
+  width=0.43\linewidth,height=46mm,tick label style={font=\footnotesize},label style={font=\small\bfseries},tick align=inside,
+  legend style={font=\footnotesize\bfseries,draw=none,fill=none}]
+\nextgroupplot[xlabel={delay, 95th pct.\ (s)},ylabel={time to clear 8 cars (s)},xmin=0,xmax=1.05,ymin=66,ymax=100,
+  title={\small\bfseries (a) Choice of $\tmax$ (\code{full})},legend to name=legt,legend columns=4,legend style={font=\footnotesize\bfseries,draw=none,column sep=6pt},unbounded coords=jump,xticklabel style={/pgf/number format/fixed}]
+\addplot[bad,mark=x,mark size=2.4pt] table[x=p95,y=t025]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.25$\,s}
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=t050]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.50$\,s (used)}
+\addplot[gray,mark=triangle,mark size=2pt] table[x=p95,y=t075]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.75$\,s}
+\addplot[black,dashed,mark=square,mark size=1.6pt] table[x=p95,y=t100]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=1.00$\,s}
+\node[font=\footnotesize\bfseries,text=bad,anchor=north west,align=left] at (axis cs:0.03,99) {$\tmax=0.25$\,s: all runs\\deadlock at 1.0\,s};
+\nextgroupplot[xlabel={packet loss, Bernoulli (\%)},ylabel={runs unsafe (\%)},xmin=-2,xmax=52,ymin=-5,ymax=105,
+  title={\small\bfseries (b) Packet loss, \code{intersection\_N}},legend style={at={(0.97,0.55)},anchor=east,cells={anchor=west}}]
+\addplot[black,mark=square,mark size=1.8pt] table[x expr=\thisrow{p}*100,y=fifoonly]{data/loss_unsafe.dat}; \addlegendentry{lock only}
+\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x expr=\thisrow{p}*100,y=cbfnomargin]{data/loss_unsafe.dat}; \addlegendentry{no delay margin}
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x expr=\thisrow{p}*100,y=full]{data/loss_unsafe.dat}; \addlegendentry{full (ours)}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{legt}
+\caption{(a) Time to clear for four cutoffs $\tmax$ (10 seeds per point, bursty loss); a missing point means no run finished. (b) Loss makes peer states older, which is exactly what the margin accounts for (10 seeds per point, delay 50/150\,ms).}
+\label{fig:taumax}
+\end{figure}
+
+\para{ROS 2 and hardware} In ROS 2, with one process per car, a simulated clock and a relay with 50/150\,ms delay and about 3\% loss, all cars finished in all four scenarios with at most one car inside the region; the closest approach was 0.80\,m (\code{intersection\_4}), 0.72\,m (\code{intersection\_N}), 1.64\,m (\code{merge\_2}) and 0.79\,m (\code{corridor\_2}), each above the 0.70\,m limit. These runs are from November~9, before the commit-point fix of November~18; the fix only adds a holding condition and the fastsim sweeps above were re-run after it. On hardware, the robot ran the crossing, merge, four-way and corridor scenarios against projected ghosts (Figure~\ref{fig:hil}; video linked on page~1).
+
+\subsection{Qualitative observations}
+
+\begin{figure}[tbp]
+\centering
+\begin{subfigure}[b]{0.49\linewidth}\includegraphics[width=\linewidth]{img/hil_cross_road.jpg}\caption{Four-way: robot in the box, ghost waits.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\linewidth}\includegraphics[width=\linewidth]{img/hil_merge_road.jpg}\caption{Merge: robot merges, ghost waits.}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.49\linewidth}\includegraphics[width=\linewidth]{img/twin_iso.jpg}\caption{Crossing in the MuJoCo campus twin.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\linewidth}\includegraphics[width=\linewidth]{img/sim_intN_still.jpg}\caption{Eight cars in the campus twin.}\end{subfigure}
+\caption{Qualitative runs. (a, b) The real JetAuto (``Real Car 0'') on the road projected on the floor, with the yellow outline marking the shared region; ghost cars are drawn by the projector and exchange messages with the robot over Wi-Fi. (a)~At the four-way crossing the robot holds the grant and is inside the box while the ghost waits at its line. (b)~At the merge the robot enters the merge zone first and the ghost waits on the ramp. (c) Cars approaching the Downey Way / Watt Way crossing in the MuJoCo twin. (d) \code{intersection\_N} in the twin; the panel lists each car's lock state (``in the box'', ``asking for the box'').}
+\label{fig:hil}
+\end{figure}
+
+Three behaviors recur in the runs. At the four-way stop, cars wait at their lines and enter one at a time in $(\mathrm{eta},\mathrm{id})$ order; this is the case where a pure safety filter waits forever. At the merge, the later car slows on the ramp and joins behind the earlier one at the safe gap, which is the following case of Proposition~\ref{prop:follow}. In the corridor, the second car waits at the far end until the first has left the whole corridor, because the corridor is one region.
+
+\para{Fairness audit} Because the real robot is car 0, the $(\mathrm{eta},\mathrm{id})$ tie-break could favor it. In 40 Monte Carlo runs of the four-way floor scenario with a modeled robot (dead time, acceleration, placement error, pose noise), the robot entered first in 60\% of runs (chi-square $p=2\times10^{-9}$ against equal shares). The cause was the test harness, not the lock: cars stepped in lockstep with a fixed seed, so symmetric cars computed identical ETAs and the lowest id always won. With asynchronous stepping, fresh seeds and equal start conditions, the shares became 18\% / 35\% / 15\% / 32\% ($p=0.17$).
+
+\subsection{Analysis and discussion}\label{sec:discussion}
+
+\para{Support for the objectives} The results support the objectives within the stated limits. Every layer is necessary and the combination is sufficient in every run we made. \emph{Lock only} collides in every \code{intersection\_N} run: the lock orders entry to the box, but cars queued behind each other on the same arm are not protected by any lock, and without the barrier the follower runs into its leader when the leader brakes for the line. \emph{Barrier only} deadlocks in every symmetric scenario: with four cars at the lines, each one's barrier is satisfied only by staying put. This is the liveness failure that motivated the lock, and it shows that a safety filter alone is not a coordination scheme. \emph{No margin} is safe on our real network and fails only when delay reaches 0.3\,s or loss reaches 30\%, always in queues; the margin is what makes Proposition~\ref{prop:follow} hold when the leader's state is stale.
+
+\para{An unexpected failure case} Barrier only also produced gaps below 0.70\,m (no collisions) in 26 of 140 corridor runs. Two cars approaching head-on each subtract the other's braking distance from their own room, assuming the other will brake too; with delayed messages both rely on this at the same time and the gap closes slightly past the limit (worst $-5.5$\,cm). With the lock, two cars are never in the corridor together, so this never arises in \code{full}. It confirms that our head-on peer constraint is not a proof, and that safety in that geometry comes from the lock plus Lemma~\ref{lem:stop}.
+
+\para{Delay costs time, not safety} Panel~(c) of Figure~\ref{fig:degrade} shows the price of the margin: time to clear is flat (68.6 to 69.8\,s) up to a 0.45\,s delay and rises to 85.2\,s (+24\%) at 1.0\,s, twice the design bound, where fail-safe stops average 210 per run. The maximum-braking fallback of the filter also becomes more frequent with delay (on average 13 control steps per run at 0.06\,s and 159 at 1.0\,s, mostly in \code{intersection\_N}); it never led to a violation. This is the graceful degradation required by R4: beyond $\tmax$ cars stop and wait rather than guess.
+
+\para{Formal guarantees versus empirical evidence} We keep these apart:
+\begin{itemize}
+\item \guarantee{Proved} for the model: one-step invariance of the stop-line barrier (Lemma~\ref{lem:stop}); containment of a stale peer in its delay bubble (Lemma~\ref{lem:bubble}); safe following under delay (Proposition~\ref{prop:follow}).
+\item \guarantee{Verified within bounds}: mutual exclusion and bounded liveness of the real lock code for up to 3 cars, 0.3\,s delay, 2 losses and lease expiry (398{,}791 states). Not covered: lossy CarState messages (the checker delivers them one step late; a randomized property test with 300 seeds per CI run covers loss), and epoch fencing of very late ACKs, which no planted bug within these bounds exercises; it is covered by a unit test.
+\item \textbf{Empirical only}: the 2-D crossing and head-on peer constraints; Assumption~\ref{as:brake} on the robot (checked at three speeds); safety at more cars or longer horizons than the checker reaches; all hardware runs, which are demonstrations, not statistics.
+\end{itemize}
+
+\para{Limitations} (1) One lock per region serializes the whole intersection; non-conflicting movements (two opposite straight-through cars) could cross together if the box were split into conflict zones acquired in a fixed global order. (2) Fixed lanes and longitudinal control only; no lane changes. (3) The guarantees assume cooperative cars (Assumption~\ref{as:coop}); a car that lies about its state breaks them. (4) Hardware experiments used one real robot; ghost-to-ghost messages crossed a simulated channel, not two Wi-Fi links. (5) The minimum barrier value of \code{full} on \code{intersection\_N} is 1.8\,cm: the margins are not loose, and a model error larger than the 2\,cm buffer (for example, a $\tact$ underestimated by more than about 40\,ms at full speed) could consume it.
+
+\subsection{Key challenges}\label{sec:challenges}
+\para{Two correct layers fighting (the commit point)} In a sweep trace (\code{intersection\_N}, seed 1, delay 100/300\,ms, bursty loss), the filter held car~2 3\,cm short of the region at 0.164\,m/s while its lease ran out at 16.55\,s. Following the protocol, car~2 gave its grant back and car~3 was granted at 16.60\,s. But car~2 still had 0.30\,s of commands in flight and rolled into the region. Each layer was correct by its own specification; the bug was in the interface, because the lock assumed a car that gives up its grant can stop, and a car with commands in flight cannot. The fix is condition~\eqref{eq:commit}: once a car's stopping reach touches the region it is treated as inside and keeps its grant. After the fix, the 560 \code{full} runs remained free of any violation and the trace showed no mutual-exclusion violation.
+
+\para{A startup race found on the first hardware scenario} In \code{hil\_cross\_2}, both cars start inside the approach zone. Each requested the lock before it had heard from anyone, saw an empty peer table and granted itself. The model checker had missed this because it gave cars perfect peer knowledge at step 0. We added the discovery wait $\tmax+1/f_{\mathrm{state}}$ and changed the checker to start from empty peer tables; with the wait removed, the checker now finds two holders at step 1. This is the clearest example in the project of why we checked the code rather than a model: the race lived in an initialization detail.
+
+% ================================================================ 7
+\FloatBarrier
+\section{Conclusion}
+
+\para{Summary} We built decentralized coordination for robot cars at intersections, merges and one-lane corridors that is safe and live under Wi-Fi delay and loss, with no traffic light and no central computer. The design separates concerns: a discrete-time CBF filter owns safety, a lease-based distributed lock owns liveness, and a delay margin $r(\tau)=\tfrac12\abar\tau^2$ makes the barriers valid for stale messages. Formal reasoning entered in three places, each for a reason: an exact one-step barrier bound, because our controller is sampled and delayed and continuous-time CBF results do not apply directly; a kinematic containment bound, because safety must survive stale messages and clock offset; and exhaustive checking of the real lock code over 398{,}791 states, because concurrency bugs hide in rare message orders. In 2{,}240 seeded runs the full design never violated the 0.70\,m gap and never deadlocked, up to twice its delay bound, while each ablation failed as predicted; delay cost at most 24\% in time. The same code ran in ROS~2, in a MuJoCo twin of a USC crossing, and on a real JetAuto with projected ghost cars. The key challenge overcome was making two individually correct layers correct together: the commit point and the discovery wait are both rules about the physical car that a message-level protocol does not see.
+
+\para{Future work} Split regions into conflict zones for throughput; include lossy state messages and more cars in the model checker; prove the 2-D crossing constraint or replace it with a certified one; run several real robots instead of ghosts; and extend to lane changes.
+
+% ================================================================ refs
+\begingroup
+\small
+\FloatBarrier
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{agrawal2017dcbf} A.~Agrawal and K.~Sreenath, ``Discrete control barrier functions for safety-critical control of discrete systems with application to bipedal robot navigation,'' in \emph{Robotics: Science and Systems (RSS)}, 2017.
+\bibitem{ames2017cbfqp} A.~D.~Ames, X.~Xu, J.~W.~Grizzle, and P.~Tabuada, ``Control barrier function based quadratic programs for safety critical systems,'' \emph{IEEE Trans.\ Automatic Control}, vol.~62, no.~8, pp.~3861--3876, 2017.
+\bibitem{ames2019cbf} A.~D.~Ames, S.~Coogan, M.~Egerstedt, G.~Notomista, K.~Sreenath, and P.~Tabuada, ``Control barrier functions: Theory and applications,'' in \emph{Proc.\ European Control Conference (ECC)}, 2019, pp.~3420--3431.
+\bibitem{behrmann2004uppaal} G.~Behrmann, A.~David, and K.~G.~Larsen, ``A tutorial on UPPAAL,'' in \emph{Formal Methods for the Design of Real-Time Systems}, LNCS vol.~3185, Springer, 2004, pp.~200--236.
+\bibitem{bousias2026transfer} N.~Bousias, C.~Stamouli, A.~Tsiamis, and G.~Pappas, ``On transferring safety certificates across dynamical systems,'' arXiv:2602.03987, 2026.
+\bibitem{chen2016survey} L.~Chen and C.~Englund, ``Cooperative intersection management: A survey,'' \emph{IEEE Trans.\ Intelligent Transportation Systems}, vol.~17, no.~2, pp.~570--586, 2016.
+\bibitem{clarke1999mc} E.~M.~Clarke, O.~Grumberg, and D.~A.~Peled, \emph{Model Checking}. MIT Press, 1999.
+\bibitem{dresner2008aim} K.~Dresner and P.~Stone, ``A multiagent approach to autonomous intersection management,'' \emph{Journal of Artificial Intelligence Research}, vol.~31, pp.~591--656, 2008.
+\bibitem{elliott1963} E.~O.~Elliott, ``Estimates of error rates for codes on burst-noise channels,'' \emph{Bell System Technical Journal}, vol.~42, no.~5, pp.~1977--1997, 1963.
+\bibitem{gilbert1960} E.~N.~Gilbert, ``Capacity of a burst-noise channel,'' \emph{Bell System Technical Journal}, vol.~39, no.~5, pp.~1253--1265, 1960.
+\bibitem{gray1989leases} C.~Gray and D.~Cheriton, ``Leases: An efficient fault-tolerant mechanism for distributed file cache consistency,'' in \emph{Proc.\ 12th ACM Symposium on Operating Systems Principles (SOSP)}, 1989, pp.~202--210.
+\bibitem{jetauto} Hiwonder, ``JetAuto ROS robot car (NVIDIA Jetson, mecanum wheels),'' product documentation, \url{https://www.hiwonder.com}.
+\bibitem{lamport1978} L.~Lamport, ``Time, clocks, and the ordering of events in a distributed system,'' \emph{Communications of the ACM}, vol.~21, no.~7, pp.~558--565, 1978.
+\bibitem{macenski2021slam} S.~Macenski and I.~Jambrecic, ``SLAM Toolbox: SLAM for the dynamic world,'' \emph{Journal of Open Source Software}, vol.~6, no.~61, p.~2783, 2021.
+\bibitem{macenski2022ros2} S.~Macenski, T.~Foote, B.~Gerkey, C.~Lalancette, and W.~Woodall, ``Robot Operating System 2: Design, architecture, and uses in the wild,'' \emph{Science Robotics}, vol.~7, no.~66, 2022.
+\bibitem{molnar2023delay} T.~G.~Molnar, A.~K.~Kiss, A.~D.~Ames, and G.~Orosz, ``Safety-critical control with input delay in dynamic environment,'' \emph{IEEE Trans.\ Control Systems Technology}, 2023.
+\bibitem{ricart1981} G.~Ricart and A.~K.~Agrawala, ``An optimal algorithm for mutual exclusion in computer networks,'' \emph{Communications of the ACM}, vol.~24, no.~1, pp.~9--17, 1981.
+\bibitem{singletary2020sampled} A.~Singletary, Y.~Chen, and A.~D.~Ames, ``Control barrier functions for sampled-data systems with input delays,'' in \emph{Proc.\ 59th IEEE Conference on Decision and Control (CDC)}, 2020.
+\bibitem{todorov2012mujoco} E.~Todorov, T.~Erez, and Y.~Tassa, ``MuJoCo: A physics engine for model-based control,'' in \emph{Proc.\ IEEE/RSJ Int.\ Conf.\ Intelligent Robots and Systems (IROS)}, 2012, pp.~5026--5033.
+\bibitem{wang2017barrier} L.~Wang, A.~D.~Ames, and M.~Egerstedt, ``Safety barrier certificates for collisions-free multirobot systems,'' \emph{IEEE Trans.\ Robotics}, vol.~33, no.~3, pp.~661--674, 2017.
+\bibitem{wilson1927} E.~B.~Wilson, ``Probable inference, the law of succession, and statistical inference,'' \emph{Journal of the American Statistical Association}, vol.~22, no.~158, pp.~209--212, 1927.
+\end{thebibliography}
+\endgroup
+
+% ================================================================ appendix
+\appendix
+\section{Appendix: Additional Figures}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\linewidth]{img/robot.pdf}
+\caption{The Hiwonder JetAuto used for hardware-in-the-loop tests. The coordination stack uses the lidar (via SLAM) and the IMU and wheel encoders (via the vendor's fused odometry) for its own pose, the Jetson for the 20\,Hz control loop, and Wi-Fi for messages; the depth camera is not used. Commands go to the mecanum wheels as forward speed only.}
+\label{fig:robot}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\linewidth]{img/cloud_states.png}
+\caption{Reachable states of a two-car lock check, sampled (60{,}000 points). Horizontal axes: the two cars' positions along their lanes; vertical: time step. Blue: car~1 holds the grant; orange: car~2 holds it; gray: nobody does. The red box is the set where both cars are inside the region at once; no reachable state falls in it.}
+\label{fig:states}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.72\linewidth]{img/m1.pdf}\\[4pt]
+\includegraphics[width=0.72\linewidth]{img/m2.pdf}\\[4pt]
+\includegraphics[width=0.72\linewidth]{img/m3.pdf}\\[4pt]
+\includegraphics[width=0.72\linewidth]{img/m4.pdf}\\[4pt]
+\includegraphics[width=0.72\linewidth]{img/m5.pdf}
+\caption{The concept and the one formula behind each scenario of Figure~\ref{fig:scen}, as used in our presentation: (1)~the stop-line barrier of Lemma~\ref{lem:stop}; (2)~the lock order $(\mathrm{eta},\mathrm{id})$; (3)~the pairwise barrier $h_{ij}$ with the 0.70\,m gap; (4)~mutual exclusion; (5)~the delay bubble of Lemma~\ref{lem:bubble}. In cards (1) and (3), $a$ is the braking deceleration $\ab$; in card (5), $a_{\max}$ is the peer acceleration bound $\abar=3.7$\,m/s$^2$ of Lemma~\ref{lem:bubble}, which bounds speeding up and braking alike.}
+\label{fig:cards}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,13 @@
+\documentclass[tikz,border=2pt]{standalone}\input{common}\usepackage{amsmath}\usepackage{sansmath}\sansmath
+\begin{document}\begin{tikzpicture}
+\draw[ink,line width=.6pt,fill=white,rounded corners=6pt] (0,0) rectangle (13.2,3.95);
+\node[anchor=north west,font=\footnotesize\bfseries,text=navy] at (0.25,3.8) {CONCEPT WE USE};
+\node[anchor=north west,font=\large\bfseries,text=ink] at (0.25,3.48) {Safety filter: always able to stop before the line};
+\node[font=\Large,text=ink] at (3.05,1.95) {$h \;=\; \text{room} \;-\; \dfrac{v^2}{2a} \;\geq\; 0$};
+\draw[plate,line width=.6pt] (6.15,1.2) -- (6.15,2.8);
+\node[anchor=west,font=\small\bfseries,text=ink] at (6.3,2.55) {\textbf{room} = distance to the line};
+\node[anchor=west,font=\small\bfseries,text=ink] at (6.3,2.0) {\textbf{v} = speed right now};
+\node[anchor=west,font=\small\bfseries,text=ink] at (6.3,1.45) {\textbf{a} = braking, 0.8 m/s$^2$};
+\fill[grass!60!white,rounded corners=4pt] (0.15,0.12) rectangle (13.05,0.92);
+\node[anchor=west,font=\small\bfseries,text=ink,text width=12.6cm,align=left] at (0.3,0.52) {\textbf{Example:} top speed $v=0.5$ m/s $\Rightarrow$ $0.5^2 / (2\times0.8) = 0.16$ m. The robot needs 16 cm to stop, so it brakes in time.};
+\end{tikzpicture}\end{document}
