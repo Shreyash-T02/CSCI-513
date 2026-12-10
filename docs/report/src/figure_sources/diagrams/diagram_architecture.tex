@@ -1,0 +1,122 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=1in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{navy}{HTML}{0F2C4C}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{ours}{HTML}{1E6B3C}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{bad}{HTML}{B91C1C}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{E0F2FE}
+\definecolor{lane}{HTML}{E5E7EB}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal}
+
+% ---------------------------------------------------------------- template look
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newcommand{\para}[1]{\paragraph{#1}}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.9em}
+
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\captionsetup[sub]{font=small}
+
+% theorem-like heads without a trailing full stop
+\newtheoremstyle{plainnd}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{0.6em}{}
+\newtheoremstyle{defnd}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{0.6em}{}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep6\p@\@plus6\p@\relax
+  \trivlist\item[\hskip\labelsep\itshape #1\hspace{0.4em}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\theoremstyle{plainnd}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{defnd}
+\newtheorem{definition}{Definition}
+\newtheorem{problem}{Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abar}{\bar a}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\tact}{t_{\mathrm{act}}}
+\newcommand{\ab}{a_{\mathrm{b}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\guarantee}[1]{\textcolor{ours}{\textbf{#1}}}
+
+\usepackage[active,tightpage]{preview}\setlength\PreviewBorder{0pt}
+\pagestyle{empty}
+\begin{document}
+\begin{preview}\begin{minipage}{6.5in}\centering
+\begin{tikzpicture}[
+  font=\small\bfseries,
+  blk/.style={draw=navy,rounded corners=3pt,fill=white,minimum height=11mm,align=center,inner sep=3pt,line width=0.6pt},
+  key/.style={blk,fill=boxfill},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.7pt,draw=ink},
+  lab/.style={font=\footnotesize\bfseries,text=mute,align=center}]
+\node[blk,minimum width=22mm] (src) at (0,0) {Own state\\{\footnotesize\bfseries odometry + SLAM}};
+\node[blk,minimum width=20mm] (pred) at (2.85,0) {Predict self\\{\footnotesize\bfseries $\tact$ ahead}};
+\node[blk,minimum width=20mm] (nom) at (5.5,0) {Nominal\\{\footnotesize\bfseries path, $v_{\mathrm{des}}$}};
+\node[key,minimum width=27mm] (cbf) at (8.75,0) {\textbf{CBF filter}\\{\footnotesize\bfseries stop line + peers}};
+\node[blk,minimum width=20mm] (act) at (12.0,0) {Motors\\{\footnotesize\bfseries $u$ at 20\,Hz}};
+\node[key,minimum width=36mm] (peer) at (3.6,-2.5) {\textbf{Peer table}\\{\footnotesize\bfseries age $\tau$, dead reckoning, $r(\tau)$,}\\{\footnotesize\bfseries UNKNOWN if $\tau>\tmax$}};
+\node[key,minimum width=36mm] (lock) at (8.75,-2.5) {\textbf{Lock client}\\{\footnotesize\bfseries Ricart--Agrawala, leases,}\\{\footnotesize\bfseries fencing, commit point}};
+\node[blk,fill=lane,minimum width=112mm,minimum height=8mm] (net) at (6.55,-4.75) {Wi-Fi to every other car {\footnotesize\bfseries (delayed, lossy; no server)}};
+\draw[arr] (src)--(pred); \draw[arr] (pred)--(nom);
+\draw[arr] (nom)--node[above,lab]{$u_{\mathrm{nom}}$}(cbf); \draw[arr] (cbf)--node[above,lab]{$u_{\mathrm{safe}}$}(act);
+\draw[arr] (peer.north) |- (6.0,-1.2) -| ($(cbf.south)+(-7mm,0)$);
+\node[lab,anchor=south] at (5.0,-1.2) {peer views $(\hat p_j,v_j,r(\tau_j))$};
+\draw[arr] (lock.north) -- node[right,lab]{stop line\\on / off} (cbf.south -| lock.north);
+\draw[arr] (peer.east) -- node[above,lab]{contenders} (lock.west);
+\draw[arr] (net.north -| peer.south) -- node[left,lab]{CarState and\\lock messages in} (peer.south);
+\draw[arr] (lock.south) -- node[right,lab]{REQUEST / ACK /\\RELEASE out} (net.north -| lock.south);
+\draw[arr,dashed] (src.south) |- node[pos=0.3,left,lab]{CarState\\out} (net.west);
+\begin{scope}[on background layer]
+\node[draw=mute,dashed,rounded corners=6pt,fit=(src)(act)(peer)(lock),inner sep=5pt] (box) {};
+\end{scope}
+\node[lab,anchor=south east] at (box.north east) {one car = one process};
+\end{tikzpicture}
+\end{minipage}\end{preview}
+\end{document}

@@ -9,12 +9,8 @@
 \usepackage{microtype}
 \usepackage{booktabs,tabularx,multirow}
 \usepackage{graphicx}
+% Diagrams are pre-rendered PDFs in img/ (sources: figure_sources/diagrams, figure_sources/prebuild_diagrams.py)
 \usepackage[table]{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepgfplotslibrary{groupplots,fillbetween}
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
 \usepackage{caption}
@@ -176,34 +172,7 @@ Figure~\ref{fig:arch} shows one car. The design rule is a strict separation of c
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[
-  font=\small\bfseries,
-  blk/.style={draw=navy,rounded corners=3pt,fill=white,minimum height=11mm,align=center,inner sep=3pt,line width=0.6pt},
-  key/.style={blk,fill=boxfill},
-  arr/.style={-{Stealth[length=2.2mm]},line width=0.7pt,draw=ink},
-  lab/.style={font=\footnotesize\bfseries,text=mute,align=center}]
-\node[blk,minimum width=22mm] (src) at (0,0) {Own state\\{\footnotesize\bfseries odometry + SLAM}};
-\node[blk,minimum width=20mm] (pred) at (2.85,0) {Predict self\\{\footnotesize\bfseries $\tact$ ahead}};
-\node[blk,minimum width=20mm] (nom) at (5.5,0) {Nominal\\{\footnotesize\bfseries path, $v_{\mathrm{des}}$}};
-\node[key,minimum width=27mm] (cbf) at (8.75,0) {\textbf{CBF filter}\\{\footnotesize\bfseries stop line + peers}};
-\node[blk,minimum width=20mm] (act) at (12.0,0) {Motors\\{\footnotesize\bfseries $u$ at 20\,Hz}};
-\node[key,minimum width=36mm] (peer) at (3.6,-2.5) {\textbf{Peer table}\\{\footnotesize\bfseries age $\tau$, dead reckoning, $r(\tau)$,}\\{\footnotesize\bfseries UNKNOWN if $\tau>\tmax$}};
-\node[key,minimum width=36mm] (lock) at (8.75,-2.5) {\textbf{Lock client}\\{\footnotesize\bfseries Ricart--Agrawala, leases,}\\{\footnotesize\bfseries fencing, commit point}};
-\node[blk,fill=lane,minimum width=112mm,minimum height=8mm] (net) at (6.55,-4.75) {Wi-Fi to every other car {\footnotesize\bfseries (delayed, lossy; no server)}};
-\draw[arr] (src)--(pred); \draw[arr] (pred)--(nom);
-\draw[arr] (nom)--node[above,lab]{$u_{\mathrm{nom}}$}(cbf); \draw[arr] (cbf)--node[above,lab]{$u_{\mathrm{safe}}$}(act);
-\draw[arr] (peer.north) |- (6.0,-1.2) -| ($(cbf.south)+(-7mm,0)$);
-\node[lab,anchor=south] at (5.0,-1.2) {peer views $(\hat p_j,v_j,r(\tau_j))$};
-\draw[arr] (lock.north) -- node[right,lab]{stop line\\on / off} (cbf.south -| lock.north);
-\draw[arr] (peer.east) -- node[above,lab]{contenders} (lock.west);
-\draw[arr] (net.north -| peer.south) -- node[left,lab]{CarState and\\lock messages in} (peer.south);
-\draw[arr] (lock.south) -- node[right,lab]{REQUEST / ACK /\\RELEASE out} (net.north -| lock.south);
-\draw[arr,dashed] (src.south) |- node[pos=0.3,left,lab]{CarState\\out} (net.west);
-\begin{scope}[on background layer]
-\node[draw=mute,dashed,rounded corners=6pt,fit=(src)(act)(peer)(lock),inner sep=5pt] (box) {};
-\end{scope}
-\node[lab,anchor=south east] at (box.north east) {one car = one process};
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_architecture.pdf}
 \caption{Per-car architecture. The same ROS-free core (\code{coord\_core}) runs in every environment; only the source of the car's own state, the actuator and the network change. Shaded blocks are where formal reasoning applies: the CBF filter (Lemma~\ref{lem:stop}), the delay margin (Lemma~\ref{lem:bubble}) and the lock (Section~\ref{sec:mc}).}
 \label{fig:arch}
 \end{figure}
@@ -212,37 +181,7 @@ Every control step, a car (1) reads its own state and predicts it $\tact$ ahead,
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[scale=0.9,font=\small\bfseries,
-  car/.style={circle,draw=navy,fill=navy!15,minimum size=6.7mm,inner sep=0,line width=0.7pt},
-  ghost/.style={circle,draw=teal,dashed,fill=teal!8,minimum size=6.7mm,inner sep=0,line width=0.7pt},
-  lab/.style={font=\footnotesize\bfseries,text=ink,align=center}]
-\fill[lane] (-5,-1.1) rectangle (5,1.1); \fill[lane] (-1.1,-3.4) rectangle (1.1,3.4);
-\draw[mute,dashed] (-5,0)--(5,0) (0,-3.4)--(0,3.4);
-\fill[boxfill] (-1,-1) rectangle (1,1); \draw[teal,line width=0.9pt] (-1,-1) rectangle (1,1);
-\node[font=\footnotesize\bfseries,teal,align=center] at (0,0.0) {shared\\region $\mathcal{R}$};
-\draw[bad,line width=1.4pt] (-1.5,-1.1)--(-1.5,0);
-\draw[bad,line width=1.4pt] (0,-1.5)--(1.1,-1.5);
-\draw[bad,line width=1.4pt] (1.5,0)--(1.5,1.1);
-\draw[bad,line width=1.4pt] (-1.1,1.5)--(0,1.5);
-\node[lab,bad] (sl) at (-3.0,0.65) {stop line};
-\draw[bad,-{Stealth[length=1.6mm]}] (sl.east)--(-1.55,-0.15);
-\node[car] (c0) at (-3.0,-0.4) {\footnotesize\bfseries 0}; \draw[-{Stealth},navy,line width=0.8pt] (-2.55,-0.4)--(-2.0,-0.4);
-\node[ghost] at (0.4,-2.5) {\footnotesize\bfseries 1}; \draw[-{Stealth},teal,line width=0.8pt] (0.4,-2.05)--(0.4,-1.65);
-\node[ghost] at (2.7,0.4) {\footnotesize\bfseries 2}; \draw[-{Stealth},teal,line width=0.8pt] (2.25,0.4)--(1.75,0.4);
-\node[ghost] at (-0.4,2.5) {\footnotesize\bfseries 3}; \draw[-{Stealth},teal,line width=0.8pt] (-0.4,2.05)--(-0.4,1.65);
-\draw[navy] (c0.center)--(-3.0,-0.73); \node[lab,anchor=west] at (-2.97,-0.62) {$\rho$};
-\draw[|-|,mute] (-1.5,-1.3)--(-1,-1.3); \node[lab,anchor=south,text=mute,fill=lane,inner sep=1pt] at (-1.25,-1.27) {0.3\,m};
-\draw[decorate,decoration={brace,amplitude=4pt,mirror},mute] (-5,-1.3)--(-1.6,-1.3);
-\node[lab,anchor=north,text=mute] at (-3.3,-1.5) {approach horizon (2.0\,m):\\request the lock};
-\begin{scope}[xshift=5.6cm]
-\node[lab,anchor=west,align=left,text width=44mm] at (0,1.6) {\textbf{R1} every pair: $\lVert p_i-p_j\rVert\ge 2\rho+\dmin=0.70$\,m};
-\node[lab,anchor=west,align=left,text width=44mm] at (0,0.75) {\textbf{R2} at most one footprint in $\mathcal{R}$};
-\node[lab,anchor=west,align=left,text width=44mm] at (0,0.05) {\textbf{R3} every car eventually exits};
-\node[lab,anchor=west,align=left,text width=44mm] at (0,-0.75) {\textbf{R4} messages up to $\tmax=0.5$\,s old, losses, clock offset $\le\varepsilon$};
-\node[circle,draw=navy,fill=navy!15,minimum size=3mm,inner sep=0] at (0.15,-1.75) {}; \node[lab,anchor=west] at (0.35,-1.75) {real robot};
-\node[circle,draw=teal,dashed,fill=teal!8,minimum size=3mm,inner sep=0] at (0.15,-2.25) {}; \node[lab,anchor=west] at (0.35,-2.25) {ghost (simulated car)};
-\end{scope}
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_geometry.pdf}
 \caption{Four-way crossing (\code{intersection\_4}): lanes 0.8\,m apart, a $2\times2$\,m shared region and a stop line 0.3\,m before it on every approach. In hardware-in-the-loop runs one car is the real robot and the others are ghosts that run the same code and send the same messages.}
 \label{fig:geom}
 \end{figure}
@@ -344,31 +283,11 @@ Each peer therefore enters the filter as a disk of radius $\rho+r(\tau_j)$ aroun
 \begin{figure}[t]
 \centering
 \begin{subfigure}[b]{0.49\linewidth}\centering
-\begin{tikzpicture}[font=\small\bfseries,lab/.style={font=\footnotesize\bfseries,align=center}]
-\fill[lane] (-0.2,-0.75) rectangle (6.4,0.75);
-\draw[bad,line width=1.6pt] (5.4,-0.75)--(5.4,0.75); \node[lab,bad,anchor=south] at (5.4,0.78) {stop line};
-\node[circle,draw=navy,fill=navy!15,minimum size=7mm] (car) at (0.45,0.25) {};
-\draw[-{Stealth},navy,line width=0.8pt] (0.9,0.25)--(1.5,0.25) node[right,lab,text=navy]{$v$};
-\fill[warn!40] (0.45,-0.42) rectangle (3.2,-0.27); \node[lab,text=warn!80!black,anchor=north] at (1.8,-0.44) {braking $v^2/2\ab$};
-\fill[ours!40] (3.2,-0.42) rectangle (5.4,-0.27); \node[lab,text=ours,anchor=north] at (4.3,-0.44) {spare $=h_{\mathrm{stop}}$};
-\draw[|-|,ink] (0.45,-1.0)--(5.4,-1.0); \node[lab,anchor=north] at (2.95,-1.05) {room to the line $R=s^{\mathrm{stop}}-s$};
-\node[lab,anchor=north,text width=64mm] at (3.1,-1.45) {$h>0$: drive as wanted;\; $h\to0$: brake just enough;\; $h<0$: never happens (Lemma~\ref{lem:stop}).};
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_stopline.pdf}
 \caption{Stop-line barrier.}
 \end{subfigure}\hfill
 \begin{subfigure}[b]{0.49\linewidth}\centering
-\begin{tikzpicture}[font=\small\bfseries,lab/.style={font=\footnotesize\bfseries,align=center}]
-\node[circle,draw=teal,dashed,fill=teal!6,minimum size=6mm,inner sep=0] (rep) at (0,0) {};
-\node[lab,teal,anchor=north] at (0,-0.35) {reported\\$p_j(t_s)$};
-\draw[-{Stealth},teal,dashed] (0.32,0)--(1.4,0) node[midway,above,lab]{$\dot p_j\,\tau$};
-\fill[teal!12] (2.5,0) circle (1.05); \draw[teal,line width=0.8pt] (2.5,0) circle (1.05);
-\fill[teal] (2.5,0) circle (1.3pt); \node[lab,anchor=north east] at (2.48,-0.02) {$\hat p_j$};
-\draw[teal] (2.5,0)--++(50:1.05); \node[lab,teal] at (3.45,0.95) {$r(\tau)$};
-\node[circle,draw=navy,fill=navy!30,minimum size=2.6mm,inner sep=0] (true) at (2.95,-0.45) {};
-\node[lab,navy,anchor=west] (tl) at (3.85,-0.2) {true $p_j(t)$,\\always inside};
-\draw[-{Stealth[length=1.5mm]},mute] (tl.west)--(true.east);
-\node[lab,anchor=north,text width=64mm] at (2.0,-1.45) {$r(\tau)=\tfrac12\abar\tau^2$: 5\,mm at 51\,ms, 17\,cm at 0.3\,s, 46\,cm at 0.5\,s; older than $\tmax$: stop at the line.};
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_bubble.pdf}
 \caption{Delay bubble around a stale peer.}
 \label{fig:bubble}
 \end{subfigure}
@@ -438,44 +357,12 @@ is treated as INSIDE: its lease cannot expire until it reports having left. This
 \begin{figure}[t]
 \centering
 \begin{subfigure}[b]{\linewidth}\centering
-\begin{tikzpicture}[font=\small\bfseries,scale=0.95,transform shape,
-  st/.style={draw=navy,rounded corners=7pt,minimum height=7.5mm,minimum width=20mm,fill=white,line width=0.6pt},
-  hold/.style={st,fill=ours!12,draw=ours},
-  arr/.style={-{Stealth[length=2mm]},line width=0.6pt},
-  lab/.style={font=\footnotesize\bfseries,align=center,text=ink}]
-\node[st] (idle) at (0,0) {IDLE};
-\node[st] (wait) at (3.6,0) {WAITING\_ACKS};
-\node[hold] (gr) at (8.0,0) {GRANTED};
-\node[hold] (in) at (8.0,-2.6) {INSIDE};
-\node[st] (rel) at (0,-2.6) {RELEASED};
-\draw[arr] (idle)--node[below,lab]{horizon:\\REQUEST}(wait);
-\draw[arr] (wait)--node[above,lab]{all ACKs, free,\\waited 0.55\,s}(gr);
-\draw[arr] (gr)--node[right,lab]{entered, or\\commit~\eqref{eq:commit}}(in);
-\draw[arr] (in)--node[below,lab]{left: RELEASE + deferred ACKs}(rel);
-\draw[arr] (rel)--node[right,lab]{next\\region}(idle);
-\draw[arr] (gr.south west) to[out=-150,in=-30] node[below,lab]{lease expired, can still\\stop: RELEASE, new epoch}(wait.south east);
-\node[lab,text=bad] at (1.9,-1.75) {stop line ON\\(white states)};
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_fsm.pdf}
 \caption{State machine per car and region.}
 \label{fig:fsm}
 \end{subfigure}\\[8pt]
 \begin{subfigure}[b]{\linewidth}\centering
-\begin{tikzpicture}[font=\small\bfseries,scale=0.95,transform shape,
-  msg/.style={-{Stealth[length=2mm]},line width=0.6pt},
-  lab/.style={font=\footnotesize\bfseries,align=center}]
-\draw[ink,line width=0.7pt] (0,0)--(0,-6.6) node[below,lab]{ghost (car 1)};
-\draw[ink,line width=0.7pt] (5.6,0)--(5.6,-6.6) node[below,lab]{robot (car 0)};
-\node[lab,anchor=south] at (0,0.05) {earlier eta};
-\node[lab,anchor=south] at (5.6,0.05) {later eta};
-\fill[ours!40] (-0.15,-2.3) rectangle (0.15,-4.6); \node[lab,anchor=east,text=ours] at (-0.2,-3.45) {GRANTED\\/ INSIDE};
-\fill[bad!25] (5.45,-2.6) rectangle (5.75,-5.6); \node[lab,anchor=west,text=bad] at (5.8,-4.1) {stop line\\ON};
-\fill[ours!40] (5.45,-5.6) rectangle (5.75,-6.5); \node[lab,anchor=west,text=ours] at (5.8,-6.05) {GRANTED\\/ INSIDE};
-\draw[msg,teal] (0,-0.3)--node[above,sloped,lab]{REQUEST$(\mathrm{eta}_1,1)$} (5.6,-0.9);
-\draw[msg,navy] (5.6,-1.0)--node[below,sloped,lab]{ACK (ghost has priority)} (0,-1.6);
-\draw[msg,navy] (5.6,-2.6)--node[above,sloped,lab]{REQUEST$(\mathrm{eta}_0,0)$} (0,-3.2);
-\node[lab,anchor=west,text=mute] at (0.25,-3.75) {ghost defers its ACK};
-\draw[msg,teal] (0,-4.6)--node[above,sloped,lab]{RELEASE + deferred ACK} (5.6,-5.2);
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_sequence.pdf}
 \caption{Message sequence in \code{hil\_cross\_2}.}
 \label{fig:msc}
 \end{subfigure}
@@ -517,19 +404,7 @@ The core (\code{coord\_core/}) is plain Python 3.10+ with no ROS dependency: mes
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\small\bfseries,
-  rung/.style={draw=navy,rounded corners=3pt,minimum width=31mm,minimum height=12mm,align=center,fill=white,line width=0.6pt},
-  arr/.style={-{Stealth[length=2mm]},line width=0.6pt,draw=mute},
-  lab/.style={font=\footnotesize\bfseries,align=center,text=mute}]
-\node[rung] (a) at (0,0) {\textbf{fastsim}\\{\footnotesize\bfseries 2--8 cars, seeded, 4\,580 runs}};
-\node[rung] (b) at (3.9,0.5) {\textbf{ROS 2 Humble}\\{\footnotesize\bfseries one process per car}};
-\node[rung] (c) at (7.8,1.0) {\textbf{MuJoCo twin}\\{\footnotesize\bfseries Downey $\times$ Watt}};
-\node[rung,fill=ours!10,draw=ours] (d) at (11.7,1.5) {\textbf{Real JetAuto}\\{\footnotesize\bfseries + projected ghosts}};
-\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
-\draw[-{Stealth},ink,line width=0.7pt] (-1.55,-0.95)--(13.4,-0.95) node[above left,font=\footnotesize\bfseries,text=ink]{realism};
-\node[lab] at (0,-1.25) {statistics, ablations}; \node[lab] at (3.9,-1.25) {real processes, clocks}; \node[lab] at (7.8,-1.25) {campus layout, video}; \node[lab] at (11.7,-1.25) {real Wi-Fi, real lag};
-\node[draw=teal,dashed,rounded corners=3pt,fill=teal!5,minimum height=6mm,font=\footnotesize\bfseries] at (4.5,2.0) {the same \code{coord\_core} (lock, peer table, margin, CBF filter) on every rung};
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{img/diagram_platforms.pdf}
 \caption{Test platforms. Only the source of each car's own state, the actuator adapter and the network change between rungs.}
 \label{fig:ladder}
 \end{figure}
@@ -629,38 +504,7 @@ Variant & Collisions & Gap $<$0.70\,m & Deadlocks & Min.\ $h_{ij}$ & Where it fa
 
 \begin{figure}[tbp]
 \centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 1,horizontal sep=15mm},
-  width=0.335\linewidth,height=46mm,
-  xmin=0,xmax=1.05,xtick={0,0.25,0.5,0.75,1},
-  xticklabel style={/pgf/number format/fixed},
-  tick label style={font=\footnotesize},label style={font=\small\bfseries},
-  tick align=inside,axis line style={ink},every axis/.append style={font=\small},
-  xlabel={delay, 95th pct.\ (s)}]
-\nextgroupplot[ylabel={runs unsafe (\%)},ymin=-5,ymax=105,title={\small\bfseries (a) Safety, \code{intersection\_N}},
-  legend to name=leg,legend columns=4,legend style={font=\footnotesize\bfseries,draw=none,column sep=8pt}]
-\fill[mute!15] (axis cs:0.5,-5) rectangle (axis cs:1.05,105);
-\addplot[black,mark=square,mark size=1.8pt] table[x=p95,y=fifoonly]{data/unsafe_iN.dat}; \addlegendentry{lock only}
-\addplot[mute,dotted,thick,mark=triangle,mark size=2pt] table[x=p95,y=cbfonly]{data/unsafe_iN.dat}; \addlegendentry{barrier only}
-\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x=p95,y=cbfnomargin]{data/unsafe_iN.dat}; \addlegendentry{no delay margin}
-\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=full]{data/unsafe_iN.dat}; \addlegendentry{full (ours)}
-\nextgroupplot[ylabel={runs deadlocked (\%)},ymin=-5,ymax=105,title={\small\bfseries (b) Liveness, all scenarios}]
-\fill[mute!15] (axis cs:0.5,-5) rectangle (axis cs:1.05,105);
-\addplot[black,mark=square,mark size=1.8pt] table[x=p95,y=fifoonly]{data/dead_all.dat};
-\addplot[mute,dotted,thick,mark=triangle,mark size=2pt] table[x=p95,y=cbfonly]{data/dead_all.dat};
-\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x=p95,y=cbfnomargin]{data/dead_all.dat};
-\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=full]{data/dead_all.dat};
-\nextgroupplot[ylabel={time to clear 8 cars (s)},ymin=66,ymax=92,title={\small\bfseries (c) Cost of safety (ours)}]
-\fill[mute!15] (axis cs:0.5,66) rectangle (axis cs:1.05,92);
-\addplot[name path=hi,draw=none,forget plot] table[x=p95,y=q3]{data/ttc_full.dat};
-\addplot[name path=lo,draw=none,forget plot] table[x=p95,y=q1]{data/ttc_full.dat};
-\addplot[ours!25,forget plot] fill between[of=hi and lo];
-\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=med]{data/ttc_full.dat};
-\node[font=\footnotesize\bfseries,anchor=east] at (axis cs:0.9,84.2) {$+25\%$};
-\node[font=\footnotesize\bfseries,text=mute,anchor=north west,inner sep=1pt] at (axis cs:0.51,91.8) {beyond $\tmax$};
-\end{groupplot}
-\end{tikzpicture}\\[2pt]
-\pgfplotslegendfromname{leg}
+\includegraphics[width=\linewidth]{img/plot_degradation.pdf}
 \caption{Degradation sweep (20 runs per point: 10 seeds $\times$ 2 loss models). Gray: delay beyond the design bound $\tmax=0.5$\,s. (a)~Share of \code{intersection\_N} runs with a gap below 0.70\,m. (b)~Share of runs that deadlock, over all four scenarios; the barrier-only variant deadlocks in every run of three scenarios (75\%). (c)~Median time until all eight cars have crossed, with interquartile band.}
 \label{fig:degrade}
 \end{figure}
@@ -671,25 +515,7 @@ Variant & Collisions & Gap $<$0.70\,m & Deadlocks & Min.\ $h_{ij}$ & Where it fa
 
 \begin{figure}[tbp]
 \centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1,horizontal sep=20mm},
-  width=0.43\linewidth,height=46mm,tick label style={font=\footnotesize},label style={font=\small\bfseries},tick align=inside,
-  legend style={font=\footnotesize\bfseries,draw=none,fill=none}]
-\nextgroupplot[xlabel={delay, 95th pct.\ (s)},ylabel={time to clear 8 cars (s)},xmin=0,xmax=1.05,ymin=66,ymax=104,
-  title={\small\bfseries (a) Choice of $\tmax$ (\code{full})},legend to name=legt,legend columns=4,legend style={font=\footnotesize\bfseries,draw=none,column sep=6pt},unbounded coords=jump,xticklabel style={/pgf/number format/fixed}]
-\addplot[bad,mark=x,mark size=2.4pt] table[x=p95,y=t025]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.25$\,s}
-\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=t050]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.50$\,s (used)}
-\addplot[gray,mark=triangle,mark size=2pt] table[x=p95,y=t075]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.75$\,s}
-\addplot[black,dashed,mark=square,mark size=1.6pt] table[x=p95,y=t100]{data/taumax_ttc.dat}; \addlegendentry{$\tmax=1.00$\,s}
-\node[font=\footnotesize\bfseries,text=bad,anchor=north west,align=left] at (axis cs:0.03,103) {$\tmax=0.25$\,s: all runs\\deadlock at 1.0\,s};
-\nextgroupplot[xlabel={packet loss, Bernoulli (\%)},ylabel={runs unsafe (\%)},xmin=-2,xmax=52,ymin=-5,ymax=105,
-  title={\small\bfseries (b) Packet loss, \code{intersection\_N}},legend style={at={(0.97,0.55)},anchor=east,cells={anchor=west}}]
-\addplot[black,mark=square,mark size=1.8pt] table[x expr=\thisrow{p}*100,y=fifoonly]{data/loss_unsafe.dat}; \addlegendentry{lock only}
-\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x expr=\thisrow{p}*100,y=cbfnomargin]{data/loss_unsafe.dat}; \addlegendentry{no delay margin}
-\addplot[ours,thick,mark=*,mark size=1.8pt] table[x expr=\thisrow{p}*100,y=full]{data/loss_unsafe.dat}; \addlegendentry{full (ours)}
-\end{groupplot}
-\end{tikzpicture}\\[2pt]
-\pgfplotslegendfromname{legt}
+\includegraphics[width=\linewidth]{img/plot_taumax_loss.pdf}
 \caption{(a) Time to clear for four cutoffs $\tmax$ (10 seeds per point, bursty loss); a missing point means no run finished. (b) Loss makes peer states older, which is exactly what the margin accounts for (10 seeds per point, delay 50/150\,ms).}
 \label{fig:taumax}
 \end{figure}

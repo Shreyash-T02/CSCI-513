@@ -1,0 +1,126 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=1in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{navy}{HTML}{0F2C4C}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{ours}{HTML}{1E6B3C}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{bad}{HTML}{B91C1C}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{E0F2FE}
+\definecolor{lane}{HTML}{E5E7EB}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal}
+
+% ---------------------------------------------------------------- template look
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newcommand{\para}[1]{\paragraph{#1}}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.9em}
+
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\captionsetup[sub]{font=small}
+
+% theorem-like heads without a trailing full stop
+\newtheoremstyle{plainnd}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{0.6em}{}
+\newtheoremstyle{defnd}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{0.6em}{}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep6\p@\@plus6\p@\relax
+  \trivlist\item[\hskip\labelsep\itshape #1\hspace{0.4em}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\theoremstyle{plainnd}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{defnd}
+\newtheorem{definition}{Definition}
+\newtheorem{problem}{Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abar}{\bar a}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\tact}{t_{\mathrm{act}}}
+\newcommand{\ab}{a_{\mathrm{b}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\guarantee}[1]{\textcolor{ours}{\textbf{#1}}}
+
+\usepackage[active,tightpage]{preview}\setlength\PreviewBorder{0pt}
+\pagestyle{empty}
+\begin{document}
+\begin{preview}\begin{minipage}{6.5in}\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=15mm},
+  width=0.335\linewidth,height=46mm,
+  xmin=0,xmax=1.05,xtick={0,0.25,0.5,0.75,1},
+  xticklabel style={/pgf/number format/fixed},
+  tick label style={font=\footnotesize},label style={font=\small\bfseries},
+  tick align=inside,axis line style={ink},every axis/.append style={font=\small},
+  xlabel={delay, 95th pct.\ (s)}]
+\nextgroupplot[ylabel={runs unsafe (\%)},ymin=-5,ymax=105,title={\small\bfseries (a) Safety, \code{intersection\_N}},
+  legend to name=leg,legend columns=4,legend style={font=\footnotesize\bfseries,draw=none,column sep=8pt}]
+\fill[mute!15] (axis cs:0.5,-5) rectangle (axis cs:1.05,105);
+\addplot[black,mark=square,mark size=1.8pt] table[x=p95,y=fifoonly]{../../data/unsafe_iN.dat}; \addlegendentry{lock only}
+\addplot[mute,dotted,thick,mark=triangle,mark size=2pt] table[x=p95,y=cbfonly]{../../data/unsafe_iN.dat}; \addlegendentry{barrier only}
+\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x=p95,y=cbfnomargin]{../../data/unsafe_iN.dat}; \addlegendentry{no delay margin}
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=full]{../../data/unsafe_iN.dat}; \addlegendentry{full (ours)}
+\nextgroupplot[ylabel={runs deadlocked (\%)},ymin=-5,ymax=105,title={\small\bfseries (b) Liveness, all scenarios}]
+\fill[mute!15] (axis cs:0.5,-5) rectangle (axis cs:1.05,105);
+\addplot[black,mark=square,mark size=1.8pt] table[x=p95,y=fifoonly]{../../data/dead_all.dat};
+\addplot[mute,dotted,thick,mark=triangle,mark size=2pt] table[x=p95,y=cbfonly]{../../data/dead_all.dat};
+\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x=p95,y=cbfnomargin]{../../data/dead_all.dat};
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=full]{../../data/dead_all.dat};
+\nextgroupplot[ylabel={time to clear 8 cars (s)},ymin=66,ymax=92,title={\small\bfseries (c) Cost of safety (ours)}]
+\fill[mute!15] (axis cs:0.5,66) rectangle (axis cs:1.05,92);
+\addplot[name path=hi,draw=none,forget plot] table[x=p95,y=q3]{../../data/ttc_full.dat};
+\addplot[name path=lo,draw=none,forget plot] table[x=p95,y=q1]{../../data/ttc_full.dat};
+\addplot[ours!25,forget plot] fill between[of=hi and lo];
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=med]{../../data/ttc_full.dat};
+\node[font=\footnotesize\bfseries,anchor=east] at (axis cs:0.9,84.2) {$+25\%$};
+\node[font=\footnotesize\bfseries,text=mute,anchor=north west,inner sep=1pt] at (axis cs:0.51,91.8) {beyond $\tmax$};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{leg}
+\end{minipage}\end{preview}
+\end{document}
