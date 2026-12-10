@@ -1,104 +1,123 @@
-# CSCI-513
+# Safety Guarantees for Decentralized Vehicle Coordination
 
-Decentralized coordination of connected cars through shared regions (intersection,
-merge, single-lane corridor): a transferable CBF safety filter, a decentralized lease
-lock and latency-aware margins. New to the repo? Read
-[ARCHITECTURE_README.md](ARCHITECTURE_README.md) first: it explains what is built so
-far and how it fits together. The full design docs are in [`docs/`](docs/), starting with
-[ARCHITECTURE.md](docs/ARCHITECTURE.md).
+CSCI 513: Autonomous Cyber-Physical Systems, University of Southern California, Fall 2026.
 
-## Stage 1: `coord_core` + `fastsim`
+Robot cars that share an intersection, a merge or a one-lane corridor must avoid collisions and
+must not get stuck, without a traffic light or a central computer, while learning about each other
+only through Wi-Fi messages that arrive late or not at all. Every car runs the same three-layer
+stack:
 
-`coord_core/` is the ROS-free core every environment runs: the lease-lock protocol
-(`lock/`), the peer table with dead reckoning and r(τ), and the `cbf_filter` contract
-with a stub filter. `fastsim/` is the headless simulator: seeded delay/loss channel,
-path dynamics, scenarios, metrics and sweeps.
+1. **A discrete-time CBF safety filter** owns safety: a closed-form, one-step-exact stop-line
+   barrier and one pairwise barrier per peer.
+2. **A lease-based Ricart–Agrawala lock** owns liveness: a "virtual traffic light" per shared
+   region, with no server, epoch fencing and leases that expire.
+3. **A delay margin** `r(τ) = ½ ā τ²` joins the two: each peer is inflated by how far it could
+   have moved since its last message, and a peer older than `τ_max` is treated as unknown.
 
-Setup (Python ≥ 3.10):
+| | |
+|---|---|
+| Final report | [`docs/report/CSCI513_Final_Report.pdf`](docs/report/CSCI513_Final_Report.pdf) (LaTeX source in [`docs/report/src/`](docs/report/src/)) |
+| Demo video | [Google Drive](https://drive.google.com/file/d/1SN__InRt7zsEKMK-JCbive0bsf2J1Cm2/view?usp=drive_link) |
+| Interactive explainer | [`docs/explainer/index.html`](docs/explainer/index.html): download and open in any browser |
+
+**Team:** Dhairya Dharmen Shah, Nirmal Kumar Jagannathan, Purav Sanghavi, Shaili Hemangbhai
+Gandhi, Shreyash Vijay Thorat, Sahit Reddy.
+
+## Results at a glance
+
+| Evidence | Result |
+|---|---|
+| Proofs (for the model) | One-step forward invariance of the stop-line barrier; the delay bubble contains the true peer position; safe following under delay |
+| Exhaustive model check of the real lock code | Mutual exclusion and bounded liveness hold in all **398,791** reachable states (up to 3 cars, delays, losses, lease expiry) |
+| 2,240 seeded simulations, delay up to 2 × `τ_max` | Full design: **0** collisions, **0** barrier violations, **0** deadlocks in 560 runs (95 % upper bound 0.68 %) |
+| Ablations, same runs | Lock only collides (140 runs); barrier only deadlocks (420 runs); no delay margin breaks the safety gap (79 runs) |
+| Cost of safety | Time to clear eight cars grows 24 % at 1 s of delay; it never becomes unsafe |
+| Platforms | Same `coord_core` in `fastsim`, ROS 2 Humble, a MuJoCo twin of the Downey Way / Watt Way crossing, and a real Hiwonder JetAuto with projected ghost cars |
+
+Section 6 of the report gives the details, and the limits: what is proved, what is model-checked
+within bounds, and what is only supported by experiments.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [`coord_core/`](coord_core/) | ROS-free core run by every platform: messages, peer table with dead reckoning, delay margin, nominal controller, CBF filter, lease lock (`lock/`) |
+| [`fastsim/`](fastsim/) | Headless seeded simulator: delay/loss channels, path dynamics, scenarios, metrics, sweeps, bit-exact replay |
+| [`verification/`](verification/) | `lockcheck.py`: explicit-state model checker that runs the real `LockClient` |
+| [`ros2_ws/`](ros2_ws/) | ROS 2 Humble packages: `coord_msgs` and `coord_ros` (agent, relay, hardware adapter, launch files) |
+| [`config/`](config/) | `params.yaml` (every tunable, with its source) and measured network traces |
+| [`tests/`](tests/) | Unit, property-based and acceptance tests |
+| [`docs/`](docs/) | Design documents, hardware measurements, results, the final report and the explainer |
+| [`jetauto_toolkit/`](jetauto_toolkit/) | Robot-side scripts for the JetAuto: SLAM relay, dashboards, campus twin, host setup |
+| [`jetauto_recordings/`](jetauto_recordings/) | Recorded robot sessions, fairness audit, dev logs |
+| [`Robot_Description files/`](Robot_Description%20files/) | ROS 2 description packages (JetAcker, MentorPi) and a browser viewer ([`tools/`](tools/)) |
+
+## Quick start
+
+Python 3.10 or newer.
 
 ```bash
-python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[test]"
+pytest                                            # 396 tests; add -m "not slow" to skip acceptance
 ```
 
-Tests:
-
-```bash
-pytest                                           # unit, property (300 seeds), acceptance
-COORD_PROPERTY_SEEDS=2000 pytest tests/test_protocol_property.py   # full property run
-pytest -m "not slow"                             # skip the 20-seed acceptance tests
-```
-
-One run, all four variants side by side, with a plot in `results/plots/`:
+One scenario, all four variants side by side, with a plot in `results/plots/`:
 
 ```bash
 python -m fastsim.run --scenario intersection_4 --variant all \
     --delay lognormal:0.1,0.3 --loss ge:0.006,0.3 --seed 3 --plot
 ```
 
-Smoke sweep (480 runs, parallel) with `min_h` and `time_to_clear` plots, then replay any
-row bit for bit:
+Spec strings: delay `const:d`, `uniform:a,b`, `lognormal:p50,p95`, `trace:file`; loss `none`,
+`bernoulli:p`, `ge:p,r` (Gilbert–Elliott), `trace:file`. Variants: `full`, `cbf_only`,
+`cbf_no_margin`, `fifo_only`. Scenarios: `intersection_4`, `intersection_N`, `merge_2`,
+`corridor_2`, `hil_cross_2`.
+
+## Reproducing the results
 
 ```bash
-python -m fastsim.run_sweep --name smoke --plot   # -> results/smoke/
-python -m fastsim.replay results/smoke --row 372
+# Sweeps behind Section 6 (results.parquet plus a parameter snapshot per folder)
+python -m fastsim.run_sweep --name degradation  --out results --plot
+python -m fastsim.run_sweep --name measured_net --out results
+python -m fastsim.run_sweep --name loss         --out results
+python -m fastsim.run_sweep --name tau_max      --out results
+
+# Replay any row bit for bit
+python -m fastsim.replay results/degradation --row 372
+
+# Exhaustive check of the lock (Table 2 of the report)
+python -m verification.lockcheck --cars 2 --delay 3 --loss 2 --stalls 0
+python -m verification.lockcheck --cars 2 --delay 2 --loss 2 --stalls 8
+python -m verification.lockcheck --cars 3 --delay 1 --loss 1 --stalls 0
 ```
 
-Spec strings: delay `const:d`, `uniform:a,b`, `lognormal:p50,p95`, `trace:file`;
-loss `none`, `bernoulli:p`, `ge:p,r` (Gilbert-Elliott, stationary loss p/(p+r)),
-`trace:file`. Variants: `full`, `cbf_only`, `cbf_no_margin`, `fifo_only`.
+## ROS 2 and hardware
 
-What the M2 evidence shows (`tests/test_acceptance.py`, 20 seeds per case):
+- Simulation in ROS 2: `ros2 launch coord_ros sim.launch.py` (one `coord_agent` process per car).
+- Hardware in the loop (one JetAuto plus ghost cars on a second computer):
+  [`docs/SCENARIO_HIL.md`](docs/SCENARIO_HIL.md), launch files `hil.launch.py` and
+  `hil_ghosts.launch.py`, and the robot-side tools in [`jetauto_toolkit/`](jetauto_toolkit/).
+- Measured actuation delay, braking and Wi-Fi latency: [`docs/HW_MEASUREMENTS.md`](docs/HW_MEASUREMENTS.md).
 
-- `cbf_only` deadlocks at the symmetric 4-way intersection; `full` resolves it.
-- `full` has no collisions, deadlocks or mutual-exclusion violations with delay
-  p95 = 0.6 τ_max and 2 % bursty loss, and stays collision-free past τ_max by
-  stopping at the line (graceful degradation).
-- `cbf_no_margin` violates the barrier in queues under delay; `full` does not.
-  On intersection_4 the lock admits one car at a time, so this shows up only where
-  cars follow each other (intersection_N).
-
-The stub CBF is a placeholder for the CBF teammate's filter; swapping it in means
-replacing the body of `coord_core/cbf_api.py:cbf_filter`.
-
-## Robot descriptions
-
-`Robot_Description files/` holds two ROS 2 description packages:
-
-| Folder | Package | Robot |
-|---|---|---|
-| `Shaili's_Robot/` | `jetacker_description` | JetAcker (Ackermann steering) |
-| `Robot_we_are_going_to_buy/` | `mentorpi_description` | MentorPi (Ackermann + mecanum variants) |
-
-The hardware-in-the-loop robot is Nirmal's **JetAuto (mecanum)**, which has no
-description package in this repo yet. `vehicle.drive` in `config/params.yaml` is set to
-`mecanum`; set it to `ackermann` for the JetAcker.
-
-## Viewing the robots
-
-The packages are `.xacro`, which needs ROS to resolve `$(find <pkg>)` and the
-`MACHINE_TYPE` / `LIDAR_TYPE` environment variables. `tools/build_urdf.sh`
-flattens them into plain URDF and serves a browser-based 3D viewer, so **no ROS
-installation is required** — only Python 3.
+## Viewing the robot models
 
 ```bash
 ./tools/build_urdf.sh --serve
 ```
 
-That installs `xacro` if missing, generates `viewer/`, starts a local server and
-opens the viewer. Without `--serve` it just builds the files.
+This flattens the `.xacro` packages in `Robot_Description files/` into plain URDF (installing
+`xacro` if needed) and serves a three.js viewer with joint sliders; no ROS install is required.
+`viewer/` is generated and gitignored. Serve it over http, because browsers block ES modules on
+`file://` URLs.
 
-The viewer has a dropdown with three models, sliders for every movable joint,
-and toggles for the grid, origin axes and wireframe.
+## Documentation
 
-Re-run the script after editing anything under `Robot_Description files/`.
-
-### Notes
-
-- `viewer/` is generated and gitignored (it contains symlinks to the mesh
-  folders, which would not survive a clone). Always regenerate it.
-- The viewer must be served over http. Opening `viewer/index.html` directly as
-  a `file://` URL will not work — browsers block ES modules and `fetch` there.
-- It loads three.js from a CDN, so the first load needs an internet connection.
-- Append `?diag=1` to the URL to report load and render state into the server
-  log for debugging.
+| Document | What it covers |
+|---|---|
+| [`ARCHITECTURE_README.md`](ARCHITECTURE_README.md) | Guided tour of the code for new readers |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Full design: layers, assumptions, guarantees |
+| [`docs/INTERFACES.md`](docs/INTERFACES.md) | Message formats and the `cbf_filter` contract |
+| [`docs/RESULTS_STAGE2.md`](docs/RESULTS_STAGE2.md) | Stage 2 sweep results on the measured robot parameters (the report has the final numbers) |
+| [`TEAM_HANDOFF.md`](TEAM_HANDOFF.md) | JetAuto ROS channels and the integration starting point |
+| [`docs/SCENARIO_SIM.md`](docs/SCENARIO_SIM.md), [`docs/SCENARIO_HIL.md`](docs/SCENARIO_HIL.md) | Plans for the simulation and hardware-in-the-loop scenarios |

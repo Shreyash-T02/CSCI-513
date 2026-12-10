@@ -9,3 +9,7 @@ viewer/
 .pytest_cache/
 results/
 *.egg-info/
+
+# Local scratch output
+output/
+tmp/
