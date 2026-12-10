@@ -18,7 +18,7 @@ stack:
 |---|---|
 | Final report | [`docs/report/CSCI513_Final_Report.pdf`](docs/report/CSCI513_Final_Report.pdf) (LaTeX source in [`docs/report/src/`](docs/report/src/)) |
 | Demo video | [Google Drive](https://drive.google.com/file/d/1SN__InRt7zsEKMK-JCbive0bsf2J1Cm2/view?usp=drive_link) |
-| Interactive explainer | [`docs/explainer/index.html`](docs/explainer/index.html): download and open in any browser |
+| Interactive explainer | [Play in the browser](https://nirmalworks.github.io/csci513-explainer/) (offline copy: [`docs/explainer/index.html`](docs/explainer/index.html)) |
 
 **Team:** Dhairya Dharmen Shah, Nirmal Kumar Jagannathan, Purav Sanghavi, Shaili Hemangbhai
 Gandhi, Shreyash Vijay Thorat, Sahit Reddy.

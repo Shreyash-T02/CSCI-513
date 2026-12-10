@@ -1,0 +1,104 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=1in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{navy}{HTML}{0F2C4C}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{ours}{HTML}{1E6B3C}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{bad}{HTML}{B91C1C}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{E0F2FE}
+\definecolor{lane}{HTML}{E5E7EB}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal}
+
+% ---------------------------------------------------------------- template look
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newcommand{\para}[1]{\paragraph{#1}}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.9em}
+
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\captionsetup[sub]{font=small}
+
+% theorem-like heads without a trailing full stop
+\newtheoremstyle{plainnd}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{0.6em}{}
+\newtheoremstyle{defnd}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{0.6em}{}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep6\p@\@plus6\p@\relax
+  \trivlist\item[\hskip\labelsep\itshape #1\hspace{0.4em}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\theoremstyle{plainnd}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{defnd}
+\newtheorem{definition}{Definition}
+\newtheorem{problem}{Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abar}{\bar a}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\tact}{t_{\mathrm{act}}}
+\newcommand{\ab}{a_{\mathrm{b}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\guarantee}[1]{\textcolor{ours}{\textbf{#1}}}
+
+\usepackage[active,tightpage]{preview}\setlength\PreviewBorder{0pt}
+\pagestyle{empty}
+\begin{document}
+\begin{preview}\begin{minipage}{0.4900\textwidth}\centering
+\begin{tikzpicture}[font=\small\bfseries,lab/.style={font=\footnotesize\bfseries,align=center}]
+\fill[lane] (-0.2,-0.75) rectangle (6.4,0.75);
+\draw[bad,line width=1.6pt] (5.4,-0.75)--(5.4,0.75); \node[lab,bad,anchor=south] at (5.4,0.78) {stop line};
+\node[circle,draw=navy,fill=navy!15,minimum size=7mm] (car) at (0.45,0.25) {};
+\draw[-{Stealth},navy,line width=0.8pt] (0.9,0.25)--(1.5,0.25) node[right,lab,text=navy]{$v$};
+\fill[warn!40] (0.45,-0.42) rectangle (3.2,-0.27); \node[lab,text=warn!80!black,anchor=north] at (1.8,-0.44) {braking $v^2/2\ab$};
+\fill[ours!40] (3.2,-0.42) rectangle (5.4,-0.27); \node[lab,text=ours,anchor=north] at (4.3,-0.44) {spare $=h_{\mathrm{stop}}$};
+\draw[|-|,ink] (0.45,-1.0)--(5.4,-1.0); \node[lab,anchor=north] at (2.95,-1.05) {room to the line $R=s^{\mathrm{stop}}-s$};
+\node[lab,anchor=north,text width=64mm] at (3.1,-1.45) {$h>0$: drive as wanted;\; $h\to0$: brake just enough;\; $h<0$: never happens (Lemma~1).};
+\end{tikzpicture}
+\end{minipage}\end{preview}
+\end{document}

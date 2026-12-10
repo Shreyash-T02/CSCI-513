@@ -1,0 +1,106 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=1in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{navy}{HTML}{0F2C4C}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{ours}{HTML}{1E6B3C}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{bad}{HTML}{B91C1C}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{E0F2FE}
+\definecolor{lane}{HTML}{E5E7EB}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal}
+
+% ---------------------------------------------------------------- template look
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newcommand{\para}[1]{\paragraph{#1}}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.9em}
+
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\captionsetup[sub]{font=small}
+
+% theorem-like heads without a trailing full stop
+\newtheoremstyle{plainnd}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{0.6em}{}
+\newtheoremstyle{defnd}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{0.6em}{}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep6\p@\@plus6\p@\relax
+  \trivlist\item[\hskip\labelsep\itshape #1\hspace{0.4em}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\theoremstyle{plainnd}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{defnd}
+\newtheorem{definition}{Definition}
+\newtheorem{problem}{Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abar}{\bar a}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\tact}{t_{\mathrm{act}}}
+\newcommand{\ab}{a_{\mathrm{b}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\guarantee}[1]{\textcolor{ours}{\textbf{#1}}}
+
+\usepackage[active,tightpage]{preview}\setlength\PreviewBorder{0pt}
+\pagestyle{empty}
+\begin{document}
+\begin{preview}\begin{minipage}{0.4900\textwidth}\centering
+\begin{tikzpicture}[font=\small\bfseries,lab/.style={font=\footnotesize\bfseries,align=center}]
+\node[circle,draw=teal,dashed,fill=teal!6,minimum size=6mm,inner sep=0] (rep) at (0,0) {};
+\node[lab,teal,anchor=north] at (0,-0.35) {reported\\$p_j(t_s)$};
+\draw[-{Stealth},teal,dashed] (0.32,0)--(1.4,0) node[midway,above,lab]{$\dot p_j\,\tau$};
+\fill[teal!12] (2.5,0) circle (1.05); \draw[teal,line width=0.8pt] (2.5,0) circle (1.05);
+\fill[teal] (2.5,0) circle (1.3pt); \node[lab,anchor=north east] at (2.48,-0.02) {$\hat p_j$};
+\draw[teal] (2.5,0)--++(50:1.05); \node[lab,teal] at (3.45,0.95) {$r(\tau)$};
+\node[circle,draw=navy,fill=navy!30,minimum size=2.6mm,inner sep=0] (true) at (2.95,-0.45) {};
+\node[lab,navy,anchor=west] (tl) at (3.85,-0.2) {true $p_j(t)$,\\always inside};
+\draw[-{Stealth[length=1.5mm]},mute] (tl.west)--(true.east);
+\node[lab,anchor=north,text width=64mm] at (2.0,-1.45) {$r(\tau)=\tfrac12\abar\tau^2$: 5\,mm at 51\,ms, 17\,cm at 0.3\,s, 46\,cm at 0.5\,s; older than $\tmax$: stop at the line.};
+\end{tikzpicture}
+\end{minipage}\end{preview}
+\end{document}

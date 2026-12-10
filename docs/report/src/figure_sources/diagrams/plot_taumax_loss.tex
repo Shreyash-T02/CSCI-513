@@ -1,0 +1,113 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=1in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{navy}{HTML}{0F2C4C}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{ours}{HTML}{1E6B3C}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{bad}{HTML}{B91C1C}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{E0F2FE}
+\definecolor{lane}{HTML}{E5E7EB}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal}
+
+% ---------------------------------------------------------------- template look
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newcommand{\para}[1]{\paragraph{#1}}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.9em}
+
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\captionsetup[sub]{font=small}
+
+% theorem-like heads without a trailing full stop
+\newtheoremstyle{plainnd}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{0.6em}{}
+\newtheoremstyle{defnd}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{0.6em}{}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep6\p@\@plus6\p@\relax
+  \trivlist\item[\hskip\labelsep\itshape #1\hspace{0.4em}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\theoremstyle{plainnd}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{defnd}
+\newtheorem{definition}{Definition}
+\newtheorem{problem}{Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abar}{\bar a}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\tact}{t_{\mathrm{act}}}
+\newcommand{\ab}{a_{\mathrm{b}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\guarantee}[1]{\textcolor{ours}{\textbf{#1}}}
+
+\usepackage[active,tightpage]{preview}\setlength\PreviewBorder{0pt}
+\pagestyle{empty}
+\begin{document}
+\begin{preview}\begin{minipage}{6.5in}\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=20mm},
+  width=0.43\linewidth,height=46mm,tick label style={font=\footnotesize},label style={font=\small\bfseries},tick align=inside,
+  legend style={font=\footnotesize\bfseries,draw=none,fill=none}]
+\nextgroupplot[xlabel={delay, 95th pct.\ (s)},ylabel={time to clear 8 cars (s)},xmin=0,xmax=1.05,ymin=66,ymax=104,
+  title={\small\bfseries (a) Choice of $\tmax$ (\code{full})},legend to name=legt,legend columns=4,legend style={font=\footnotesize\bfseries,draw=none,column sep=6pt},unbounded coords=jump,xticklabel style={/pgf/number format/fixed}]
+\addplot[bad,mark=x,mark size=2.4pt] table[x=p95,y=t025]{../../data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.25$\,s}
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x=p95,y=t050]{../../data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.50$\,s (used)}
+\addplot[gray,mark=triangle,mark size=2pt] table[x=p95,y=t075]{../../data/taumax_ttc.dat}; \addlegendentry{$\tmax=0.75$\,s}
+\addplot[black,dashed,mark=square,mark size=1.6pt] table[x=p95,y=t100]{../../data/taumax_ttc.dat}; \addlegendentry{$\tmax=1.00$\,s}
+\node[font=\footnotesize\bfseries,text=bad,anchor=north west,align=left] at (axis cs:0.03,103) {$\tmax=0.25$\,s: all runs\\deadlock at 1.0\,s};
+\nextgroupplot[xlabel={packet loss, Bernoulli (\%)},ylabel={runs unsafe (\%)},xmin=-2,xmax=52,ymin=-5,ymax=105,
+  title={\small\bfseries (b) Packet loss, \code{intersection\_N}},legend style={at={(0.97,0.55)},anchor=east,cells={anchor=west}}]
+\addplot[black,mark=square,mark size=1.8pt] table[x expr=\thisrow{p}*100,y=fifoonly]{../../data/loss_unsafe.dat}; \addlegendentry{lock only}
+\addplot[gray,dash dot,mark=diamond,mark size=2pt] table[x expr=\thisrow{p}*100,y=cbfnomargin]{../../data/loss_unsafe.dat}; \addlegendentry{no delay margin}
+\addplot[ours,thick,mark=*,mark size=1.8pt] table[x expr=\thisrow{p}*100,y=full]{../../data/loss_unsafe.dat}; \addlegendentry{full (ours)}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{legt}
+\end{minipage}\end{preview}
+\end{document}
